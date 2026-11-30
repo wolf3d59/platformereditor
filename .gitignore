@@ -1,3 +1,5 @@
 # Not readable from the patching environment; user data / original download
 Level/
 Mario Editor v1.4.zip
+__pycache__/
+Mario Editor (debug).exe
