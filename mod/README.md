@@ -44,16 +44,40 @@ Riders on Yoshi / shoes, wall-run, karate, pull, spin and rock-roll poses are dr
 - Health and power-up are shared (one HUD ring). After either player is hit, both are briefly
   invincible, so one enemy touching both players costs 1 HP, not 2.
 - If either player dies, the level restarts for both.
-- When Player 1 goes through a pipe or door, Player 2 is pulled along to the destination.
+- When Player 1 goes through a pipe or door, Player 2 is pulled along to the destination
+  (also when Player 1 rides Yoshi or a shoe through it: the ride the game re-creates on the
+  other side belongs to Player 1 again, so it can't hide Player 2).
+- Moving platforms, flying blocks, ropes, Birdo/Mouser heads, conveyors and wind pipes carry or
+  push each player separately; one player riding a platform no longer drags the other along.
 - The camera centres between the players and only scrolls while both stay on screen; a player
   can't walk past the screen edge (which can nudge someone off a moving platform).
 - Green Mario is a red-to-green palette swap done by a shader that replaces the HQ2X filter.
   **Alt+2 now just turns filtering off**; Alt+1 and Alt+3 (HQ4X) work as before.
 
+### Virtual gamepads for testing (`vpad/`)
+
+`vpad/` makes Wine see gamepads where there are none (e.g. a container with no `/dev/input`
+devices). It stands in for `libSDL2-2.0.so.0`, the library Wine's gamepad driver loads, and adds
+virtual pads that report as Logitech F310s. Each one listens on a pipe:
+
+```
+mod/vpad/run.sh wine "Mario Editor.exe"     # builds on first use; stops other Wine programs first
+echo R > /dev/input/vpad0                    # pad 1 holds D-pad right
+echo r > /dev/input/vpad0                    # ... and releases it
+echo A > /dev/input/vpad1                    # pad 2 presses A (lowercase a releases)
+```
+
+Uppercase = press, lowercase = release: `A B X Y` face buttons, `U D L R` D-pad, `S` Start,
+`V` Back, `Q E` shoulders; digits `1-9` put the left stick in that numpad direction (`5` =
+centre), `0` releases everything. They go through the same Wine path as real pads (HID ->
+DirectInput / WinMM / XInput).
+
 ## Known limits
 
 - Player 2 can't start a pipe/door warp himself (S/W don't trigger them); Player 1 does, and
   Player 2 follows.
+- If Player 2 is riding Yoshi or a shoe when Player 1 takes a pipe or door to another section,
+  Player 2 arrives on foot (his ride stays behind).
 - Other global state is still shared (e.g. star power, an item carried through a pipe).
 - Enemies that aim at or chase Mario target Player 1.
 - Classic-scroll levels use the two-player camera once Player 2 has joined.
@@ -64,7 +88,8 @@ Riders on Yoshi / shoes, wall-run, karate, pull, spin and rock-roll poses are dr
 ```
 pip install pefile keystone-engine          # plus clang, ld.lld, llvm-objcopy, llvm-nm
 python mod/build.py "Mario Editor.orig.exe" "Mario Editor.exe"
-MOD_DEBUG=1 python mod/build.py ...          # logs state to stdout; F9/F10 drop a Yoshi on P1/P2,
+MOD_DEBUG=1 python mod/build.py ...          # logs state to stdout; F8 dumps both players and the
+                                             # rides they own; F9/F10 drop a Yoshi on P1/P2,
                                              # F11 sets health to 1, F12 creates 600 effects
                                              # for Player 1 (test keys, debug builds only)
 ```

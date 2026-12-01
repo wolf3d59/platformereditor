@@ -47,6 +47,16 @@ FUNC_TABLE = (0xae4000, 0xae9000)
 LEVELMANAGER_ENDSTEP_SLOT = 0xae46b4
 MARIO_HURT_SLOT = 0xae4564                                      # obj_mario Other_10 (user event 0: hurt)
 PERSISTENT_STEP_SLOT = 0xae7f64                                 # obj_persistent Step (gamepad -> keys)
+# Events that carry / push "the" Mario by writing obj_mario.x / y / speeds (found by scanning the
+# game for writes to object 0). Written from a neutral event they would move both Marios, so
+# they run as the player(s) they act on: c_carry_event / c_push_event.
+CARRY_EVENTS = ["gml_Object_obj_%s_Step_2" % n for n in (
+    "block_winged", "birdo", "mouser", "flyingbro", "platform_moving", "platform_touch",
+    "platform_falling", "donut", "platformtimed", "movingpipe", "parabeetle", "movingrope",
+    "movingrope_touch", "movingsaw", "skullraft", "propellerblock", "subconenemyparent",
+    "reznor_platform", "arrowplatform_move", "blocktrain_front", "blocktrain_back", "expandplatblock")]
+PUSH_EVENTS = ["gml_Object_obj_%s_Step_0" % n for n in (
+    "blowpipe_top", "blowpipe_bottom", "blowpipe_left", "blowpipe_right", "conveyor_left", "conveyor_right")]
 
 NSPR = 400
 SPRH = bytes.fromhex(
@@ -75,9 +85,9 @@ D15, D16  = A_CONST, A_CONST + 8
 A_THUNKS  = SEC_VA + 0x700
 A_NOTE    = SEC_VA + 0xe00
 C_BASE    = SEC_VA + 0x1000
-C_LIMIT   = SEC_VA + 0x9000
-A_EVENTS  = SEC_VA + 0x9000     # one 10-byte thunk per object event
-A_TABLE   = SEC_VA + 0xe000
+C_LIMIT   = SEC_VA + 0xc000
+A_EVENTS  = SEC_VA + 0xc000     # one 10-byte thunk per object event
+A_TABLE   = SEC_VA + 0x11000
 
 # Draw events that draw Mario: all their draw_sprite(_ext) calls go through our draw hooks,
 # which only touch Mario sprites (squash at 1 health, green for Player 2)
@@ -238,7 +248,8 @@ def build(original_image):
     # thunk area: fixed small layout, C symbols resolved in a second pass
     t = {}
     a = A_THUNKS
-    for name, size in [("tramp_create", 0x10), ("gen_event", 0x20), ("gen_lm", 0x20), ("gen_hurt", 0x20), ("gen_persist", 0x20), ("persist", 0x10),
+    for name, size in [("tramp_create", 0x10), ("gen_event", 0x20), ("gen_lm", 0x20), ("gen_hurt", 0x20), ("gen_persist", 0x20),
+                       ("gen_carry", 0x20), ("gen_push", 0x20), ("persist", 0x10),
                        ("key_down", 0x20), ("key_pressed", 0x20), ("key_released", 0x20),
                        ("create", 0x30), ("draw_ext", 0x50), ("draw_spr", 0x30), ("lm", 0x10)]:
         t[name] = a; a += size
@@ -271,7 +282,8 @@ def build(original_image):
                                   t["tramp_create"])
     assert original_image[CREATE_FN - IMAGEBASE: CREATE_FN - IMAGEBASE + 8] == bytes.fromhex("d94424088b44240c")
     for gen, target in (("gen_event", "c_event"), ("gen_lm", "c_levelmanager_endstep"), ("gen_hurt", "c_hurt"),
-                        ("gen_persist", "c_persistent_step")):
+                        ("gen_persist", "c_persistent_step"), ("gen_carry", "c_carry_event"),
+                        ("gen_push", "c_push_event")):
         code[t[gen]] = asm(f"""
             push dword ptr [esp + 8]
             push dword ptr [esp + 8]
@@ -317,10 +329,14 @@ def build(original_image):
     assert table["gml_Object_obj_mario_Other_10"][0] == MARIO_HURT_SLOT
     assert table["gml_Object_obj_levelmanager_Step_2"][0] == LEVELMANAGER_ENDSTEP_SLOT
     assert table["gml_Object_obj_persistent_Step_0"][0] == PERSISTENT_STEP_SLOT
+    special = {MARIO_HURT_SLOT: t["gen_hurt"]}
+    for names, gen in ((CARRY_EVENTS, "gen_carry"), (PUSH_EVENTS, "gen_push")):
+        for n in names:
+            special[table[n][0]] = t[gen]          # KeyError = event not in this exe
     ev = b""
     for i, slot in enumerate(event_slots):
         at = A_EVENTS + 10 * i
-        gen = t["gen_hurt"] if slot == MARIO_HURT_SLOT else t["gen_event"]
+        gen = special.get(slot, t["gen_event"])
         ev += asm(f"mov eax, {u32(original_image, slot):#x}; jmp {gen:#x}", at)
     assert A_EVENTS + len(ev) <= A_TABLE, "too many event thunks"
     code[A_EVENTS] = ev

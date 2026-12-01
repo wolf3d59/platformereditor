@@ -31,6 +31,11 @@ typedef void (*event_fn)(void *self, void *other);
 #define CELL_VIEW_X  0xae361c
 #define CELL_VIEW_W  0xae362c
 #define CELL_ROOM_W  0xae3734
+#define CELL_VISIBLE 0xae3704
+#define CELL_BBOX_LEFT   0xae3624
+#define CELL_BBOX_RIGHT  0xae3614
+#define CELL_BBOX_TOP    0xae3644
+#define CELL_BBOX_BOTTOM 0xae3634
 
 /* runner / game entry points */
 static char (*const r_exists)(void *, void *, int)            = (void *)0x7a8a80;
@@ -194,13 +199,16 @@ static void sweep_pinned(void) {
     for (k = 0; k < PIN_MAX; k++)
         if (g_owned_id[k] >= 100000 && !alive(g_owned_id[k])) { g_owned_id[k] = -1; g_owned_ptr[k] = 0; }
 }
-static int has_ride(int who) {
+/* does the player own a live ride (rides_only) or any live stand-in? */
+static int has_stand_in(int who, int rides_only) {
     int k;
     for (k = 0; k < PIN_MAX; k++)
         if (g_owned_id[k] >= 100000 && g_owned_by[k] == who &&
-            (g_owned_obj[k] == OBJ_YOSHI || g_owned_obj[k] == OBJ_KURIBOSHOE)) return 1;
+            (!rides_only || g_owned_obj[k] == OBJ_YOSHI || g_owned_obj[k] == OBJ_KURIBOSHOE) &&
+            alive(g_owned_id[k])) return 1;
     return 0;
 }
+#define has_ride(who) has_stand_in(who, 1)
 static int player_of(void *inst) {
     int id;
     if (!inst) return 0;
@@ -274,14 +282,54 @@ static void run_in_ctx(int who, event_fn orig, void *self, void *other) {
     set_ctx(prev);
 }
 /* every object event goes through here */
-void c_event(event_fn orig, void *self, void *other) {
-    run_in_ctx(ctx_for(self, other), orig, self, other);
+static double dist2(int id, float x, float y);
+static void forget_if_destroyed(void *self) {
     if (self && INST_MARKED(self)) {          /* destroyed: forget its pointer */
         int i;
-        if ((char *)self == g_p1_ptr) g_p1_ptr = 0;
-        if ((char *)self == g_p2_ptr) g_p2_ptr = 0;
+        if ((char *)self == g_p1_ptr) { g_p1_ptr = 0; DBG(S_("2p: p1 destroyed ctx="), I_(g_ctx)); }
+        if ((char *)self == g_p2_ptr) { g_p2_ptr = 0; DBG(S_("2p: p2 destroyed ctx="), I_(g_ctx)); }
         for (i = 0; i < OWNED_MAX; i++) if (g_owned_ptr[i] == (char *)self) g_owned_ptr[i] = 0;
     }
+}
+void c_event(event_fn orig, void *self, void *other) {
+    run_in_ctx(ctx_for(self, other), orig, self, other);
+    forget_if_destroyed(self);
+}
+
+/* Platforms, ropes, Birdo's head... carry the Mario on them by writing obj_mario.x / y, and
+   wind pipes / conveyors push him through obj_mario.hspeed / vspeed / x. Such a write moves
+   every Mario, so in a neutral event the partner was glued to whoever rode the platform.
+   These events (picked by build.py) run as the player(s) they act on instead. */
+#define TOUCH 8.0
+static int touching(void *self, int id) {
+    return get_inst(id, CELL_BBOX_RIGHT) >= get_glob(self, CELL_BBOX_LEFT) - TOUCH &&
+           get_inst(id, CELL_BBOX_LEFT) <= get_glob(self, CELL_BBOX_RIGHT) + TOUCH &&
+           get_inst(id, CELL_BBOX_BOTTOM) >= get_glob(self, CELL_BBOX_TOP) - TOUCH &&
+           get_inst(id, CELL_BBOX_TOP) <= get_glob(self, CELL_BBOX_BOTTOM) + TOUCH;
+}
+static int both_players_in(void *self, void *other) {
+    return g_twoplayer && !g_ctx && alive(g_p1) && alive(g_p2) && !ctx_for(self, other);
+}
+/* carriers: once as each player touching it; touching nobody, once as the nearer player */
+void c_carry_event(event_fn orig, void *self, void *other) {
+    int t1, t2;
+    if (!both_players_in(self, other)) { c_event(orig, self, other); return; }
+    t1 = touching(self, g_p1);
+    t2 = touching(self, g_p2);
+    if (!t1 && !t2) {
+        double x = get_glob(self, CELL_X), y = get_glob(self, CELL_Y);
+        if (dist2(g_p2, (float)x, (float)y) < dist2(g_p1, (float)x, (float)y)) t2 = 1; else t1 = 1;
+    }
+    if (t1) run_in_ctx(1, orig, self, other);
+    if (t2 && !INST_MARKED(self)) run_in_ctx(2, orig, self, other);
+    forget_if_destroyed(self);
+}
+/* pushers (no state of their own): once for each player */
+void c_push_event(event_fn orig, void *self, void *other) {
+    if (!both_players_in(self, other)) { c_event(orig, self, other); return; }
+    run_in_ctx(1, orig, self, other);
+    if (!INST_MARKED(self)) run_in_ctx(2, orig, self, other);
+    forget_if_destroyed(self);
 }
 
 /* Shared health means shared invincibility: after either player is hurt, the partner can't
@@ -346,6 +394,7 @@ static int spawn_p2(float x, float y) {
     set_ctx(prev);
     return id;
 }
+static int riding(void);
 int c_create(float x, float y, int obj) {
     int id = create_orig(x, y, obj);
     if (g_spawning) return id;
@@ -367,6 +416,16 @@ int c_create(float x, float y, int obj) {
         return id;
     }
     if (g_ctx && id >= 100000) own(id, g_ctx, obj);
+    else if (g_twoplayer && id >= 100000 && (obj == OBJ_YOSHI || obj == OBJ_KURIBOSHOE)) {
+        /* A ride made outside any player's events: the game re-creates the rider's Yoshi / shoe
+           after a pipe or door. Unowned, its "hide the rider" code (obj_mario.visible = 0) would
+           hide both Marios, so give it to the player who is riding without a ride of his own. */
+        int r1 = riding(), r2 = (g_p2_globals[1].kind & 0xffffff) == 0 && g_p2_globals[1].val != 0.0;
+        int who = r1 && !has_ride(1) ? 1 : r2 && !has_ride(2) ? 2 : r1 ? 1 : r2 ? 2 : 0;
+        if (who) own(id, who, obj);
+    }
+    if (is_stand_in(obj) || obj == OBJ_WARPMARIO || obj == OBJ_DOORMARIO || obj == 374)
+        DBG(S_("2p: create obj="), I_(obj), S_(" id="), I_(id), S_(" ctx="), I_(g_ctx));
     if (obj == OBJ_WARPMARIO || obj == OBJ_DOORMARIO) {
         if (alive(g_p2) && (!alive(g_p1) || dist2(g_p2, x, y) < dist2(g_p1, x, y)))
             g_ghost = id;
@@ -608,21 +667,31 @@ static void hold_on_screen(int id, double x, double vx, double w) {
     if (x < vx + EDGE) set_inst(id, CELL_X, vx + EDGE);
     else if (x > vx + w - EDGE) set_inst(id, CELL_X, vx + w - EDGE);
 }
-/* Safety net: Player 2 "riding" with no ride of his own left in the level would stay
-   invisible (the ride draws the rider). Put him back on his feet. */
-#define CELL_VISIBLE 0xae3704
-static int g_p2_noride;
+/* Safety nets for Player 2, who must never stay invisible:
+   - "riding" with no ride of his own left in the level (the ride draws the rider): put him
+     back on his feet;
+   - hidden for a second with no ride or stand-in of his own drawing him (something meant for
+     Player 1 hid every Mario): show him again. */
+static int g_p2_noride, g_p2_unseen;
 static void p2_ride_check(void) {
     RValue *y = &g_p2_globals[1];
-    if (!g_twoplayer || !alive(g_p2) || (y->kind & 0xffffff) != 0 || y->val == 0.0 || has_ride(2)) {
-        g_p2_noride = 0;
-        return;
-    }
-    if (++g_p2_noride < 15) return;
-    y->val = 0.0;
-    set_inst(g_p2, CELL_VISIBLE, 1.0);
-    g_p2_noride = 0;
-    DBG(S_("2p: player 2 had no ride left - reset to walking"));
+    int rides = (y->kind & 0xffffff) == 0 && y->val != 0.0;
+    if (!g_twoplayer || !alive(g_p2)) { g_p2_noride = g_p2_unseen = 0; return; }
+    if (rides && !has_ride(2)) {
+        if (++g_p2_noride >= 15) {
+            y->val = 0.0;
+            set_inst(g_p2, CELL_VISIBLE, 1.0);
+            g_p2_noride = 0;
+            DBG(S_("2p: player 2 had no ride left - reset to walking"));
+        }
+    } else g_p2_noride = 0;
+    if (!rides && get_inst(g_p2, CELL_VISIBLE) < 0.5 && !has_stand_in(2, 0)) {
+        if (++g_p2_unseen >= 60) {
+            set_inst(g_p2, CELL_VISIBLE, 1.0);
+            g_p2_unseen = 0;
+            DBG(S_("2p: player 2 was hidden with nothing drawing him - shown again"));
+        }
+    } else g_p2_unseen = 0;
 }
 /* Player 2 leaves (key 1): remove his rides / stand-ins (their Destroy events run as him, so
    e.g. his Yoshi is left behind riderless), then him; back to one player. */
@@ -669,6 +738,21 @@ static void debug_keys(void) {
         if (!alive(who)) continue;
         create_orig((float)get_inst(who, CELL_X), (float)get_inst(who, CELL_Y) - 8.0f, OBJ_YOSHI_ABANDON);
         DBG(S_("2p: debug yoshi dropped on player "), I_(k + 1));
+    }
+    if (KEY_PRESSED[0x77]) {                                                            /* F8: dump */
+        int i;
+        for (k = 0; k < 2; k++) {
+            int id = k ? g_p2 : g_p1;
+            char *p = k ? g_p2_ptr : g_p1_ptr;
+            DBG(S_("2p: dump p"), I_(k + 1), S_(" id="), I_(id), S_(" alive="), I_(alive(id)),
+                S_(" x="), I_(get_inst(id, CELL_X)), S_(" y="), I_(get_inst(id, CELL_Y)),
+                S_(" vis="), I_(get_inst(id, CELL_VISIBLE)), S_(" deact="), I_(p ? INST_DEACT(p) : -1),
+                S_(" ctx="), I_(g_ctx));
+        }
+        for (i = 0; i < PIN_MAX; i++)
+            if (g_owned_id[i] >= 100000)
+                DBG(S_("2p: dump pin id="), I_(g_owned_id[i]), S_(" by="), I_(g_owned_by[i]),
+                    S_(" obj="), I_(g_owned_obj[i]), S_(" alive="), I_(alive(g_owned_id[i])));
     }
     if (KEY_PRESSED[0x7a]) { *G_HEALTH = 1.0; DBG(S_("2p: debug health set to 1")); }   /* F11 */
     if (KEY_PRESSED[0x7b] && alive(g_p1)) {                                             /* F12 */
