@@ -47,14 +47,18 @@ FUNC_TABLE = (0xae4000, 0xae9000)
 LEVELMANAGER_ENDSTEP_SLOT = 0xae46b4
 MARIO_HURT_SLOT = 0xae4564                                      # obj_mario Other_10 (user event 0: hurt)
 PERSISTENT_STEP_SLOT = 0xae7f64                                 # obj_persistent Step (gamepad -> keys)
-# Events that carry / push "the" Mario by writing obj_mario.x / y / speeds (found by scanning the
-# game for writes to object 0). Written from a neutral event they would move both Marios, so
-# they run as the player(s) they act on: c_carry_event / c_push_event.
-CARRY_EVENTS = ["gml_Object_obj_%s_Step_2" % n for n in (
+# Events that act on "the" Mario through obj_mario.<var> (found by scanning the game for
+# object-0 reads / writes). From a neutral event a write moves every Mario and a read sees only
+# red Mario, so they run as the player(s) touching the instance (c_near_event) or once per
+# player (c_push_event, for pushers with no state of their own).
+NEAR_EVENTS = ["gml_Object_obj_%s_Step_2" % n for n in (           # carriers
     "block_winged", "birdo", "mouser", "flyingbro", "platform_moving", "platform_touch",
     "platform_falling", "donut", "platformtimed", "movingpipe", "parabeetle", "movingrope",
     "movingrope_touch", "movingsaw", "skullraft", "propellerblock", "subconenemyparent",
     "reznor_platform", "arrowplatform_move", "blocktrain_front", "blocktrain_back", "expandplatblock")]
+NEAR_EVENTS += ["gml_Object_obj_%s_Step_0" % n for n in (          # blocks hit / stomped by Mario
+    "blockparent", "brick", "bluebrick", "flipblock", "noteblock", "femaleblock", "kuriboblock",
+    "block_spiked", "block_winged")]
 PUSH_EVENTS = ["gml_Object_obj_%s_Step_0" % n for n in (
     "blowpipe_top", "blowpipe_bottom", "blowpipe_left", "blowpipe_right", "conveyor_left", "conveyor_right")]
 
@@ -249,7 +253,7 @@ def build(original_image):
     t = {}
     a = A_THUNKS
     for name, size in [("tramp_create", 0x10), ("gen_event", 0x20), ("gen_lm", 0x20), ("gen_hurt", 0x20), ("gen_persist", 0x20),
-                       ("gen_carry", 0x20), ("gen_push", 0x20), ("persist", 0x10),
+                       ("gen_near", 0x20), ("gen_push", 0x20), ("persist", 0x10),
                        ("key_down", 0x20), ("key_pressed", 0x20), ("key_released", 0x20),
                        ("create", 0x30), ("draw_ext", 0x50), ("draw_spr", 0x30), ("lm", 0x10)]:
         t[name] = a; a += size
@@ -282,7 +286,7 @@ def build(original_image):
                                   t["tramp_create"])
     assert original_image[CREATE_FN - IMAGEBASE: CREATE_FN - IMAGEBASE + 8] == bytes.fromhex("d94424088b44240c")
     for gen, target in (("gen_event", "c_event"), ("gen_lm", "c_levelmanager_endstep"), ("gen_hurt", "c_hurt"),
-                        ("gen_persist", "c_persistent_step"), ("gen_carry", "c_carry_event"),
+                        ("gen_persist", "c_persistent_step"), ("gen_near", "c_near_event"),
                         ("gen_push", "c_push_event")):
         code[t[gen]] = asm(f"""
             push dword ptr [esp + 8]
@@ -330,7 +334,7 @@ def build(original_image):
     assert table["gml_Object_obj_levelmanager_Step_2"][0] == LEVELMANAGER_ENDSTEP_SLOT
     assert table["gml_Object_obj_persistent_Step_0"][0] == PERSISTENT_STEP_SLOT
     special = {MARIO_HURT_SLOT: t["gen_hurt"]}
-    for names, gen in ((CARRY_EVENTS, "gen_carry"), (PUSH_EVENTS, "gen_push")):
+    for names, gen in ((NEAR_EVENTS, "gen_near"), (PUSH_EVENTS, "gen_push")):
         for n in names:
             special[table[n][0]] = t[gen]          # KeyError = event not in this exe
     ev = b""

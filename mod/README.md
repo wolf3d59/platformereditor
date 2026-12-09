@@ -49,6 +49,8 @@ Riders on Yoshi / shoes, wall-run, karate, pull, spin and rock-roll poses are dr
   other side belongs to Player 1 again, so it can't hide Player 2).
 - Moving platforms, flying blocks, ropes, Birdo/Mouser heads, conveyors and wind pipes carry or
   push each player separately; one player riding a platform no longer drags the other along.
+- ? blocks, bricks, note blocks, flip blocks and the other bumpable blocks react to whichever
+  player hits them (before, Player 2's hits only counted while Player 1 was mid-jump).
 - The camera centres between the players and only scrolls while both stay on screen; a player
   can't walk past the screen edge (which can nudge someone off a moving platform).
 - Green Mario is a red-to-green palette swap done by a shader that replaces the HQ2X filter.
@@ -88,8 +90,8 @@ DirectInput / WinMM / XInput).
 ```
 pip install pefile keystone-engine          # plus clang, ld.lld, llvm-objcopy, llvm-nm
 python mod/build.py "Mario Editor.orig.exe" "Mario Editor.exe"
-MOD_DEBUG=1 python mod/build.py ...          # logs state to stdout; F8 dumps both players and the
-                                             # rides they own; F9/F10 drop a Yoshi on P1/P2,
+MOD_DEBUG=1 python mod/build.py ...          # logs state to stdout; F8 dumps both players, their
+                                             # rides and the key state; F9/F10 drop a Yoshi on P1/P2,
                                              # F11 sets health to 1, F12 creates 600 effects
                                              # for Player 1 (test keys, debug builds only)
 ```

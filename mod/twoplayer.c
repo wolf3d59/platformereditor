@@ -282,7 +282,6 @@ static void run_in_ctx(int who, event_fn orig, void *self, void *other) {
     set_ctx(prev);
 }
 /* every object event goes through here */
-static double dist2(int id, float x, float y);
 static void forget_if_destroyed(void *self) {
     if (self && INST_MARKED(self)) {          /* destroyed: forget its pointer */
         int i;
@@ -296,35 +295,42 @@ void c_event(event_fn orig, void *self, void *other) {
     forget_if_destroyed(self);
 }
 
-/* Platforms, ropes, Birdo's head... carry the Mario on them by writing obj_mario.x / y, and
-   wind pipes / conveyors push him through obj_mario.hspeed / vspeed / x. Such a write moves
-   every Mario, so in a neutral event the partner was glued to whoever rode the platform.
-   These events (picked by build.py) run as the player(s) they act on instead. */
-#define TOUCH 8.0
-static int touching(void *self, int id) {
+/* Events that act on "the" Mario through obj_mario.<var>, which in a neutral event means every
+   Mario for a write and red Mario (the first one) for a read:
+   - platforms, flying blocks, ropes, Birdo's head... carry the rider by writing obj_mario.x / y
+     (the partner got glued to whoever rode the platform);
+   - ? blocks, bricks, note blocks... count a hit only if obj_mario.state / vspeed say "jumping"
+     (green Mario's head-bonks only worked while red Mario was mid-jump);
+   - wind pipes / conveyors push through obj_mario.hspeed / vspeed / x.
+   build.py routes them here. Near events run as each player touching the instance (both: once
+   each); touching nobody they run neutral as before. Push events run once per player. */
+#define TOUCH 16.0
+#define NEAR  256.0                           /* cheap pre-check on last frame's positions */
+static double g_ppos[3][2];                   /* players' x / y, refreshed every frame */
+static double dabs(double v) { return v < 0 ? -v : v; }
+static int touching(void *self, int who, double sx, double sy) {
+    int id = who == 1 ? g_p1 : g_p2;
+    if (dabs(g_ppos[who][0] - sx) > NEAR || dabs(g_ppos[who][1] - sy) > NEAR) return 0;
     return get_inst(id, CELL_BBOX_RIGHT) >= get_glob(self, CELL_BBOX_LEFT) - TOUCH &&
            get_inst(id, CELL_BBOX_LEFT) <= get_glob(self, CELL_BBOX_RIGHT) + TOUCH &&
            get_inst(id, CELL_BBOX_BOTTOM) >= get_glob(self, CELL_BBOX_TOP) - TOUCH &&
            get_inst(id, CELL_BBOX_TOP) <= get_glob(self, CELL_BBOX_BOTTOM) + TOUCH;
 }
 static int both_players_in(void *self, void *other) {
-    return g_twoplayer && !g_ctx && alive(g_p1) && alive(g_p2) && !ctx_for(self, other);
+    return g_twoplayer && !g_ctx && g_p1_live && g_p2_live && !ctx_for(self, other);
 }
-/* carriers: once as each player touching it; touching nobody, once as the nearer player */
-void c_carry_event(event_fn orig, void *self, void *other) {
+void c_near_event(event_fn orig, void *self, void *other) {
     int t1, t2;
+    double sx, sy;
     if (!both_players_in(self, other)) { c_event(orig, self, other); return; }
-    t1 = touching(self, g_p1);
-    t2 = touching(self, g_p2);
-    if (!t1 && !t2) {
-        double x = get_glob(self, CELL_X), y = get_glob(self, CELL_Y);
-        if (dist2(g_p2, (float)x, (float)y) < dist2(g_p1, (float)x, (float)y)) t2 = 1; else t1 = 1;
-    }
+    sx = get_glob(self, CELL_X); sy = get_glob(self, CELL_Y);
+    t1 = touching(self, 1, sx, sy);
+    t2 = touching(self, 2, sx, sy);
+    if (!t1 && !t2) orig(self, other);
     if (t1) run_in_ctx(1, orig, self, other);
     if (t2 && !INST_MARKED(self)) run_in_ctx(2, orig, self, other);
     forget_if_destroyed(self);
 }
-/* pushers (no state of their own): once for each player */
 void c_push_event(event_fn orig, void *self, void *other) {
     if (!both_players_in(self, other)) { c_event(orig, self, other); return; }
     run_in_ctx(1, orig, self, other);
@@ -749,6 +755,9 @@ static void debug_keys(void) {
                 S_(" vis="), I_(get_inst(id, CELL_VISIBLE)), S_(" deact="), I_(p ? INST_DEACT(p) : -1),
                 S_(" ctx="), I_(g_ctx));
         }
+        DBG(S_("2p: dump frame="), I_(g_frame), S_(" keys G="), I_(KEY_DOWN['G']), S_(" X="), I_(KEY_DOWN['X']), S_(" shift="), I_(KEY_DOWN[16]),
+            S_(" ctrl="), I_(KEY_DOWN[17]), S_(" F="), I_(KEY_DOWN['F']), S_(" Z="), I_(KEY_DOWN['Z']),
+            S_(" D="), I_(KEY_DOWN['D']));
         for (i = 0; i < PIN_MAX; i++)
             if (g_owned_id[i] >= 100000)
                 DBG(S_("2p: dump pin id="), I_(g_owned_id[i]), S_(" by="), I_(g_owned_by[i]),
@@ -786,6 +795,8 @@ void c_levelmanager_endstep(event_fn orig, void *self, void *other) {
     g_frame++;
     g_p1_live = alive(g_p1);
     g_p2_live = alive(g_p2);
+    if (g_p1_live) { g_ppos[1][0] = get_inst(g_p1, CELL_X); g_ppos[1][1] = get_inst(g_p1, CELL_Y); }
+    if (g_p2_live) { g_ppos[2][0] = get_inst(g_p2, CELL_X); g_ppos[2][1] = get_inst(g_p2, CELL_Y); }
     sweep_pinned();
     if (g_ctx == 0) p2_ride_check();
     if (KEY_PRESSED[KEY_1] && !KEY_DOWN[KEY_ALT] && g_twoplayer && g_ctx == 0) p2_leave(self);
