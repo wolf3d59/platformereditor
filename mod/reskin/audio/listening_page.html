@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlatformerEd Soundtrack</title>
+<meta name="claude:search" content="A listening page for the PlatformerEd game soundtrack: every level theme, battle track and jingle, plus all sound effects, each playable with one click. It looks like the selection panel of an old jukebox, with title strips beside a turning 78 rpm record. Also known as a music player, sound test or jukebox.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Josefin+Sans:wght@400;600;700&display=swap">
+<style>
+/* VOICE occasion, hushed: a soundtrack album for a noir / cosmic-horror game
+   IDEA the selection panel of a 1930s harbour-bar jukebox: typed title strips, a record turning
+   PICTURE a 78 rpm record whose maroon label carries the playing title, ringed by its progress
+   COLOUR black ground, white ink, maroon label and accent, yellow only for what is playing
+   TYPE Limelight (deco display) + Josefin Sans
+   LAYOUT laptop: record panel sticky at left, strips at right; phone: title, record, strips, effects */
+:root{color-scheme:dark;--bg:#0b0b0d;--ink:#f1efe9;--dim:#a7a49c;--line:#2b2a2e;--strip:#16151a;--mar:#8a1c33;--mar2:#5c1022;--hi:#f2c94c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 "Josefin Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.ttl{font-family:Limelight,Georgia,serif;font-weight:400;letter-spacing:-.01em}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 6px}
+h2{font-size:24px;margin:28px 0 10px;color:var(--ink)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.lede{color:var(--dim);max-width:62ch;margin:0}
+.wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,48px);max-width:1240px;margin:0 auto}
+.deck{position:sticky;top:16px;align-self:start;background:var(--strip);border:1px solid var(--line);border-radius:14px;padding:18px}
+.rec{position:relative;width:100%;aspect-ratio:1;max-width:440px;margin:0 auto}
+.rec svg{width:100%;height:100%;display:block}
+.spin{transform-origin:50% 50%;transform-box:fill-box}
+.playing .spin{animation:turn 1.9s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.playing .spin{animation:none}}
+.now{text-align:center;margin:12px 0 4px}
+.now .ttl{font-size:clamp(22px,2.6vw,30px);line-height:1.1}
+.now .sub{color:var(--dim);font-size:14px}
+.ctl{display:flex;gap:10px;justify-content:center;align-items:center;margin:14px 0 8px;flex-wrap:wrap}
+button{font:inherit;color:inherit;cursor:pointer}
+.b{min-width:44px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:#1f1e24;display:inline-grid;place-items:center;padding:0 14px}
+.b:hover{border-color:var(--dim)}.b:focus-visible,.strip:focus-visible,.pad:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+.b.big{min-width:64px;min-height:64px;background:var(--mar);border-color:var(--mar)}
+.b.big:hover{background:#a3223d}
+.b[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bar{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
+.bar input{flex:1;accent-color:var(--hi);height:28px}
+.hint{font-size:13px;color:var(--dim);text-align:center;margin:8px 0 0}
+.strips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:8px}
+.strip{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;text-align:left;background:var(--strip);border:1px solid var(--line);border-left:6px solid var(--mar2);border-radius:6px;padding:10px 12px;min-height:44px}
+.strip:hover{border-color:#47454c;border-left-color:var(--mar)}
+.strip .no{grid-row:span 3;font-family:Limelight,Georgia,serif;color:var(--dim);font-size:15px;padding-top:2px;white-space:nowrap}
+.strip .ttl{font-size:18px;line-height:1.15}
+.strip .use{font-size:14px;color:var(--dim)}
+.strip .meta{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.strip.on{border-left-color:var(--hi);background:#211f17}
+.strip.on .no{color:var(--hi)}
+.about{font-size:14px;color:var(--dim);margin:10px 0 0;min-height:3em}
+.pads{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,138px),1fr));gap:6px}
+.pad{min-height:52px;border-radius:6px;border:1px solid var(--line);background:#141317;text-align:left;padding:8px 10px;line-height:1.2}
+.pad b{display:block;font-weight:700;font-size:15px}
+.pad span{font-size:13px;color:var(--dim)}
+.pad:hover{border-color:var(--dim)}
+.pad.hit{background:var(--mar);border-color:var(--mar)}
+.pad.hit span{color:var(--ink)}
+footer{color:var(--dim);font-size:13px}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}.deck{position:static}.rec{max-width:300px}}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:8px">
+  <div style="max-width:1240px;margin:0 auto">
+    <h1>PlatformerEd Soundtrack</h1>
+    <p class="lede" id="lede">Every piece was composed as text, compiled to MIDI and rendered by a chip synthesizer built for the game: pulse, triangle, noise and wavetable voices, with FM and saw pads. Nothing is sampled.</p>
+  </div>
+</header>
+<main class="band" style="padding-top:12px">
+  <div class="wrap">
+    <section class="deck" id="deck" aria-label="Now playing">
+      <div class="rec">
+        <svg viewBox="0 0 200 200" role="img" aria-label="A record turning">
+          <defs>
+            <radialGradient id="vin" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#1b1b1e"/><stop offset="1" stop-color="#050506"/></radialGradient>
+            <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset=".35" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".09"/><stop offset=".65" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          </defs>
+          <circle cx="100" cy="100" r="99" fill="none" stroke="#2b2a2e" stroke-width="2"/>
+          <circle id="prog" cx="100" cy="100" r="99" fill="none" stroke="#f2c94c" stroke-width="2" stroke-dasharray="622" stroke-dashoffset="622" transform="rotate(-90 100 100)"/>
+          <g class="spin">
+            <circle cx="100" cy="100" r="95" fill="url(#vin)"/>
+            <g id="grooves" fill="none" stroke="#fff" stroke-opacity=".05"></g>
+            <circle cx="100" cy="100" r="36" fill="#8a1c33"/>
+            <circle cx="100" cy="100" r="33" fill="none" stroke="#f1efe9" stroke-opacity=".35" stroke-width=".6"/>
+            <text x="100" y="82" text-anchor="middle" font-family="Limelight,Georgia,serif" font-size="8" fill="#f1efe9">PlatformerEd</text>
+            <text id="lbl1" x="100" y="117" text-anchor="middle" font-family="Josefin Sans,sans-serif" font-size="5.6" fill="#f1efe9"></text>
+            <text id="lbl2" x="100" y="124" text-anchor="middle" font-family="Josefin Sans,sans-serif" font-size="4.4" fill="#f1efe9" fill-opacity=".75"></text>
+            <circle cx="100" cy="100" r="2.4" fill="#0b0b0d"/>
+          </g>
+          <circle cx="100" cy="100" r="95" fill="url(#sheen)"/>
+        </svg>
+      </div>
+      <div class="now"><div class="ttl" id="ntitle"></div><div class="sub" id="nsub"></div></div>
+      <div class="ctl">
+        <button class="b" id="prev" aria-label="Previous piece">&#9664;&#9664;</button>
+        <button class="b big" id="play" aria-label="Play">&#9654;</button>
+        <button class="b" id="next" aria-label="Next piece">&#9654;&#9654;</button>
+        <button class="b" id="loop" aria-pressed="true" title="Loop the piece as the game does">Loop</button>
+        <button class="b" id="seam" title="Jump to 4 seconds before the loop point">Loop seam</button>
+      </div>
+      <div class="bar"><span id="cur">0:00</span><input id="pos" type="range" min="0" max="1000" value="0" aria-label="Position"><span id="dur">0:00</span></div>
+      <p class="about" id="about"></p>
+      <p class="hint">Space plays or pauses; the arrow keys skip.</p>
+    </section>
+    <section aria-label="Selections">
+      <div id="list"></div>
+    </section>
+  </div>
+</main>
+<section class="band" style="padding-top:0">
+  <div style="max-width:1240px;margin:0 auto">
+    <h2 style="margin-top:0">Sound effects</h2>
+    <p class="lede">Synthesized from pulse, triangle, noise and FM voices. The voice clips are 8-bit formant grunts, made by passing a pulse wave through vowel resonances, not words. Click to play; they can overlap.</p>
+    <div id="fx"></div>
+  </div>
+</section>
+<footer class="band" style="padding-top:0"><div style="max-width:1240px;margin:0 auto">Source: reskin/music/*.mml and mod/reskin/audio/sfx.py. Loudness matches the sounds they replace, so the quiet pieces are quiet on purpose.</div></footer>
+<script>
+{
+const D = /*DATA*/null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const mmss = t => { t = Math.max(0, t || 0); return Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0"); };
+const music = D.music, sfx = D.sfx;
+$("#lede").textContent = `${music.length} pieces and ${sfx.length} sound effects. ` + $("#lede").textContent;
+// grooves
+const gr = $("#grooves"); let gs = "";
+for (let r = 40; r < 94; r += 2.2) gs += `<circle cx="100" cy="100" r="${r.toFixed(1)}"/>`;
+gr.innerHTML = gs;
+// strips
+let html = "", last = "", no = 0;
+const letters = "ABCDEFGHIJ";
+music.forEach((m, i) => {
+  if (m.group !== last) { if (last) html += "</div>"; html += `<h2>${esc(m.group)}</h2><div class="strips">`; last = m.group; no++; m._k = 0; }
+  const k = music.slice(0, i).filter(x => x.group === m.group).length + 1;
+  m.code = letters[no - 1] + k;
+  html += `<button class="strip" data-i="${i}" id="s-${esc(m.id)}"><span class="no">${m.code}</span><span class="ttl">${esc(m.title)}</span>` +
+    `<span class="use">${esc(m.use)}</span><span class="meta">${m.tempo} bpm · ${esc(m.meter)} · ${m.bars} bar${m.bars === 1 ? "" : "s"} · ${mmss(m.secs)} ${m.loop ? "loop" : "once"}</span></button>`;
+});
+$("#list").innerHTML = html + "</div>";
+// effects
+let fh = ""; last = "";
+sfx.forEach((s, i) => {
+  if (s.group !== last) { if (last) fh += "</div>"; fh += `<h2>${esc(s.group)}</h2><div class="pads">`; last = s.group; }
+  fh += `<button class="pad" data-f="${i}" title="${esc(s.id)}"><b>${esc(s.name)}</b><span>${esc(s.note)}</span></button>`;
+});
+$("#fx").innerHTML = fh + "</div>";
+
+const au = new Audio(); au.preload = "auto";
+let cur = -1;
+function load(i, autoplay) {
+  cur = (i + music.length) % music.length;
+  const m = music[cur];
+  au.src = m.src; au.loop = m.loop && $("#loop").getAttribute("aria-pressed") === "true";
+  $("#ntitle").textContent = m.title;
+  $("#nsub").textContent = `${m.code} · ${m.use} · ${m.id}`;
+  $("#about").textContent = m.about;
+  $("#lbl1").textContent = m.title.length > 26 ? m.title.slice(0, 25) + "…" : m.title;
+  $("#lbl2").textContent = `${m.code} · ${m.tempo} bpm · ${m.meter}`;
+  document.querySelectorAll(".strip.on").forEach(e => e.classList.remove("on"));
+  const el = $("#s-" + CSS.escape(m.id)); if (el) el.classList.add("on");
+  if (autoplay) au.play().catch(() => {});
+}
+function toggle() { if (cur < 0) load(0, true); else if (au.paused) au.play().catch(() => {}); else au.pause(); }
+$("#list").addEventListener("click", e => { const b = e.target.closest(".strip"); if (!b) return; const i = +b.dataset.i; if (i === cur) toggle(); else load(i, true); });
+$("#play").addEventListener("click", toggle);
+$("#next").addEventListener("click", () => load(cur + 1, true));
+$("#prev").addEventListener("click", () => load(cur - 1, true));
+$("#loop").addEventListener("click", e => { const on = e.currentTarget.getAttribute("aria-pressed") !== "true"; e.currentTarget.setAttribute("aria-pressed", on); if (cur >= 0) au.loop = on && music[cur].loop; });
+$("#seam").addEventListener("click", () => { if (cur < 0) load(0, false); const go = () => { au.currentTime = Math.max(0, au.duration - 4); au.play().catch(() => {}); }; if (isFinite(au.duration)) go(); else au.addEventListener("loadedmetadata", go, { once: true }); });
+au.addEventListener("play", () => { $("#deck").classList.add("playing"); $("#play").innerHTML = "&#10074;&#10074;"; $("#play").setAttribute("aria-label", "Pause"); });
+au.addEventListener("pause", () => { $("#deck").classList.remove("playing"); $("#play").innerHTML = "&#9654;"; $("#play").setAttribute("aria-label", "Play"); });
+au.addEventListener("ended", () => load(cur + 1, true));
+au.addEventListener("timeupdate", () => {
+  const d = au.duration || 0, t = au.currentTime;
+  $("#cur").textContent = mmss(t); $("#dur").textContent = mmss(d);
+  if (d) { $("#pos").value = Math.round(t / d * 1000); $("#prog").setAttribute("stroke-dashoffset", (622 * (1 - t / d)).toFixed(1)); }
+});
+$("#pos").addEventListener("input", e => { if (au.duration) au.currentTime = e.target.value / 1000 * au.duration; });
+$("#fx").addEventListener("click", e => {
+  const b = e.target.closest(".pad"); if (!b) return;
+  const a = new Audio(sfx[+b.dataset.f].src); a.play().catch(() => {});
+  b.classList.add("hit"); setTimeout(() => b.classList.remove("hit"), 220);
+});
+document.addEventListener("keydown", e => {
+  if (e.target.closest("input")) return;
+  if (e.code === "Space" && !e.target.closest("button")) { e.preventDefault(); toggle(); }
+  if (e.key === "ArrowRight") load(cur + 1, true);
+  if (e.key === "ArrowLeft") load(cur - 1, true);
+});
+load(0, false);
+}
+</script>
+</body>
+</html>

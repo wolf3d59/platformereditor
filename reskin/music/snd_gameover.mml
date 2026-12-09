@@ -1,0 +1,21 @@
+title: The File Goes Cold
+about: game over. A funeral dirge: the muted trumpet plays the family motif slowly (D G Bb A),
+  then sinks through a D7b9 to a low G; reed organ chords, a clangy toll and a muffled drum.
+tempo: 90
+meter: 4/4
+bars: 2
+loop: no
+mix: reverb=1.0 wet=0.55
+
+inst lead: pulse duty=0.125 a=0.03 d=0.5 s=0.7 r=0.25 vib=0.3,4.8,0.22 bend=-1 bendt=0.08 lp=3800 vol=0.75 pan=-0.12 rev=0.32
+inst organ: wave table=organ a=0.06 d=0.3 s=0.85 r=0.25 lp=2400 vol=0.24 pan=0.18 rev=0.4
+inst toll: fm ratio=1.41 index=2.2 idecay=0.6 a=0.002 d=1.6 s=0 r=0.4 vol=0.55 pan=0.3 rev=0.5
+inst bass: tri a=0.005 d=0.4 s=0.8 r=0.15 vol=0.6 rev=0.05
+inst drum: kit vol=0.8 rev=0.35
+
+# | Gm (1-2) Eb (3-4) | Cm (1) D7b9 (2) Gm, low (3-4) |
+lead: o4 l8 d4 g4 b-4. a | g4 f+ e- d4 < !g4 |
+organ: o3 l4 (d g b-)2 (e- g b-)2 | (c e- g) (c d f+) (< g b- > d)2 |
+toll: o3 l4 g2 r2 | c2 < g2 |
+bass: o1 l4 g2 > e-2 | c d < g2 |
+drum: l16 t4 r4 t8. t t4 | t4 r4 t2 |

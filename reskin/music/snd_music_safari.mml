@@ -1,0 +1,53 @@
+title: Expedition to Leng
+about: jungle / safari. D Phrygian dominant (D Eb F# G A Bb C) at a trudging 100: a reedy Game Boy
+  wavetable lead with scooped notes and the Eb-F# augmented second, a wooden FM "balafon" and the
+  bass locked to the toms in 3+3+2, a buzzing octave-D harmonium drone, shaker, and a tam-tam at the
+  top of each half. Form: A (8, long held notes) B (8, busier, peak on the high Bb in bar 13,
+  falls through F#-Eb to D).
+tempo: 100
+meter: 4/4
+bars: 16
+loop: yes
+swing: 0.5
+mix: reverb=2.2 echo=0.75 fb=0.35 wet=0.55
+
+inst lead: wave table=reed mono=1 glide=0.05 a=0.03 d=0.4 s=0.75 r=0.2 vib=0.3,5.6,0.2 bend=-1 bendt=0.07 lp=3800 vol=0.62 pan=-0.12 rev=0.4 echo=0.12
+inst balafon: fm ratio=4 index=1.4 idecay=0.08 isus=0.05 a=0.002 d=0.25 s=0.0 r=0.12 vol=0.5 pan=0.3 rev=0.3
+inst bass: tri a=0.003 d=0.2 s=0.6 r=0.05 vol=0.72 rev=0.05 gate=0.8
+inst drone: wave table=buzz lp=900 a=1.2 d=1 s=0.85 r=1.5 vol=0.12 pan=0.1 rev=0.5
+inst toms: kit vol=0.48 pan=-0.1 rev=0.3
+inst shaker: kit vol=1.6 pan=0.35 rev=0.2
+inst gong: kit vol=0.4 rev=0.7
+
+# --- reed melody -------------------------------------------------------------------------------
+lead: l8
+  o4 a2 b- a g f+ | o4 e-4 f+4 d2 |                       # D | D
+  o4 g4. f+ g a b-4 | o4 a2. r4 |                         # Eb | D
+  o4 b-4 a g b-4 o5 d4 | o5 e-2 d c o4 b- a |             # Gm | Cm
+  o4 g4 b-4 a g f+ e- | o4 d2. r4 |                       # Eb | D
+  o5 d4. e- d c o4 b- a | o4 b-2 g2 |                     # Gm | Gm
+  o5 e-4. d c o4 b- a g | o4 f+2 a2 |                     # Cm | D
+  o5 !b-2. a g | o5 g2. r4 |                              # Eb | Eb
+  o5 e-4 c4 o4 g4 a b- | o5 c o4 b- a g f+ e- d4 |        # Cm | D
+
+# --- balafon and bass in 3+3+2 ------------------------------------------------------------------
+def bD:  o3 d a r d a r f+ a |
+def bEb: o3 e- b- r e- b- r g b- |
+def bGm: o3 d g r d g r b- g |
+def bCm: o3 c g r c g r e- g |
+balafon: l8
+  $bD $bD $bEb $bD $bGm $bCm $bEb $bD
+  $bGm $bGm $bCm $bD $bEb $bEb $bCm $bD
+
+def tb: o2 d r r d r r d r |
+bass: l8
+  _0 $tb $tb _+1 $tb _0 $tb _+5 $tb _-2 $tb _+1 $tb _0 $tb
+  _+5 $tb $tb _-2 $tb _0 $tb _+1 $tb $tb _-2 $tb _0 o2 d r r d r r a c+ |
+
+drone: l1 q8 o3 (d > d)^1^1^1^1 | r1 | (d > d)^1^1^1 | r1 | (d > d)^1^1 | r1 | (d > d) |      # rests under the Cm bars
+
+# --- percussion -------------------------------------------------------------------------------
+def tp: k8 u16 u16 t8 u16 u16 k8 t8 u16 u16 t8 |
+toms: [ $tp $tp $tp k8 u16 u16 t8 u16 u16 k8 l16 t t u u t t l8 | ]4
+shaker: l16 [ v11 z v6 z v8 z v6 z ]64
+gong: g1 | [ r1 | ]7 g1 | [ r1 | ]7

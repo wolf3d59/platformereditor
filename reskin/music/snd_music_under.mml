@@ -1,0 +1,58 @@
+title: Sewers Below Arkham
+about: underground. Sparse and muffled, F# minor: a staccato triangle ostinato in 3+3+2 that
+  follows the chords, a hollow wavetable tune behind a low-pass filter, water drips (sine blips
+  scooping up an octave, into the echo), a low pad, and a kit of kick, rim and a chain rattle.
+  Form: A (8, F#m / Neapolitan G / C#7) B (8, higher and longer, peak on the high F# in bar 13).
+tempo: 96
+meter: 4/4
+bars: 16
+loop: yes
+swing: 0.5
+mix: reverb=2.6 echo=0.75 fb=0.45 wet=0.6
+
+inst lead: wave table=hollow a=0.04 d=0.5 s=0.65 r=0.25 vib=0.35,4.6,0.15 lp=1500 vol=0.7 pan=-0.1 rev=0.45 echo=0.15
+inst ost: tri a=0.002 d=0.12 s=0.4 r=0.03 vol=1.3 rev=0.08 gate=0.5
+inst drip: sine a=0.001 d=0.07 s=0.0 r=0.05 bend=-12 bendt=0.035 vol=0.75 pan=0.45 rev=0.5 echo=0.55
+inst pad: saw uni=2 unidet=7 lp=480 a=0.9 d=1 s=0.85 r=1.2 vol=0.17 pan=0.1 rev=0.5
+inst drums: kit vol=1.6 pan=-0.2 rev=0.3
+
+# --- melody: long rests; each phrase answers the ostinato -----------------------------------
+lead:
+  o4 r4 c+8 f+8 a4. g+8 | o4 f+2 r2 |                      # F#m | F#m
+  o4 r4 f+8 a8 o5 c+4. o4 a8 | o4 b4 g+4 f4 r4 |           # Dmaj7 | C#7 (f = e#)
+  o4 r4 c+8 f+8 a4. g+8 | o4 b4. a8 g4 r4 |                # F#m | G (Neapolitan)
+  o4 r8 d8 f+8 b8 o5 d4 c+4 | o4 b8 a8 g+8 f8 g+2 |        # Bm | C#7
+  o5 d2. c+8 o4 b8 | o4 a2. r4 |                           # Bm | F#m
+  o4 b2 a4 g4 | o4 f+2. r4 |                               # G | D
+  o5 r4 !f+4 e8 d8 c+8 d8 | o5 c+2 o4 a4 f+4 |             # Bm | F#m
+  o4 b4. a8 g4 f+4 | o4 f8 g+8 b8 o5 d8 c+4 r4 |           # Gmaj7 | C#7 (b9)
+
+# --- staccato triangle ostinato, 3+3+2: root . . root . . fifth octave -------------------------
+def o: o2 f+8 r8 r8 f+8 r8 r8 o3 c+8 f+8 |
+ost:
+  _0 $o $o _-4 $o _-5 $o
+  _0 $o _+1 $o _-7 $o _-5 $o
+  _-7 $o _0 $o _+1 $o _-4 $o
+  _-7 $o _0 $o _+1 $o _-5 $o
+
+# --- drips: high blips at odd 16ths ----------------------------------------------------------
+drip: l16
+  r8. o6 c+ r4 r8 o7 c+ r r4 | r2 r8. o6 f+ r4 |
+  r4 o6 a r r8 r4 o7 c+ r8. | r2. o6 g+ r8. |
+  r8. o6 c+ r4 r8 o7 c+ r r4 | r4. o6 b r r4 r8 d r |
+  r8. o6 f+ r4 r8 o7 d r r4 | r2 o6 f r8. r4 |
+  r4 o6 f+ r r8 r4 o7 d r8. | r2 r8. o6 c+ r4 |
+  r8. o6 b r4 r8 o7 d r r4 | r4. o6 a r r4 r8 f+ r |
+  r8. o7 d r4 r8 f+ r r4 | r2 r8. o6 c+ r4 |
+  r4 o6 b r r8 r4 o7 d r8. | r2. o6 g+ r8. |
+
+# --- low pad --------------------------------------------------------------------------------
+pad: l1
+  o3 (f+ a > c+) | (f+ a > c+) | (f+ a > c+) | (e+ g+ b) |
+  (f+ a > c+) | (g b > d) | (f+ b > d) | (e+ g+ b) |
+  (f+ b > d) | (f+ a > c+) | (g b > d) | (f+ a > d) |
+  (f+ b > d) | (f+ a > c+) | (g b > d) | (e+ g+ b) |
+
+# --- kit: soft kick, rim, a chain rattling every fourth bar ------------------------------------
+drums: l8
+  [ v9 k r r v8 x r v9 k r16 v7 x16 r | v9 k r r v8 x r4 r16 v6 x16 r | v9 k r r v8 x r v9 k r16 v7 x16 r | v9 k r r v8 x r4 r v7 n | ]4

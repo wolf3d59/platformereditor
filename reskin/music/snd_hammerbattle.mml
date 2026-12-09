@@ -1,0 +1,63 @@
+title: Back-Alley Brawl
+about: hammer battle. Fast fight music in F# minor: a nasal, driven pulse riff punches over a
+  pumping 8th-note triangle bass and saw power stabs; kick and snare slam the backbeat, and a
+  Neapolitan G major (bII) slips in at bar 6 like a cheap shot.
+tempo: 168
+meter: 4/4
+bars: 8
+loop: yes
+mix: reverb=1.0 echo=0.5 fb=0.2
+
+inst lead: pulse duty=0.125 a=0.004 d=0.12 s=0.7 r=0.06 drive=0.35 vib=0.12,6.5,0.12 lp=5200 vol=0.6 pan=-0.12 rev=0.15 echo=0.1
+inst stab: saw a=0.003 d=0.12 s=0.35 r=0.05 lp=2200 drive=0.25 vol=0.3 pan=0.25 rev=0.15
+inst bass: tri a=0.002 d=0.1 s=0.85 r=0.03 gate=0.8 vol=0.6
+inst kick: kit vol=0.9
+inst snare: kit vol=0.7 pan=0.05 rev=0.12
+inst hat: kit vol=0.4 pan=0.3
+
+# chords:  1 F#m | 2 F#m | 3 D | 4 C#7 | 5 F#m | 6 G (bII) | 7 D  Bm | 8 C#7(b9)
+# motif X = "da-da . DUM . da DUM": two jabs then a leap (bar 1), sequenced on D (bar 3)
+# and up the octave (bar 5); climax F#6 in bar 7, bar 8 winds back down to the riff.
+
+# --- melody -----------------------------------------------------------------------------------
+lead: o5 l8
+  c+ c+ r f+ r e f+4 |              # F#m   X
+  r a g+ f+ e c+ e f+ |             # F#m   answer, runs on
+  d d r a r g a4 |                  # D     X on D
+  g+ a g+ e+ c+4 r4 |               # C#7   falls to the leading tone, breath
+  f+ f+ r a r g+ a4 |               # F#m   X a third higher
+  b b r > d r c+ d4 < |             # G     X on the Neapolitan
+  > f+4. e d c+ < b a |             # D Bm  climax, tumbling down
+  g+ a b > c+ d4 c+ < g+ |          # C#7   d = b9 on the dominant, g# leads back to c#
+
+# --- saw power stabs: hits on 1, 2&, 4, 4& ------------------------------------------------------
+def sF: o3 !(f+ a > c+)8 r4 (f+ a > c+)8 r4 (f+ a > c+)8 (f+ a > c+)8
+stab:
+  $sF | $sF |                                                     # F#m
+  o3 !(f+ a > d)8 r4 (f+ a > d)8 r4 (f+ a > d)8 (f+ a > d)8 |     # D
+  o3 !(e+ g+ b)8 r4 (e+ g+ b)8 r4 (e+ g+ b)8 (e+ g+ b)8 |         # C#7 (root in the bass)
+  $sF |                                                           # F#m
+  o3 !(g b > d)8 r4 (g b > d)8 r4 (g b > d)8 (g b > d)8 |         # G
+  o3 !(f+ a > d)8 r4 (f+ a > d)8 r4 (f+ b > d)8 (f+ b > d)8 |     # D  Bm
+  o3 !(e+ g+ b)8 r4 (e+ g+ b)8 r4 (e+ g+ b)8 (e+ g+ b)8 |         # C#7
+
+# --- pumping bass: octave jumps, every bar leads into the next root -----------------------------
+bass: l8
+  o2 f+ f+ > f+ < f+ a f+ > c+ < f+ |      # F#m
+  o2 f+ f+ > f+ < f+ a g+ f+ e |           # F#m  -> d
+  o2 d d > d < d a d f+ d |                # D    -> c#
+  o2 c+ c+ > c+ < c+ g+ b g+ e+ |          # C#7  e# -> f#
+  o2 f+ f+ > f+ < f+ a f+ > c+ < f+ |      # F#m  -> g
+  o2 g g > g < g b g e e- |                # G    e, eb -> d
+  o2 d d a d o1 b b > f+ < b |             # D  Bm
+  o2 c+ c+ > c+ < c+ g+ b g+ e+ |          # C#7  -> f#
+
+# --- drums -------------------------------------------------------------------------------------
+kick: l8 [ k r4 k k r4 k | ]8
+snare: l8
+  [ r4 !s4 r4 !s4 | ]3 r4 !s4 r4 s s |
+  [ r4 !s4 r4 !s4 | ]3
+  r4 !s4 v9 s16 s16 v10 u16 u16 v11 m16 m16 v13 s16 s16 v11 |
+hat: l8
+  c4 h !h h !h o h | [ h !h h !h h !h o h | ]3
+  c4 h !h h !h o h | [ h !h h !h h !h o h | ]2 h !h h !h c4 o h |

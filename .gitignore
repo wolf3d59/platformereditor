@@ -4,3 +4,10 @@ Mario Editor v1.4.zip
 __pycache__/
 Mario Editor (debug).exe
 mod/vpad/lib/
+reskin/art/gen/
+reskin/art/.fontcache/
+reskin/music/roll/
+reskin/audio/wav/
+reskin/listen/
+PlatformerEd.exe
+skin.txt

@@ -1,0 +1,45 @@
+title: Cult Fortress
+about: castle. A funeral-march lament in B-flat minor: the bass walks down chromatically a semitone
+  per bar (Bb A Ab G Gb F E F) under sustained low organ chords that barely move, while a hollow
+  clarinet-like pulse chants a five-note motif with a flat-sixth sigh. Heartbeat kick, gong, chains.
+tempo: 120
+meter: 4/4
+bars: 8
+loop: yes
+mix: reverb=3.0 echo=0.75 fb=0.25 wet=0.7
+
+inst lead: pulse duty=0.5 a=0.05 d=0.5 s=0.75 r=0.35 lp=3000 vib=0.25,4.8,0.16 vol=0.6 pan=-0.1 rev=0.45 echo=0.12
+inst organ: wave table=organ a=0.08 d=0.4 s=0.85 r=0.6 lp=1800 vol=0.27 pan=0.15 rev=0.55 detune=4
+inst bass: tri a=0.01 d=0.4 s=0.8 r=0.2 gate=0.9 vol=0.6 rev=0.15
+inst kick: kit vol=1.2 rev=0.3
+inst fx: kit vol=0.62 pan=-0.25 rev=0.7
+
+# chords (lament bass):  1 Bbm | 2 F/A | 3 Bbm/Ab | 4 Gm7b5 | 5 Gbmaj7 | 6 F | 7 Edim7 | 8 F7(b9)
+# motif M = 5 - b6 - 5 - 3: "f4. gb8 f4 db4" (the chant), answered by a held note;
+# it climbs to Bb/Cb in bar 5, peaks on E (the tritone over Bb) in bar 7, and the a in bar 8
+# is the leading tone back to the tonic.
+
+# --- melody -----------------------------------------------------------------------------------
+lead: o4
+  f4. g-8 f4 d-4 |              # Bbm      M
+  c2. r4 |                      # F/A      held fifth, breathe
+  f4. g-8 f4 a-4 |              # Bbm/Ab   M, ends on the 7th
+  g2. r4 |                      # Gm7b5    the root, a raised-6th chill
+  b-4. > c-8 < b-4 > d-4 |      # Gbmaj7   M moved up
+  c2 < a4 > c4 |                # F
+  e2. d-4 |                     # Edim7    climax: E against the Bb tonic
+  c2 < a2 |                     # F7(b9)   a -> bb
+
+# --- low organ: the upper triad stays put while the bass slides under it ---------------------
+organ: o3 l1
+  (d- f b-) | (c f a) | (d- f b-) | (d- f b-) |
+  (d- f b-) | (c f a) | (e g b- > d-) | (e- g- a > c) |
+
+# --- chromatic lament bass, funeral dotted rhythm ----------------------------------------------
+bass: o2
+  b-4. b-8 b-2 | a4. a8 a2 | a-4. a-8 a-2 | g4. g8 g2 |
+  g-4. g-8 g-2 | f4. f8 f2 | e4. e8 e2 | f4. f8 > c4 < a4 |
+
+# --- heartbeat kick + gong and chains ----------------------------------------------------------
+kick: l8 [ k4. v8 k8 v11 r2 | ]7 k4. v8 k8 v11 k4 v9 k4 v11 |
+fx: g1 | r1 | r1 | r2 r4 n4 | g1 | r1 | r1 | r2 n4 n4 |

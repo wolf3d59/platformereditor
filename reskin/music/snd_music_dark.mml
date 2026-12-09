@@ -1,0 +1,25 @@
+title: Lightless
+about: dark. Almost nothing: a low Eb drone, a slow heartbeat (lub-dub every two beats, and
+  one missed beat at the end of the loop), a far gong, a breath of noise, and a single eerie
+  wavetable phrase that sinks to E natural against the Eb (a minor 9th, on purpose) while a
+  sine sub slides to the tritone A beneath it.
+tempo: 60
+meter: 4/4
+bars: 4
+loop: yes
+mix: reverb=3.5 wet=0.7 echo=1.5 fb=0.35
+
+inst eerie: wave table=eerie a=0.4 d=1 s=0.7 r=1 vib=0.4,4,0.2 lp=1800 vol=0.4 pan=-0.1 rev=0.7 echo=0.25
+inst drone: saw uni=3 unidet=7 lp=420 a=1.5 d=1 s=0.9 r=2 vol=0.11 rev=0.5
+inst sub: sine a=1 d=1 s=0.9 r=1.5 vol=0.12 mono=1 glide=1.2
+inst breath: noise period=15 lp=600 hp=150 a=2 d=1 s=0.7 r=2 vol=0.11 pan=0.3 rev=0.7
+inst heart: kit vol=0.45 rev=0.25
+inst gong: kit vol=0.24 rev=0.7
+
+# Eb pedal throughout: | Ebm | Ebm(b6) | Eb with E and A (horror cluster) | Ebm |
+eerie: o4 l8 r1 | r2 g-4. f | e2 r2 | r1 |
+drone: o1 l1 (e- b- > e-) & (e- b- > e-) & (e- b- > e-) & (e- b- > e-) |
+sub: o2 l1 e- | e- | e-2 a2 | a2 e-2 |
+breath: o4 l1 r | r | c & c |
+heart: l16 [ v13 k v9 k r8 r4 v13 k v9 k r8 r4 | ]3 v13 k v9 k r8 r4 r2 |
+gong: l1 g | r | r | r |

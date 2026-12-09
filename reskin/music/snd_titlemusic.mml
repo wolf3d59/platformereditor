@@ -1,0 +1,52 @@
+title: Tide Over Innsmouth Pier
+about: title theme. Slow noir jazz in D minor: muted-trumpet pulse lead, FM e-piano comping,
+  walking triangle bass, brushes; a low pad and a gong hint at something under the water.
+tempo: 84
+meter: 4/4
+bars: 16
+loop: yes
+swing: 0.62
+mix: reverb=2.4 echo=0.75 fb=0.3
+
+inst lead: pulse duty=0.125 a=0.02 d=0.4 s=0.65 r=0.18 vib=0.22,5.2,0.18 bend=-1 bendt=0.07 lp=4200 vol=0.75 pan=-0.15 rev=0.35 echo=0.14
+inst keys: fm ratio=1 index=1.8 idecay=0.5 isus=0.1 a=0.003 d=1.2 s=0.25 r=0.4 vol=0.3 pan=0.22 rev=0.4
+inst bass: tri a=0.004 d=0.3 s=0.8 r=0.06 vol=0.55 rev=0.05 gate=0.85
+inst pad: saw uni=3 unidet=10 lp=700 a=1.2 d=1 s=0.9 r=1.5 vol=0.16 rev=0.7 swing=0.5
+inst ride: kit kit=brush vol=0.7 pan=0.3 rev=0.25
+inst brush: kit kit=brush vol=1.3 pan=-0.1 rev=0.25
+inst gong: kit vol=0.45 rev=0.6
+
+# --- melody -------------------------------------------------------------------------------
+lead: o4 l8
+  r4 r8 a8 > d4. e8 | f2 e8 d8 c8 < a8 | b-4. a8 g4 e4 | f4 e4 c+4 r4 |
+  r8 d8 f8 a8 > c4 < b-8 a8 | b4. a8 g8 f8 e8 d8 | g2. f8 e-8 | d4 c+2 r4 |
+  > r8 d8 f8 a8 b-4 a8 g8 | e4. g8 b-4 a8 g8 | a2^8 g8 f8 e8 | d4 f4 a4 > c4 |
+  < b-2 g4 e4 | f4 e8 d8 c+4 < a4 | > c+2. d4 | e-4 d4 c+4 r4 |
+
+# --- e-piano: Charleston comping, rootless voicings ----------------------------------------
+keys: o3 l8
+  (f a > c e)4. (f a > c e)8 r2 | (d f a > c)4. r8 r4 (d f a > c)4 |
+  (d f g > c)4. (d f g > c)8 r2 | (c+ f g b-)4. (c+ f g b-)8 r2 |
+  (f a > c e)4. (f a > c e)8 r2 | (f a b > e)4. (f a b > e)8 r2 |
+  (g b- > d)4. (g b- > d)8 r2 | r4 (c+ e g b-)2. |
+  (b- > d f a)4. (b- > d f a)8 r2 | (e g b- > d)4. (e g b- > d)8 r2 |
+  (a > c e g)4. (a > c e g)8 r2 | (d f a > c)4. (d f a > c)8 r2 |
+  (g b- > d)4. (g b- > d)8 r2 | (c+ e g b-)4. (c+ e g b-)8 r2 |
+  (f a > c+ e)2. (f a > c e)4 | (g > c e-)4 r4 (g b- > c+ f)4 r4 |
+
+# --- walking bass ---------------------------------------------------------------------------
+bass: l4
+  o2 d a > c < a | d f a b | b- f d e | a g e c+ |
+  d e f f+ | g b > d < f | e- b- g b- | a e g a- |
+  g a b- b | > c < b- g e | f a > c < a | b- a g f |
+  e g b- g | a g f e | d f a e | e- b- a e |
+
+# --- low drone: root + fifth an octave down, swelling -----------------------------------
+pad: o2 l1
+  (d a) | (d a) | (b- > f) | (< a > a) | (d a) | (g > d) | (e- b-) | (< a > a) |
+  (g > d) | (c g) | (f > c) | (b- > f) | (e b-) | (< a > a) | (d a) | (e- b-)2 (< a > a)2 |
+
+# --- brushes ----------------------------------------------------------------------------------
+ride: l8 [ i4 i8 i8 i4 i8 i8 | ]16
+brush: l8 [ w4 r8 s8 w4 j8 s8 | ]15 w4 r8 s8 s8 s8 s8 s8 |
+gong: g1 [ r1 ]7 g1 [ r1 ]7

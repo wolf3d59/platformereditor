@@ -96,6 +96,16 @@ MOD_DEBUG=1 python mod/build.py ...          # logs state to stdout; F8 dumps bo
                                              # for Player 1 (test keys, debug builds only)
 ```
 
+**Replacing sounds.** `--audio DIR` puts every `DIR/<sound name>.ogg` (`.wav` for the one WAV
+sound, `snd_hello`) into the exe in place of that sound; sounds without a file stay as they were.
+The files go into a `.meaudio` section and the loader repoints the sound's entry in the game
+data's AUDO table at them, so they can be any length. The PlatformerEd soundtrack and effects
+are made in `reskin/audio/` (see `reskin/music/README.md`):
+
+```
+python mod/build.py "Mario Editor.orig.exe" PlatformerEd.exe --audio reskin/audio
+```
+
 - `unpack.py` reproduces the UPX stub (LZMA + call filter + relocations) to read the game code.
 - `build.py` adds a `.mepatch` section: a loader the UPX stub jumps to after unpacking, which
   writes the in-memory patches (event table entries, key readers, `instance_create`, draw calls,

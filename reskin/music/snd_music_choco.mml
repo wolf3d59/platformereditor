@@ -1,0 +1,82 @@
+title: The Sinking Mire
+about: MIRE. Sludgy half-time swamp blues at 88, A minor sinking into locrian: the bass is a
+  gliding mono saw that slurs from note to note under an A pedal, while a reedy wavetable lead
+  scoops up into every note and sinks back down. Muffled FM e-piano comps late, bubbles rise
+  and pop (sine blips that bend up), kick on 1, snare on 3, lazy swung hats.
+tempo: 88
+meter: 4/4
+bars: 12
+loop: yes
+swing: 0.6
+mix: reverb=2.0 echo=0.75 fb=0.32
+
+inst lead: wave table=reed a=0.03 d=0.5 s=0.7 r=0.22 bend=-1.3 bendt=0.11 vib=0.3,4.6,0.2 lp=3000 vol=0.65 pan=-0.12 rev=0.35 echo=0.15
+inst keys: fm ratio=1 index=1.1 idecay=0.6 isus=0.1 a=0.004 d=1.0 s=0.3 r=0.35 lp=1800 vol=0.2 pan=0.25 rev=0.35
+inst bass: saw mono=1 glide=0.13 a=0.01 d=0.4 s=0.8 r=0.1 lp=420 drive=0.3 vol=0.24
+inst bubble: sine bend=-9 bendt=0.07 a=0.003 d=0.12 s=0 r=0.05 vol=0.5 pan=0.4 rev=0.5 echo=0.3 swing=0.5
+inst kick: kit vol=0.85 rev=0.15
+inst snare: kit vol=0.55 pan=0.06 rev=0.35
+inst hat: kit kit=brush vol=0.6 pan=0.3 rev=0.2
+
+# chords:
+#   A   1 Am | 2 Bb/A | 3 Am | 4 Eb/A      (locrian: the bII and the bV over an A pedal)
+#   A'  5 Dm7 | 6 Bbmaj7 | 7 Fmaj7 | 8 E7(b9)
+#   B   9 Am | 10 Bb/A | 11 Dm7  Eb | 12 E7
+# melody: a lazy pickup ("e a") up to C and a sigh down; A' sinks lower, B starts high (E5) and
+# slides down through the flat chords; bar 12 hangs on G# (the leading tone) and climbs back.
+
+# --- melody ------------------------------------------------------------------------------------
+lead:
+  o4 r4 e8 a8 > c4. < b8 |          # Am
+  o4 b-4 a8 f8 d4 r4 |              # Bb/A
+  o4 r4 e8 a8 > c4. d8 |            # Am
+  o5 e-4. d8 < b-4 g4 |             # Eb/A
+  o4 a4. g8 f8 d8 f8 a8 |           # Dm7
+  o5 c4. < a8 f4 d4 |               # Bbmaj7
+  o4 e4. f8 g4 a4 |                 # Fmaj7
+  o4 g+4. f8 e4 d4 |                # E7b9
+  o5 e4. d8 c4 < a4 |               # Am
+  o5 d4. c8 < b-4 f4 |              # Bb/A
+  o4 a4 f4 g4 e-4 |                 # Dm7 Eb
+  o4 g+2 b4 r4 |                    # E7     leading tone, then silence
+
+# --- muffled e-piano, comping late (2& and 4) -----------------------------------------------------
+keys: o3 l8
+  r4 r8 (e a > c) r4 (e a > c)4 |
+  r4 r8 (f b- > d) r4 (f b- > d)4 |
+  r4 r8 (e a > c) r4 (e a > c)4 |
+  r4 r8 (g b- > e-) r4 (g b- > e-)4 |
+  r4 r8 (f a > c) r4 (f a > c)4 |
+  r4 r8 (f a > d) r4 (f a > d)4 |
+  r4 r8 (e a > c) r4 (e a > c)4 |
+  r4 r8 (d g+ b) r4 (d g+ b)4 |
+  r4 r8 (e a > c) r4 (e a > c)4 |
+  r4 r8 (f b- > d) r4 (f b- > d)4 |
+  r4 r8 (f a > c) r4 (g b- > e-)4 |
+  r4 r8 (d g+ b) r4 (d g+ b)4 |
+
+# --- gliding mono bass: A pedal, slurs into each new chord -------------------------------------
+bass: o2 l8
+  a2. g e |                  # Am
+  a2. > a < a |              # Bb/A
+  a2. g e |                  # Am
+  a4. > a < e-4. e |          # Eb/A   slides to the tritone and back
+  d2. a > c |                # Dm7    c -> bb
+  < b-2. a g |               # Bbmaj7 g -> f
+  f2. g f |                  # Fmaj7  f -> e
+  e2. > e < g+ |             # E7     g# -> a
+  a2. e g |                  # Am
+  a2. e c+ |                 # Bb/A   c# -> d
+  d4. a e-4. b- |            # Dm7 Eb
+  e2. g+ b |                 # E7     b -> a
+
+# --- bubbles: blips that bend up from below and pop --------------------------------------------
+bubble: o5 l16
+  r2 r8 e r8. r8 | r1 | r4 r8 > c r < a r4 r8. | r1 |
+  r2 r4 r8 g r | r1 | r8 e r8. r2 r8 | r2 r8 > d r < a r8. |
+  r1 | r4 r8 > e r r4 r8. c | r1 | r4 r8 e r16 r2 |
+
+# --- half-time drums ---------------------------------------------------------------------------
+kick: l8 [ k4 r8 v8 k8 v11 r2 | ]11 k4 r8 v8 k8 v11 r4 k8 k8 |
+snare: l8 [ r2 !s4 r4 | ]5 r2 !s4 r8 v8 s8 v11 | [ r2 !s4 r4 | ]5 r2 !s4 v8 s8 v9 s16 v10 s16 v11 |
+hat: l8 [ h v8 h v11 h v8 h v11 h v8 h v11 o v8 h v11 | ]12

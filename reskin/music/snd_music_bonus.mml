@@ -1,0 +1,43 @@
+title: Pawnshop Ditty
+about: bonus room. A playful, slightly crooked B minor rag at 120: an FM honky-tonk piano (two
+  detuned right hands) skipping around chromatic lower neighbours, an oom-pah left hand, a
+  brush on 2 and 4 and the shop bell at the end of every loop. 8 bars.
+tempo: 120
+meter: 4/4
+bars: 8
+loop: yes
+mix: reverb=1.2 echo=0.5 fb=0.2 wet=0.4
+
+inst rh: fm ratio=1 index=2.2 idecay=0.3 isus=0.15 a=0.002 d=0.7 s=0.3 r=0.15 vol=0.5 pan=-0.12 rev=0.25
+inst rh2: fm ratio=1 index=1.6 idecay=0.3 isus=0.15 a=0.002 d=0.7 s=0.3 r=0.15 detune=16 vol=0.22 pan=0.2 rev=0.25
+inst lh: fm ratio=1 index=1.4 idecay=0.25 isus=0.1 a=0.002 d=0.5 s=0.3 r=0.1 vol=0.31 pan=0.1 rev=0.2 gate=0.7
+inst brush: kit kit=brush vol=0.8 pan=0.25 rev=0.2
+inst bell: kit vol=0.5 pan=-0.3 rev=0.5
+
+# 1 Bm   2 F#7   3 Bm   4 B7   5 Em   6 G7   7 C#o7 | F#7   8 Bm | F#7
+# Motif: a chromatic lower-neighbour turn (D C# D, F# E# F#) that lands on a held note.
+
+def tune: o5 l16
+  d c+ d8 f+ e+ f+8 b4 a+8 b8 |               # Bm
+  c+ c c+8 e d+ e8 a+4 g+8 f+8 |              # F#7
+  d c+ d8 f+ e+ f+8 > d4 c+8 < b8 |           # Bm, higher
+  a g+ a8 f+ e+ f+8 d+8 f+8 a8 b8 |           # B7
+  g f+ g8 b a+ b8 > e4 d8 < b8 |              # Em: the top
+  > f4 d8 < b8 g8 f8 d8 < b8 |                # G7, sinister F natural
+  > c+ d e8 g8 b8 a+ b a+8 f+8 e8 |           # C#o7 | F#7
+  d8 < b8 f+8 b8 a+8 > c+8 e8 c+8 |           # Bm | F#7 -> D
+rh: $tune
+rh2: $tune
+
+lh: l4
+  o2 b o3 (b > d f+) o2 f+ o3 (b > d f+) |
+  o2 f+ o3 (a+ > c+ e) o2 c+ o3 (a+ > c+ e) |
+  o2 b o3 (b > d f+) o2 f+ o3 (b > d f+) |
+  o2 b o3 (a > d+ f+) o2 f+ o3 (a > d+ f+) |
+  o2 e o3 (g b > e) o2 b o3 (g b > e) |
+  o2 g o3 (f b > d) o2 d o3 (f b > d) |
+  o2 c+ o3 (g b > e) o2 f+ o3 (a+ > c+ e) |
+  o2 b o3 (b > d f+) o2 f+ o3 (a+ > c+ e) |
+
+brush: l4 [ r s r s | ]7 r s s8 s8 s |
+bell: r1 | r1 | r1 | r1 | r1 | r1 | r1 | r2. y4 |

@@ -1,0 +1,55 @@
+title: The Drowned Bells
+about: water. A slow 6/8 lullaby of dread in B minor: the tune is rung on inharmonic FM bells with
+  a slow underwater wobble, over glassy Game Boy wavetable arpeggios, a sine pad and sub bass;
+  a low bell and a tam-tam toll from the bottom of the sea. The C major chord (bII of B) is the
+  sunken church. Form: A (8) B (8, a falling sequence, peak on the high D in bar 13).
+tempo: 72
+meter: 6/8
+bars: 16
+loop: yes
+swing: 0.5
+mix: reverb=3.2 echo=1.5 fb=0.35 wet=0.7
+
+inst bell: fm ratio=3.5 index=1.8 idecay=0.6 isus=0.15 a=0.003 d=2.2 s=0.15 r=1.0 vib=0.0,0.7,0.1 vol=0.7 pan=-0.1 rev=0.5 echo=0.12
+inst arp: wave table=glass a=0.005 d=0.35 s=0.3 r=0.2 lp=3500 vol=0.62 pan=0.3 rev=0.45 gate=0.8
+inst pad: sine a=1.0 d=1.0 s=0.9 r=1.4 vol=0.11 pan=-0.2 rev=0.6
+inst bass: sine a=0.05 d=0.6 s=0.7 r=0.5 vol=0.44 rev=0.1
+inst toll: fm ratio=3.5 index=2.5 idecay=1.2 isus=0.2 a=0.003 d=4.0 s=0.0 r=1.5 vol=0.32 pan=0.15 rev=0.7
+inst gong: kit vol=0.4 rev=0.7
+
+# --- melody (bells) -------------------------------------------------------------------------
+bell:
+  o5 f+4. d4 c+8 | o4 b4. r4. |                           # Bm | Gmaj7
+  o5 e4 f+8 g4 f+8 | o5 e4. c+4. |                        # Em9 | F#7
+  o5 f+4. b4 a8 | o5 f+4. e4 d8 |                         # Bm | D/A
+  o5 e4. g4 f+8 | o5 c+4. o4 a+4. |                       # Cmaj7 | F#7
+  o5 g4. f+4 e8 | o5 f+4. d4. |                           # Em | Bm/D
+  o5 e4. d4 c8 | o5 d4. o4 b4. |                          # Cmaj7 | Bm
+  o5 b4. o6 !d4 c+8 | o5 b4. g4. |                        # Gmaj7 | Em
+  o5 e4 f+8 g4. | o5 f+4. e4 o4 a+8 |                     # C | F#7
+
+# --- glass arpeggios, up and back down --------------------------------------------------------
+arp: l8
+  o3 b o4 d f+ b f+ d | o3 g b o4 d f+ d o3 b |           # Bm | Gmaj7
+  o3 e g b o4 f+ o3 b g | o3 f+ a+ o4 c+ e c+ o3 a+ |     # Em9 | F#7
+  o3 b o4 d f+ b f+ d | o3 a o4 d f+ a f+ d |             # Bm | D/A
+  o3 g o4 c e g e c | o3 f+ a+ o4 c+ e c+ o3 a+ |         # Cmaj7 | F#7
+  o3 e g b o4 e o3 b g | o3 d f+ b o4 d o3 b f+ |         # Em | Bm/D
+  o3 g o4 c e g e c | o3 b o4 d f+ b f+ d |               # Cmaj7 | Bm
+  o3 g b o4 d f+ d o3 b | o3 e g b o4 e o3 b g |          # Gmaj7 | Em
+  o3 g o4 c e g e c | o3 f+ a+ o4 c+ e c+ o3 a+ |         # C | F#7
+
+# --- sine pad -------------------------------------------------------------------------------
+pad: l2.
+  o3 (d f+ b) | (d f+ b) | (e g b) | (e a+ > c+) |
+  (d f+ b) | (d f+ a) | (e g > c) | (e a+ > c+) |
+  (e g b) | (d f+ b) | (e g > c) | (d f+ b) |
+  (d f+ b) | (e g b) | (e g > c) | (e a+ > c+) |
+
+bass: l2.
+  o2 b | g | e | f+ | b | a | c | f+ |
+  o2 e | d | c | b | g | e | c | f+ |
+
+toll: o2 b2. | r2. | r2. | r2. | r2. | r2. | o3 c2. | r2. |
+  o2 e2. | r2. | r2. | r2. | o2 g2. | r2. | o3 c2. | r2. |
+gong: g2. | [ r2. | ]7 g2. | [ r2. | ]7

@@ -1,0 +1,54 @@
+title: Furnace Below
+about: volcano. Heavy D Phrygian dominant at 138: a driven-saw riff that grinds D against E-flat
+  and F-sharp, a wailing saw lead, triangle bass on the riff, pounding kick and snare. The second
+  half turns to chugging power chords (Gm, Eb, Cm, D), tom grooves and a gong.
+tempo: 138
+meter: 4/4
+bars: 16
+loop: yes
+mix: reverb=1.5 echo=0.5 fb=0.25 wet=0.45
+
+inst lead: saw a=0.01 d=0.3 s=0.8 r=0.12 vib=0.22,6,0.22 lp=4500 drive=0.3 vol=0.42 pan=-0.12 rev=0.3 echo=0.12
+inst riff: saw a=0.002 d=0.12 s=0.6 r=0.05 lp=2600 drive=0.7 uni=2 unidet=10 vol=0.24 pan=0.25 rev=0.15 gate=0.8
+inst bass: tri a=0.002 d=0.15 s=0.8 r=0.04 vol=0.55 gate=0.8
+inst kick: kit vol=0.8
+inst snare: kit vol=0.7 rev=0.25
+inst hat: kit vol=0.55 pan=0.3
+inst toms: kit vol=0.7 pan=-0.2 rev=0.3
+
+# A (1-8): two-bar riff on D four times, the lead states the tune.
+# B (9-16): 9 Gm  10 Eb  11 Cm  12 D  13 Gm  14 Eb  15 Cm6 (= Ao/C)  16 D, half-time and toms.
+# Motif: a held A that leans on B-flat, then falls through the augmented second Eb-F#.
+
+lead: l8
+  o5 a4. b- a4 f+4 |               # D
+  o5 g4. f+ e-4 d4 |               # D
+  o5 d f+ a > d c4 < b- a |        # D
+  o5 b-4. a g4 f+4 |               # D
+  o5 a4. b- a4 > d4 |              # D, now up to D
+  o6 e-4. d c4 < b-4 |             # D (Eb as the b9)
+  o5 a b- > c d e-4 f+4 |          # D: climbing
+  o6 g2 f+4 e- d |                 # D
+  o5 g4. a b-4 > d4 |              # Gm
+  o6 e-4. d c4 < b-4 |             # Eb
+  o6 c4. < b- a g f+ e- |          # Cm
+  o5 d4 f+4 a4 > c4 |              # D
+  o6 d2 < b- > c d e- |            # Gm
+  o6 g2. f+4 |                     # Eb: the climax
+  o6 e-4 d c < a4 > c4 |           # Cm6
+  o6 d2 r2 |                       # D
+
+def r1: l8 d d e- d f+ d g f+
+def r2: l8 d d e- d c d < b- a >
+def chug: l8 (d a) (d a) r (d a) (d a) r (d a) (d a)
+riff: o3 [ $r1 | $r2 | ]4
+  o3 _+5 $chug | _+1 $chug | _-2 $chug | _0 $chug | _+5 $chug | _+1 $chug | _-2 $chug | _0 $chug | _0
+bass: o2 [ $r1 | $r2 | ]4
+  o2 _+5 l4 d d d d | _+1 d d d d | _-2 d d d d | _0 d d d8 e-8 f+8 g8 |
+  _+5 d d d d | _+1 d d d d | _-2 d d d d | _0 d d < a8 b-8 > c8 c+8 |
+
+kick: l8 [ k k r k k r k r | ]8 [ k4 r4 r k r4 | ]7 k4 r4 k k k k |
+snare: l4 [ r s r s | ]7 r s s8 s8 s16 s16 s16 s16 | [ r2 s2 | ]7 r2 s8 s8 s16 s16 s16 s16 |
+hat: l8 c h h h h h h h | [ h h h h h h h h | ]7 g1 | [ r1 | ]7
+toms: l8 [ r1 | ]7 r2 u16 u16 m16 m16 t16 t16 t |
+  [ t r m t r t m r | ]7 r2 u16 m16 t16 t16 u16 m16 t |

@@ -1,0 +1,87 @@
+title: Zeppelin Over the Storm
+about: airship. A minor-key 6/8 march in G minor, flying: a brassy saw lead over sweeping
+  16th-note pulse arpeggios that climb two octaves and fall back each bar, saw strings, a galloping
+  triangle bass, march snare and hats. Thunder (gong) rolls at the top of each section and a
+  noise wind gusts past. Form A (8) B (8, the relative major, peak G5) A' (8, with a bII Ab ending).
+tempo: 150
+meter: 6/8
+bars: 24
+loop: yes
+mix: reverb=2.2 echo=0.75 fb=0.3
+
+inst lead: saw a=0.02 d=0.35 s=0.7 r=0.15 lp=3200 drive=0.12 vib=0.25,5.4,0.15 bend=-0.6 bendt=0.05 vol=0.5 pan=-0.12 rev=0.3 echo=0.1
+inst arp: pulse duty=0.125 a=0.002 d=0.12 s=0.3 r=0.05 lp=3800 vol=0.4 pan=0.3 rev=0.3 echo=0.25
+inst strings: saw uni=3 unidet=10 lp=1100 a=0.25 d=0.5 s=0.8 r=0.5 vol=0.16 pan=-0.25 rev=0.5
+inst bass: tri a=0.003 d=0.2 s=0.8 r=0.05 gate=0.85 vol=0.48
+inst kick: kit vol=0.9 rev=0.15
+inst snare: kit vol=0.6 pan=0.1 rev=0.2
+inst hat: kit vol=0.45 pan=0.3
+inst thunder: kit vol=0.42 rev=0.6
+inst wind: noise a=1.4 d=0.5 s=0.8 r=1.8 lp=1400 hp=300 vol=0.17 pan=-0.4 rev=0.4
+
+# chords (one per 6/8 bar):
+#   A   1 Gm | 2 D | 3 Gm | 4 Eb | 5 Cm | 6 Gm/Bb | 7 Am7b5 | 8 D7
+#   B   9 Bb | 10 F | 11 Gm | 12 D | 13 Eb | 14 Bb/D | 15 Cm | 16 D7
+#   A'  17-22 = 1-6 | 23 Ab D7 | 24 Gm D7
+# melody: a dotted-quarter + three-8ths motif ("G . Bb A G") that falls (bars 1-2), rises
+# (3-4), and is answered; B soars to G5 in bar 13 and walks down D C Bb A back to the top.
+
+def A16: o4 g4. b-8 a8 g8 | o4 f+4. d4. | o4 g4. b-8 > c8 d8 | o5 e-4. < b-4. |
+  o5 c4. e-8 d8 c8 | o4 b-4. > d4. |
+
+# --- melody ------------------------------------------------------------------------------------
+lead:
+  $A16
+  o5 e-4. d8 c8 < a8 | o4 a4. f+4 r8 |                       # Am7b5 | D7
+  o4 f4. b-8 > c8 d8 | o5 c4. < a4. |                        # Bb | F
+  o5 d4. g4 f8 | o5 f+4. d4. |                               # Gm | D
+  o5 !g4 f8 e-4 d8 | o5 f4. d4. |                            # Eb | Bb/D
+  o5 e-4 d8 c4 e-8 | o5 d4. c8 < b-8 a8 |                    # Cm | D7
+  $A16
+  o4 a-4. f+4. | o4 g4. r4 d8 |                              # Ab D7 | Gm D7
+
+# --- sweeping arpeggios: up two octaves and back down ----------------------------------------
+def aGm: o3 l16 g b- > d g b- > d < b- g d < b- g d
+def aD: o3 l16 d f+ a > d f+ a f+ d < a f+ d < a
+def aEb: o3 l16 e- g b- > e- g b- g e- < b- g e- < b-
+def aCm: o3 l16 c e- g > c e- g e- c < g e- c < g
+def aGmB: o2 l16 b- > d g b- > d g d < b- g d < b- g
+def aAm: o3 l16 a > c e- g a > c < a g e- c < a e-
+def aD7: o3 l16 d f+ a > c d f+ d c < a f+ d < a
+def aBb: o2 l16 b- > d f b- > d f d < b- f d < b- f
+def aF: o3 l16 f a > c f a > c < a f c < a f c
+def aBbD: o3 l16 d f b- > d f b- f d < b- f d < b-
+def arpA: $aGm | $aD | $aGm | $aEb | $aCm | $aGmB |
+arp:
+  $arpA $aAm | $aD7 |
+  $aBb | $aF | $aGm | $aD | $aEb | $aBbD | $aCm | $aD7 |
+  $arpA o3 l16 a- > c e- a- e- c o3 f+ a > c d c < a | o3 g b- > d g d < b- o3 d f+ a > c < a f+ |
+
+# --- strings ------------------------------------------------------------------------------------
+def sA: o3 (g b- > d)2. | (f+ a > d)2. | (g b- > d)2. | (g b- > e-)2. | (g > c e-)2. | (b- > d g)2. |
+strings:
+  $sA o3 (g > c e-)2. | (f+ > c d)2. |
+  o3 (f b- > d)2. | (f a > c)2. | (g b- > d)2. | (f+ a > d)2. | (g b- > e-)2. | (f b- > d)2. | (g > c e-)2. | (f+ a > c)2. |
+  $sA o3 (a- > c e-)4. (f+ a > c)4. | (g b- > d)4. (f+ a > c)4. |
+
+# --- galloping bass: "R R . 5 X", X leads into the next root -------------------------------------
+def bA: o2 g4 g8 d4 g8 | f+4 f+8 d4 f+8 | g4 g8 d4 f8 | e-4 e-8 b-4 d8 | c4 c8 g4 a8 | b-4 b-8 f4 b-8 |
+bass:
+  $bA o2 a4 a8 e-4 c8 | d4 d8 a4 f+8 |
+  o2 b-4 b-8 f4 g8 | f4 f8 c4 f+8 | g4 g8 d4 e8 | d4 d8 a4 d8 |
+  o2 e-4 e-8 b-4 e-8 | d4 d8 f4 d8 | c4 c8 g4 c+8 | d4 d8 a4 f+8 |
+  $bA o2 a-4 a-8 d4 f+8 | g4 g8 d4 d8 |
+
+# --- drums: kick on 1 and 4; the snare grows from a lone backbeat (A) to a full march -----------
+def P: r4 s8 r8 v8 s16 s16 v11 s8
+kick: l8 [ k4 r8 k4 r8 | ]24
+snare:
+  [ r4. r4 s8 | ]7 r4. v8 s16 s16 v10 s16 s16 v12 s8 v11 |
+  [ $P | ]7 v8 s16 s16 s16 s16 v10 s16 s16 v12 s8 s8 v14 s8 v11 |
+  [ $P | ]7 v8 s16 s16 s16 s16 v10 s16 s16 v12 s8 s8 v14 s8 v11 |
+hat: l8
+  c4. h h h | [ !h h h !h h h | ]7
+  c4. h h h | [ !h h h !h h h | ]7
+  c4. h h h | [ !h h h !h h h | ]7
+thunder: g2. | [ r2. | ]7 g2. | [ r2. | ]7 g2. | [ r2. | ]5 g2. | r2. |
+wind: o5 [ c2.^2. r2. r2. | ]6

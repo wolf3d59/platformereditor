@@ -1,0 +1,25 @@
+title: Elder Sign
+about: invincibility loop. A frantic 16th-note pulse arpeggio in Eb minor under the muted trumpet,
+  which shouts the family motif (5 up to 1, minor 3rd, step down) at double speed; four-on-the-floor
+  kick, driving 8th bass. Two bars, loops while the sign protects you.
+tempo: 160
+meter: 4/4
+bars: 2
+loop: yes
+mix: reverb=1.0 wet=0.45 echo=0.5 fb=0.2
+
+inst lead: pulse duty=0.125 a=0.01 d=0.25 s=0.75 r=0.08 vib=0.15,6,0.15 bend=-0.7 bendt=0.04 lp=5000 vol=0.7 pan=-0.12 rev=0.25
+inst arp: pulse duty=0.25 a=0.002 d=0.08 s=0.45 r=0.03 gate=0.6 lp=3500 vol=0.5 pan=0.25 rev=0.2 echo=0.15
+inst bass: tri a=0.003 d=0.2 s=0.7 r=0.04 gate=0.7 vol=0.65
+inst kick: kit vol=1.0
+inst snare: kit vol=0.85 pan=-0.05 rev=0.2
+inst hats: kit vol=0.4 pan=0.2
+
+# | Ebm (1-2) Cb (3-4) | Abm (1-2) Bb7 (3-4) |
+lead: o5 l8 < b- > e- g-4 f e- g- b- | > c-4 < b- a- b- > d f d |
+arp: o4 l16 e- g- b- > e- g- e- < b- g- < b > e- g- b > e- < b g- e- |
+  < a- > c- e- a- > c- < a- e- c- < b- > d f a- b- a- f d |
+bass: o2 l8 e- > e- < e- > e- < c- > c- < c- > c- | < a- > a- < a- > a- < b- > b- < b- > b- |
+kick: l4 k k k k | k k k k |
+snare: l4 r s r s | r s r s8 s8 |
+hats: l8 [ h h o h ]2 | [ h h o h ]2 |

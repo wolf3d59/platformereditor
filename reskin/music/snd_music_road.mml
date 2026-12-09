@@ -1,0 +1,66 @@
+title: Neon Highway
+about: road. A straight night drive in Bb minor: a lonely gliding saw lead in long notes over a
+  wide saw pad, a pulsing 8th-note bass, a quiet 16th arpeggio thrown into a dotted-8th echo, and a
+  reverb-washed clap backbeat. The pad's top notes (Bb Db F) hold still while the bass moves.
+  Form: A (8) B (8, climbs to the high F in bar 13) C (4, the lead drops out, the arpeggio and
+  the road carry on, F7 back to the top).
+tempo: 104
+meter: 4/4
+bars: 20
+loop: yes
+swing: 0.5
+mix: reverb=2.8 echo=0.75 fb=0.42 wet=0.6
+
+inst lead: saw mono=1 glide=0.07 a=0.06 d=0.5 s=0.8 r=0.35 vib=0.35,5.0,0.16 lp=2300 detune=4 vol=0.55 pan=-0.08 rev=0.45 echo=0.22
+inst pad: saw uni=3 unidet=11 lp=1100 a=0.6 d=1 s=0.85 r=1.2 vol=0.12 pan=0.15 rev=0.55
+inst arp: pulse duty=0.125 a=0.002 d=0.1 s=0.2 r=0.05 lp=3000 vol=0.4 pan=0.4 rev=0.3 echo=0.5 gate=0.6
+inst bass: pulse duty=0.25 lp=750 a=0.003 d=0.15 s=0.6 r=0.04 vol=0.35 rev=0.04 gate=0.7
+inst kick: kit vol=0.6 rev=0.05
+inst snare: kit vol=0.85 pan=-0.1 rev=0.6
+inst hats: kit vol=0.35 pan=0.3 rev=0.15
+
+# --- lonely lead: long notes, rests --------------------------------------------------------
+lead:
+  o5 f2. e-8 d-8 | o5 d-1 |                               # Bbm | Gbmaj7
+  o4 b-4 o5 d-4 f4 g-4 | o5 e-4. c8 o4 a2 |               # Ebm9 | F7sus F7
+  o5 f2. e-8 d-8 | o5 d-4. e-8 f2 |                       # Bbm | Gbmaj7
+  o5 a-2. g-8 f8 | o5 e-2 o4 a4 o5 c4 |                   # Dbmaj7 | Cm7b5 F7
+  o5 b-2. a-8 f8 | o5 e-1 |                               # Gbmaj7 | Ab
+  o5 a-2. f8 e-8 | o5 d-1 |                               # Fm7 | Bbm
+  o5 b-4 o6 d-4 !f2 | o6 e-2. c8 o5 a-8 |                 # Gbmaj7 | Ab
+  o5 g-2 b-4 a-8 g-8 | o5 f4 e-4 c4 o4 a4 |               # Ebm | F7
+  o4 b-1 | r1 | r1 | r1 |                                 # Bbm | Gb | Ebm | F7 (lead rests)
+
+pad: l1
+  o3 (b- > d- f) | (b- > d- f) | (g- b- > d-) | (b- > c e-)2 (a > c e-)2 |
+  o3 (b- > d- f) | (b- > d- f) | (a- > c f) | (g- b- > e-)2 (a > c e-)2 |
+  o3 (b- > d- f) | (a- > c e-) | (a- > c e-) | (b- > d- f) |
+  o3 (b- > d- f) | (a- > c e-) | (g- b- > e-) | (a > c e-) |
+  o3 (b- > d- f) | (b- > d- f) | (g- b- > e-) | (a > c e-) |
+
+# --- 16th arpeggio (quiet; brought up in the last 4 bars) ------------------------------------
+def aBb: [ o4 f b- o5 d- o4 b- ]4 |
+def aGb: [ o4 f b- o5 d- g- ]4 |
+def aEb: [ o4 g- b- o5 d- f ]4 |
+def aF:  [ o4 f a o5 c e- ]4 |
+def aDb: [ o4 f a- o5 c f ]4 |
+def aC:  [ o4 g- b- o5 c e- ]2 [ o4 f a o5 c e- ]2 |
+def aAb: [ o4 e- a- o5 c e- ]4 |
+def aFm: [ o4 f a- o5 c e- ]4 |
+arp: l16 v9
+  $aBb $aGb $aEb $aF $aBb $aGb $aDb $aC
+  $aGb $aAb $aFm $aBb $aGb $aAb $aEb $aF
+  v13 $aBb $aGb $aEb $aF
+
+# --- pulsing 8th bass ---------------------------------------------------------------------
+bass: l8
+  o2 [ b- ]8 | [ g- ]8 | [ e- ]8 | [ f ]8 |
+  o2 [ b- ]8 | [ g- ]8 | [ d- ]8 | [ c ]4 [ f ]4 |
+  o2 [ g- ]8 | [ a- ]8 | [ f ]8 | [ b- ]8 |
+  o2 [ g- ]8 | [ a- ]8 | [ e- ]8 | [ f ]6 g a |
+  o2 [ b- ]8 | [ g- ]8 | [ e- ]8 | [ f ]6 g a |
+
+# --- drums -----------------------------------------------------------------------------------
+kick: l8 [ k r r r r k r r | k r r r r k r k | ]8 [ k r r r r k r r | ]3 k r r r k k k k |
+snare: l4 [ r p r p | ]15 r p r l16 p p p p | [ r4 r4 r4 p4 | ]3 r4 p8 p8 p8 p8 p4 |
+hats: l8 [ h h h h h h o h | ]16 [ h h h h h h h h | ]3 h h h h o4 o4 |

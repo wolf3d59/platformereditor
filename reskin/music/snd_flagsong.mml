@@ -1,0 +1,25 @@
+title: Case Closed
+about: level clear. A swung noir fanfare: the muted trumpet states the family motif
+  (5 up to 1, minor 3rd, step down), answers it a step higher over Db and a C7b9 turn,
+  then climbs to the 9th over an F minor-major 9th chord that stays unresolved.
+tempo: 120
+meter: 4/4
+bars: 3
+loop: no
+swing: 0.62
+mix: reverb=1.1 wet=0.55 echo=0.75 fb=0.25
+
+inst lead: pulse duty=0.125 a=0.02 d=0.4 s=0.7 r=0.2 vib=0.2,5.4,0.2 bend=-1 bendt=0.07 lp=4200 vol=0.75 pan=-0.15 rev=0.3 echo=0.12
+inst keys: fm ratio=1 index=1.8 idecay=0.5 isus=0.1 a=0.003 d=1.2 s=0.3 r=0.35 vol=0.34 pan=0.22 rev=0.35
+inst vibes: fm ratio=2 index=1 idecay=0.3 a=0.002 d=1.4 s=0.2 r=0.4 vol=0.22 pan=0.35 rev=0.5 echo=0.2
+inst bass: tri a=0.004 d=0.3 s=0.8 r=0.08 vol=0.7 rev=0.05 gate=0.85
+inst ride: kit kit=brush vol=0.7 pan=0.3 rev=0.25
+inst brush: kit kit=brush vol=1.6 pan=-0.1 rev=0.25
+
+# | Fm9 | Dbmaj7 (1-2) C7b9 (3-4) | Fm(maj9) |
+lead: o4 l8 c f a-4. g r c | > d-4 c < b- a- g e4 | f a- > c !g8^4. r8 |
+keys: o3 l8 (a- > c e- g)4. (a- > c e- g) r2 | (f a- > d-)4. (f a- > d-) (e g b- > d-)4. r | (a- > c e g)2. r4 |
+vibes: o5 l8 r1 | r1 | r4 (c e g)2 r4 |
+bass: o2 l4 f c f e | d- a- c < g | f2. r4 |
+ride: l8 i4 i i i4 i i | i4 i i i4 i i | y2. r4 |
+brush: l8 w4 r s w4 j s | w4 r s w4 s s | s2. r4 |

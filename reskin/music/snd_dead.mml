@@ -1,0 +1,20 @@
+title: Last Breath on the Quay
+about: death sting. The muted trumpet starts the family motif (5 up to 1), then loses its
+  footing and slides down a whole tritone in semitones while the bass sinks under it;
+  ends on a low diminished chord with a falling tom thud.
+tempo: 120
+meter: 4/4
+bars: 1
+loop: no
+mix: reverb=0.9 wet=0.5
+
+inst lead: pulse duty=0.125 a=0.01 d=0.3 s=0.75 r=0.14 vib=0.12,6.5,0.35 bend=-1 bendt=0.06 lp=4000 vol=0.75 pan=-0.1 rev=0.3
+inst harm: saw uni=3 unidet=9 lp=1100 a=0.01 d=0.5 s=0.6 r=0.25 vol=0.32 pan=0.15 rev=0.4
+inst bass: tri a=0.004 d=0.4 s=0.7 r=0.12 vol=0.6 rev=0.05
+inst drums: kit vol=0.8 rev=0.3
+
+# Bbm (beats 1-2) -> chromatic fall -> E dim7 over E (beats 3.5-4)
+lead: o4 l16 f !b-8. a a- g g- f8 e4. |
+harm: o3 l16 (b- > d- f)4 r4 r8 (< e g b- > d-)4. |
+bass: o2 l8 b-4 a a- g f (< e > e)4 |
+drums: l16 k8 r8 r4 r8 u m t4 |

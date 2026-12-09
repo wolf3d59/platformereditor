@@ -1,0 +1,44 @@
+title: Dream Cave
+about: dream cave, short loop. A low hollow-wavetable arpeggio in 5/4 (3+2) over a G# minor
+  line cliche (G#, G, F#, F sinking inside the chord), a whispery eerie-wave melody, echoing
+  water drips and a heartbeat kick.
+tempo: 100
+meter: 5/4
+bars: 4
+loop: yes
+mix: reverb=2.8 echo=0.75 fb=0.45 wet=0.65
+
+inst lead: wave table=eerie a=0.06 d=0.4 s=0.7 r=0.35 vib=0.25,5,0.2 vol=0.55 pan=-0.15 rev=0.45 echo=0.25
+inst arp: wave table=hollow a=0.003 d=0.25 s=0.45 r=0.15 lp=1800 vol=0.32 pan=0.2 rev=0.3 gate=0.85
+inst organ: wave table=organ a=0.5 d=0.8 s=0.8 r=0.8 lp=1400 vol=0.12 pan=-0.25 rev=0.6
+inst bass: sine a=0.02 d=0.4 s=0.8 r=0.3 vol=0.45
+inst drip: sine a=0.001 d=0.12 s=0 r=0.06 bend=7 bendt=0.025 vol=0.45 pan=0.45 rev=0.5 echo=0.6
+inst kick: kit vol=0.5 rev=0.2
+inst gong: kit vol=0.3 rev=0.7
+
+# 5/4 felt as 3 + 2. Line cliche in the organ and the top of the arpeggio.
+# 1 G#m       2 G#m(maj7)     3 G#m7      4 E7 (3 beats) | D#7 (2 beats) -> G#m
+
+lead: o5 l8
+  r4 d+4. e8 d+4 < b4 |          # G#m
+  r4 > d+4. e8 g4 f+8 d+8 |      # G#m(maj7)
+  r4 f+4. g+8 b4 a+8 f+8 |       # G#m7: the high point
+  g+4. f+8 e4 a+4 g8 d+8 |       # E7 | D#7 -> back to D#
+
+arp: o2 l8
+  g+ > d+ g+ b g+ d+ < g+ > d+ b d+ |
+  < g+ > d+ g b g d+ < g+ > d+ b d+ |
+  < g+ > d+ f+ b f+ d+ < g+ > d+ b d+ |
+  < e b > d g+ d < b d+ a+ > c+ g |
+
+organ: o3
+  (b > d+ g+)1^4 | (b > d+ g)1^4 | (b > d+ f+)1^4 | (g+ b > d)2. (g a+ > c+)2 |
+
+bass: o1
+  g+1^4 | g+1^4 | g+1^4 | e2. d+2 |
+
+drip: o6 l8
+  r4 r8 d+ r4 r4 b16 r16 r8 | r2 r8 g r4 r8 > d+ < | r4 r8 f+ r4 r4 b16 r16 r8 | r2 r8 g+ r4 r8 g |
+
+kick: l8 [ k8 r8 r8 k8 r4 r4 r4 | ]4
+gong: g1^4 r1^4 r1^4 r1^4 |

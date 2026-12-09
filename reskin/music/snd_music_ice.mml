@@ -1,0 +1,26 @@
+title: Frozen Lighthouse
+about: ice. Cold glassy Game Boy wavetable arpeggios in 16ths (echoed) over a C# minor ground,
+  a lonely breathy pulse flute answering itself a fourth higher, a low foghorn swelling at the
+  start of each phrase, triangle bass and a brittle, quiet kit.
+tempo: 96
+meter: 4/4
+bars: 8
+loop: yes
+mix: reverb=2.6 wet=0.6 echo=0.75 fb=0.35
+
+inst flute: pulse duty=0.5 a=0.06 d=0.4 s=0.75 r=0.25 vib=0.3,5,0.15 lp=2400 vol=0.6 pan=-0.12 rev=0.45 echo=0.15
+inst glass: wave table=glass a=0.002 d=0.2 s=0.35 r=0.08 gate=0.7 vol=0.78 pan=0.25 rev=0.35 echo=0.3
+inst horn: saw uni=3 unidet=6 lp=380 a=1.2 d=1 s=0.8 r=1.5 vol=0.37 rev=0.6
+inst bass: tri a=0.006 d=0.6 s=0.6 r=0.15 vol=0.8 rev=0.05
+inst kick: kit vol=0.9 rev=0.3
+inst tick: kit vol=1.5 pan=0.3 rev=0.3
+
+# | C#m(add9) | Amaj7 | F#m9 | G#7sus4 (1-2) G#7 (3-4) | C#m | Amaj7#11 | Dmaj7 | G#7b9 |
+flute: o5 l4 r c+ e4. d+8 | c+2 < g+2 | > r c+ f+4. e8 | c+2 c2 |
+  r e g+4. f+8 | e2 d+2 | c+ < a f+ a | g+2 a g+ |
+glass: l16 [ o3 c+ g+ > d+ e ]4 | [ o3 a > c+ g+ e ]4 | [ o3 f+ a > e g+ ]4 | [ o3 g+ > c+ f+ c+ ]2 [ o3 g+ > c f+ c ]2 |
+  [ o3 c+ g+ > c+ e ]4 | [ o3 a > c+ d+ g+ ]4 | [ o3 d a > c+ f+ ]4 | [ o3 g+ > c d+ a ]4 |
+horn: o2 l1 c+ | r | r | r | c+ | r | r | r |
+bass: l2 o2 c+ g+ | o1 a > e | o1 f+ > c+ | o1 g+ > d+ | o2 c+ g+ | o1 a > e | o2 d a | o1 g+ > d+ |
+kick: l4 [ k r r r | ]8
+tick: l8 [ r j r j y j r j | ]8

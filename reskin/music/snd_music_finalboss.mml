@@ -1,0 +1,43 @@
+title: Dagon Rises
+about: final boss. Full force in D minor at 132: an 8th-note tritone riff (D D d D Ab G F Eb)
+  on triangle + gritty pulse, transposed through the chords; a saw choir; the muted trumpet
+  doubled by a brass saw an octave down plays the title theme's opening gesture (A up to D,
+  then E) and builds to a cry on the tritone (D up to Ab) over an Ab chord; crashes, tom
+  fills and gongs. Form: riff intro 4 bars, theme 4, theme higher 4, tritone climax 4.
+tempo: 132
+meter: 4/4
+bars: 16
+loop: yes
+mix: reverb=2.2 wet=0.5 echo=0.75 fb=0.25
+
+inst lead: pulse duty=0.125 a=0.015 d=0.35 s=0.8 r=0.15 vib=0.2,5.5,0.2 bend=-1 bendt=0.06 lp=5000 vol=0.6 pan=-0.12 rev=0.3 echo=0.1
+inst horn: saw uni=2 unidet=7 lp=1800 drive=0.3 a=0.02 d=0.4 s=0.8 r=0.2 bend=-0.6 bendt=0.06 vol=0.3 pan=0.1 rev=0.3
+inst choir: saw uni=4 unidet=14 lp=1300 a=0.35 d=0.8 s=0.85 r=0.6 vol=0.18 pan=0.05 rev=0.6
+inst bass: tri a=0.003 d=0.2 s=0.75 r=0.04 gate=0.8 vol=0.55
+inst grit: pulse duty=0.25 lp=1100 drive=0.4 a=0.002 d=0.15 s=0.6 r=0.04 gate=0.7 vol=0.22 pan=-0.2
+inst drums: kit vol=0.85 rev=0.2
+inst hats: kit vol=0.4 pan=0.25
+inst cym: kit vol=0.25 pan=0.2 rev=0.3
+inst gong: kit vol=0.5 rev=0.6
+
+def R: l8 o2 d d > d < d a- g f e-
+def T5: o4 a2 o5 d4. e8 | o5 f2 d4 o4 b-4 | o5 d4. c8 o4 b-4 g4 | o5 c+4 d4 e2 |
+def T9: o5 f2 a4. g8 | o5 f4 d4 o4 b-4 o5 d4 | o5 e-2 g4 b-4 | o5 a2 g4 b-4 |
+def T13: o5 d2 a-2 | o5 g2 e-4 c4 | o5 d4. e8 f4 e4 | o5 c+2 o4 a2 |
+
+# intro  | Dm | Eb/D | Dm | Ab/D |
+# theme  | Dm | Bb | Gm | A7 |
+# higher | Dm | Bb | Eb | A7b9 |
+# climax | D(no 5th) | Ab | Dm | A7 |
+lead: l4 r1 | r1 | r1 | r2 o4 a4 o5 c+4 | $T5 $T9 $T13
+horn: l4 r1 | r1 | r1 | r2 o4 a4 o5 c+4 | _-12 $T5 $T9 $T13
+choir: o3 l1 (d f a) | (e- g b-) | (d f a) | (e- a- > c)2 (c+ e g)2 | (d f a) | (d f b-) | (d g b-) | (a > e g) |
+  (d f a) | (d f b-) | (e- g b-) | (c+ g b-) | (d f > d) | (e- a- > c) | (d f a) | (c+ e g) |
+bass: _0 $R | $R | $R | $R | $R | _-4 $R | _-7 $R | _-5 $R |
+  _0 $R | _-4 $R | _+1 $R | _-5 $R | _0 $R | _-6 $R | _0 $R | _-5 $R |
+grit: _12 $R | $R | $R | $R | $R | _8 $R | _5 $R | _7 $R |
+  _12 $R | _8 $R | _13 $R | _7 $R | _12 $R | _6 $R | _12 $R | _7 $R |
+drums: l8 [ k4 s4 k k s4 | k4 s4 k k s4 | k4 s4 k k s4 | k k s k u16 u16 m16 m16 t16 t16 s | ]4
+hats: l8 [ h h o h h h o h | ]16
+cym: l1 [ c | r | r | r | ]4
+gong: l1 g | r | r | r | r | r | r | r | r | r | r | r | g | r | r | r |

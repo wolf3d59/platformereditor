@@ -1,0 +1,49 @@
+title: The Hidden Sanctum
+about: secret area. A four-part organ chorale at 80: the first phrase is E-flat lydian (the A
+  natural glows), the second turns to E-flat minor, the third climbs through the minor to its
+  peak and sinks onto a suspended B-flat 7 that opens the door back to the major. Organ soprano,
+  inner voices, a pedal with a sixteen-foot sine below, a soft choir, chimes in the rests, gongs.
+tempo: 80
+meter: 4/4
+bars: 12
+loop: yes
+mix: reverb=3.6 echo=1 fb=0.3 wet=0.75
+
+inst sop: wave table=organ a=0.04 d=0.3 s=0.9 r=0.25 vib=0.35,5.2,0.08 lp=3600 vol=0.5 pan=-0.08 rev=0.55
+inst inner: wave table=organ a=0.05 d=0.3 s=0.9 r=0.25 lp=2400 vol=0.19 pan=0.15 rev=0.55
+inst pedal: tri a=0.04 d=0.4 s=0.9 r=0.25 vol=0.33 rev=0.35
+inst sub: sine oct=-1 a=0.08 d=0.4 s=0.9 r=0.3 vol=0.2
+inst choir: saw uni=3 unidet=14 lp=1300 a=0.6 d=0.8 s=0.85 r=1.2 vol=0.09 pan=-0.3 rev=0.8
+inst chime: fm ratio=3.5 index=3 idecay=0.5 isus=0.1 a=0.002 d=2.5 s=0 r=1.5 vol=0.2 pan=0.35 rev=0.7 echo=0.3
+inst gong: kit vol=0.3 rev=0.8
+
+# Phrase 1 (lydian):  1 Eb  F/Eb  Eb   | 2 Cm  Gm/Bb  F/A  Cm/G | 3 Bb/F  Cm/Eb  Dm | 4 Bbsus4 Bb
+# Phrase 2 (turning): 5 Eb  F/Eb  Eb   | 6 Ab  Ebm/Bb  Abm/Cb  Ebm/Gb | 7 Bbm/Db  Cb  Gb/Bb | 8 Abm
+# Phrase 3 (minor):   9 Cb  Db  Ebm    | 10 Abm  Ebm/Bb  Cb (peak) | 11 Ebm  Abm/Cb  Ebm/Bb  Fo7/Ab | 12 Bb7sus4 Bb7
+# Motif: G - A - Bb rising (the lydian A), answered by a descending line; in phrase 2 the
+# same answer comes back with A-flat and G-flat. The pedal walks down a full octave in 2-3.
+
+sop: o5 l4
+  g a b-2 | > c < b- a g | f2 g a | b-2. r |
+  g a b-2 | > c < b- a- g- | f2 e- d- | c-2. r |
+  e- f g-2 | a- b- > c-2 | < b- a- g- f | e-2 d2 |
+
+inner: o4 l4
+  (g b-) (f > c) (g > e-)2 | (g > e-) (g > d) (f > c) (g > e-) | (b- > d)2 (> c e-) (> d f) | (b- > e-)2 (b- > d) r |
+  (g b-) (f > c) (g > e-)2 | (a- > e-) (g- > e-) (b > e-) (b- > e-) | (f b-)2 (g- b) (g- b-) | (e- a-)2. r |
+  (e- g-) (d- a-) (e- b-)2 | (b > e-) (b- > g-) (> e- g-)2 | (b- > e-) (b > e-) (b- > e-) (a- > e-) | (f a-)1 |
+
+def ped: l4
+  o3 e-1 | c < b- a g | f2 e- d | < b-2. r |
+  o3 e-1 | o2 a- b- > c- < g- | o3 d-2 c- < b- | o2 a-2. r |
+  o3 c- d- e-2 | o2 a- b- > c-2 | o3 e- c- < b- a- | o2 b-1 |
+pedal: $ped
+sub: $ped
+
+choir: o3 l1
+  (b- > e- g) | (g > c e-) | (b- > d f)2 (> c e- g)2 | (b- > f) |
+  (b- > e- g) | (e- > e-) | (b- > d- f)2 (b > e- g-)4 (b- > d- g-)4 | (a- > c- e-) |
+  (b- > e- g-) | (g- > e-) | (e- > e-) | (a- > e- f)2 (a- > d f)2 |
+
+chime: o6 l4 r1 | r1 | r1 | r2. d | r1 | r1 | r1 | r2. e- | r1 | r1 | r1 | r2. f |
+gong: g1 | r1 | r1 | r1 | r1 | g1 | r1 | r1 | r1 | r1 | r1 | r1 |

@@ -1,0 +1,66 @@
+title: Rain on Harbor Street
+about: the signature level theme. Medium swing in A minor: a muted-trumpet tune built on a
+  three-note pickup (e-a-b) that climbs into a held C, answered by vibes; the B section is a
+  falling sequence (F, E, D...) that finally breaks upward to a high C. Walking bass, ride + brushes.
+  Form: A (8) B (8) A' (8); A' ends on the tonic so the loop restarts with the pickup.
+tempo: 120
+meter: 4/4
+bars: 24
+loop: yes
+swing: 0.62
+mix: reverb=1.8 echo=0.75 fb=0.28 wet=0.55
+
+inst lead: pulse duty=0.125 dutyto=0.2 dutyt=0.25 a=0.015 d=0.35 s=0.7 r=0.12 vib=0.25,5.5,0.16 bend=-1 bendt=0.06 lp=4500 vol=0.72 pan=-0.12 rev=0.3 echo=0.1
+inst vibes: fm ratio=2 index=1 idecay=0.25 isus=0.2 a=0.002 d=1.4 s=0.0 r=0.6 vol=0.3 pan=0.25 rev=0.45
+inst bass: tri a=0.004 d=0.25 s=0.8 r=0.05 vol=0.6 rev=0.05 gate=0.82
+inst ride: kit kit=brush vol=0.75 pan=0.3 rev=0.2
+inst snare: kit kit=brush vol=1.6 pan=-0.15 rev=0.2
+inst kick: kit vol=0.8 rev=0.05
+
+# --- melody ---------------------------------------------------------------------------------
+# motif A: pickup e-a-b into a held C (bar 1-2); answered by an arpeggio and a fall to E7
+# B: three-step falling sequence f/e/d, broken by a climb to the high C (bar 15), then the
+#    bar-8 cadence again; A' varies bars 3-4 and closes on A
+lead: l8
+  r2 r8 o4 e a b | o5 c4. o4 b a4 e4 |                    # Am9 | Am/G
+  r8 o4 f a o5 c e4 d c | o4 b4. g+ e4 r4 |               # Fmaj7 | E7
+  r2 r8 o4 e a b | o5 c4. d f4 e d |                      # Am | Dm7 G7
+  o5 e4. d c4 e-4 | d c o4 b a g+4 r4 |                   # Cmaj7 F7 | Bm7b5 E7
+  o5 f2 a4. g | f4 e4 d4 o4 b4 |                          # Dm9 | G7
+  o5 e2 g4. f | e-4 d4 c4 o4 a4 |                         # Cmaj7 | F7
+  o5 d2 f4. e | d4 f4 g+4 b4 |                            # Bm7b5 | E7b9
+  o6 !c2 o5 a4 e-4 | d c o4 b a g+4 r4 |                  # Am F7 | E7
+  r2 r8 o4 e a b | o5 c4. o4 b a4 e4 |                    # Am9 | Am/G
+  r8 o4 a o5 c e a4 g e | f4. e d4 r4 |                   # Fmaj7 | E7b9
+  r2 r8 o4 e a b | o5 c4. d f4 e d |                      # Am | Dm7 G7
+  o5 c4 o4 a4 b4 g+4 | a2 r8 o5 e d o4 b |                # Fmaj7 E7 | Am E7
+
+# --- vibes: Charleston comping, rootless voicings under the tune -----------------------------
+vibes: l8
+  o3 (c e g b)4. (c e g b) r2 | o3 (c e a)4. (c e a) r2 |                     # Am9 | Am/G
+  o3 (a > c e g)4. (a > c e g) r2 | o3 (d f g+ b)4. (d f g+ b) r2 |          # Fmaj7 | E7b9
+  o3 (c e g b)4. (c e g b) r2 | o3 (f a > c)4 r (f b > d) r4 (f b > d)4 |   # Am | Dm7 G7
+  o3 (e g a > d)4 r (e g a > d) (e- g a)4. r | o3 (a > d f)4 r (a > d f) (d g+ b)4. r |   # C6/9 F7 | Bm7b5 E7
+  o3 (f a > c)4. (f a > c) r2 | o3 (f b > d)4. (f b > d) r2 |            # Dm7 | G7
+  o3 (e g b)4. (e g b) r2 | o3 (e- g a)4. (e- g a) r2 |                      # Cmaj7 | F7
+  o3 (a > d f)4. (a > d f) r2 | o3 (d f g+ b)4. (d f g+ b) r2 |              # Bm7b5 | E7b9
+  o3 (g a > c e)4 r (g a > c e) (e- g a)4. r | o3 (d g+ b)4. (d g+ b) r4 (d f g+)4 |   # Am F7 | E7
+  o3 (c e g b)4. (c e g b) r2 | o3 (c e a)4. (c e a) r2 |                     # Am9 | Am/G
+  o3 (a > c e g)4. (a > c e g) r2 | o3 (d f g+ b)4. (d f g+ b) r2 |          # Fmaj7 | E7b9
+  o3 (c e g b)4. (c e g b) r2 | o3 (f a > c)4 r (f a > c) (f b > d)4. r |   # Am | Dm7 G7
+  o3 (e a > c)4 r (e a > c) (d g+ b)4. r | o3 (c e a)2 r8 o4 e d o3 b |      # Fmaj7 E7 | Am (fill)
+
+# --- walking bass: every bar's last note leads by step into the next root ---------------------
+bass: l4
+  o2 a > c e < a- | o2 g a b > e | o2 f a > c d+ | o3 e d < b g+ |            # Am Am/G F E7
+  o2 a > c e c+ | o3 d < a g b | o3 c < g f a | o2 b > d e c+ |               # Am Dm G7 C F7 Bm E7
+  o2 d e f a | o2 g b > d < b | o3 c < b a g | o2 f g a b- |                  # Dm9 G7 Cmaj7 F7
+  o2 b > d f d+ | o3 e d < b g+ | o2 a > c f e- | o3 e < b g+ b- |            # Bm7b5 E7 Am F7 E7
+  o2 a > c e < a- | o2 g a b > e | o2 f a > c d+ | o3 e d < b g+ |            # A'
+  o2 a > c e c+ | o3 d < a g b | o2 f a e g+ | o2 a > c < e g+ |              # .. F E7 | Am E7
+
+# --- drums ----------------------------------------------------------------------------------
+ride: l8 [ i4 i i i4 i i | ]23 i4 i i i4 y4 |
+snare: l8 [ r4 s4 r4 s4 | r4 s4 r s s4 | r4 s4 r4 s4 | r4 s4 r4 s s | ]5
+  r4 s4 r4 s4 | r4 s4 r s s4 | r4 s4 r4 s4 | r s s s r s s s |
+kick: l8 [ v8 k4 r2 r k | v8 k4 r2. | ]12

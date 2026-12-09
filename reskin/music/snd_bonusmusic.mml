@@ -1,0 +1,23 @@
+title: Wind-up Key
+about: short bonus loop. A two-bar music box in Eb minor whose cylinder is slightly warped
+  (slow pitch wobble): a tine tune over broken-chord tines and low tines, a clock tick-tock,
+  and a ratchet that winds the key at the end of every turn. The last note is a wrong A
+  natural that slips up into the Bb of the next turn.
+tempo: 104
+meter: 4/4
+bars: 2
+loop: yes
+mix: reverb=2.0 wet=0.55 echo=0.5 fb=0.25
+
+inst box: fm ratio=3.5 index=1.6 idecay=0.08 isus=0.05 a=0.001 d=1.0 s=0 r=0.4 vib=0,0.7,0.12 vol=0.5 pan=-0.1 rev=0.45 echo=0.12
+inst comb: fm ratio=3.5 index=1.2 idecay=0.08 isus=0.05 a=0.001 d=0.6 s=0 r=0.3 vib=0,0.7,0.12 vol=0.3 pan=0.2 rev=0.4
+inst low: fm ratio=1 index=1.4 idecay=0.15 a=0.002 d=1.4 s=0 r=0.4 vib=0,0.7,0.1 vol=0.45 rev=0.35
+inst tick: kit vol=1.1 pan=0.3 rev=0.3
+inst ratchet: kit vol=0.6 pan=-0.3 rev=0.25
+
+# | Ebm (1-2) Cb (3-4) | Abm (1-2) Bb7b9 (3-4) |
+box: o5 l8 b- > e- d e- g-4 f e- | c- < b- a- b- > d f c- < a |
+comb: l8 o4 e- b- o5 g- o4 b- o4 b o5 g- e- o4 b | o4 a- o5 e- c- e- o4 b- o5 f a- f |
+low: l2 o3 e- o2 b | o2 a- b- |
+tick: l4 b x b x | b x b x |
+ratchet: l16 r1 | r2 r4 n n n n |

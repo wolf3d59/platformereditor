@@ -15,7 +15,8 @@ twoplayer.c linked at a fixed address, and a table of in-memory patches). The UP
 `jmp OEP` is retargeted to the loader, which applies the patches after unpacking and then
 continues to the original entry point. ASLR is switched off so the fixed addresses hold.
 
-Usage:  python build.py <original Mario Editor.exe> <output.exe>     (MOD_DEBUG=1 adds logging)
+Usage:  python build.py <original Mario Editor.exe> <output.exe> [--audio DIR]   (MOD_DEBUG=1 adds logging)
+        --audio DIR: replace every sound that has a DIR/<sound name>.ogg (.wav for WAV sounds)
 Needs:  pip install pefile keystone-engine; clang + ld.lld + llvm-objcopy + llvm-nm on PATH.
 """
 import os, struct, subprocess, sys, tempfile
@@ -169,7 +170,7 @@ def build_c(tramp_create):
     return blob, syms
 
 # ----------------------------------------------------------------- asm pieces
-def build(original_image):
+def build(original_image, extra_patches=()):
     code = {}
     code[A_GD] = b"\xe8\x00\x00\x00\x00\x5a\x81\xea" + struct.pack("<I", A_GD + 5) + b"\xc3"
     code[A_LOADER] = asm(f"""
@@ -384,6 +385,7 @@ def build(original_image):
         patches.append((slot, None, struct.pack("<I", A_EVENTS + 10 * i)))
     patches.append((LEVELMANAGER_ENDSTEP_SLOT, None, struct.pack("<I", t["lm"])))
     patches.append((PERSISTENT_STEP_SLOT, None, struct.pack("<I", t["persist"])))
+    patches += list(extra_patches)
 
     for va, orig, new in patches:     # verify what we overwrite
         cur = original_image[va - IMAGEBASE: va - IMAGEBASE + len(new)]
@@ -407,7 +409,40 @@ def build(original_image):
         sec[a - SEC_VA: a - SEC_VA + len(b)] = b
     return bytes(sec), syms, t
 
-def main(src, dst, unpacked_image=None):
+# ----------------------------------------------------------------- replacement audio
+AUD_RVA = SEC_RVA + SEC_SIZE     # optional .meaudio section, right after .mepatch
+
+def audio_section(image, audio_dir):
+    """Replacement sounds: <audio_dir>/<sound name>.ogg (or .wav for WAV sounds). Each file goes
+    into the .meaudio section as {u32 length, bytes}; the loader repoints that sound's entry in
+    the FORM's AUDO pointer list at it (pointers are offsets from the FORM start, and the game
+    reads the FORM in place, so an offset past its end reaches the new section)."""
+    sys.path.insert(0, os.path.join(HERE, "reskin"))
+    from datawin import DataWin
+    form = FORM_VA - IMAGEBASE
+    dw = DataWin(bytes(image[form: form + 8 + struct.unpack_from("<I", image, form + 4)[0]]), form)
+    audo = dw.chunks["AUDO"][0]
+    blob, patches, done = bytearray(), [], []
+    for snd in dw.sounds:
+        for ext in (".ogg", ".wav"):
+            f = os.path.join(audio_dir, snd["name"] + ext)
+            if os.path.exists(f): break
+        else:
+            continue
+        data = open(f, "rb").read()
+        old = dw.d[dw.audio[snd["audio"]][0]: dw.audio[snd["audio"]][0] + 4]
+        want = b"RIFF" if old == b"RIFF" else b"OggS"
+        assert data[:4] == want, f"{f}: the game expects {want.decode()} for this sound"
+        while len(blob) % 16: blob.append(0)
+        va = IMAGEBASE + AUD_RVA + len(blob)
+        blob += struct.pack("<I", len(data)) + data
+        slot = FORM_VA + audo + 4 + 4 * snd["audio"]
+        patches.append((slot, struct.pack("<I", dw.u32(audo + 4 + 4 * snd["audio"])).hex(),
+                        struct.pack("<I", va - FORM_VA)))
+        done.append(snd["name"])
+    return bytes(blob), patches, done
+
+def main(src, dst, unpacked_image=None, audio_dir=None):
     data = bytearray(open(src, "rb").read())
     pe = pefile.PE(data=bytes(data))
     assert pe.FILE_HEADER.NumberOfSections == 3, "already patched or unexpected exe"
@@ -419,7 +454,8 @@ def main(src, dst, unpacked_image=None):
         sys.path.insert(0, HERE)
         import unpack
         image = unpack.unpack(src)
-    sec, syms, thunks = build(image)
+    aud, aud_patches, replaced = audio_section(image, audio_dir) if audio_dir else (b"", [], [])
+    sec, syms, thunks = build(image, aud_patches)
     upx1 = pe.sections[1]
     off = STUB_JMP_VA - IMAGEBASE - upx1.VirtualAddress + upx1.PointerToRawData
     assert data[off] == 0xE9
@@ -432,9 +468,19 @@ def main(src, dst, unpacked_image=None):
     data[sh_off:sh_off + 40] = struct.pack("<8sIIIIIIHHI", b".mepatch", SEC_SIZE, SEC_RVA, SEC_SIZE,
                                            raw_ptr, 0, 0, 0, 0, 0xE0000060)
     data += sec
-    struct.pack_into("<H", data, pe.FILE_HEADER.get_file_offset() + 2, 4)
+    nsec, image_end = 4, SEC_RVA + SEC_SIZE
+    if aud:
+        fa, sa = pe.OPTIONAL_HEADER.FileAlignment, pe.OPTIONAL_HEADER.SectionAlignment
+        raw = aud + b"\0" * (-len(aud) % fa)
+        assert data[sh_off + 40:sh_off + 80] == b"\0" * 40 and sh_off + 80 <= pe.OPTIONAL_HEADER.SizeOfHeaders
+        data[sh_off + 40:sh_off + 80] = struct.pack("<8sIIIIIIHHI", b".meaudio", len(aud), AUD_RVA, len(raw),
+                                                    len(data), 0, 0, 0, 0, 0x40000040)
+        data += raw
+        nsec, image_end = 5, AUD_RVA + (len(aud) + sa - 1) // sa * sa
+        print(f"replaced {len(replaced)} sounds ({len(aud)} bytes)")
+    struct.pack_into("<H", data, pe.FILE_HEADER.get_file_offset() + 2, nsec)
     oh = pe.OPTIONAL_HEADER.get_file_offset()
-    struct.pack_into("<I", data, oh + 56, SEC_RVA + SEC_SIZE)                 # SizeOfImage
+    struct.pack_into("<I", data, oh + 56, image_end)                          # SizeOfImage
     dllch = struct.unpack_from("<H", data, oh + 70)[0]
     struct.pack_into("<H", data, oh + 70, dllch & ~0x0040)                     # no ASLR
     pe2 = pefile.PE(data=bytes(data))
@@ -444,4 +490,8 @@ def main(src, dst, unpacked_image=None):
           {k: hex(v) for k, v in syms.items() if k.startswith(("c_", "g_"))})
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    args = sys.argv[1:]
+    audio = None
+    if "--audio" in args:
+        i = args.index("--audio"); audio = args[i + 1]; del args[i:i + 2]
+    main(*args[:3], audio_dir=audio)

@@ -1,0 +1,68 @@
+title: Séance in the Parlor
+about: ghost house. Very slow and sparse, E-flat minor: a sine theremin (mono, gliding, with a wide
+  late vibrato) sighs long notes over a small FM music-box figure that plays a broken chord and
+  stops, a low sine drone and a faint eerie-wavetable pad. A Neapolitan Fb chord opens the B part,
+  where the voice sinks an octave; a distant gong and a rattle of chains mark the phrases.
+tempo: 70
+meter: 4/4
+bars: 12
+loop: yes
+mix: reverb=3.4 echo=1.5 fb=0.35 wet=0.75
+
+inst voice: sine mono=1 glide=0.16 a=0.12 d=0.5 s=0.85 r=0.5 vib=0.35,5.2,0.32 vol=0.55 pan=-0.1 rev=0.6 echo=0.22
+inst box: fm ratio=4 index=2.2 idecay=0.12 isus=0.05 a=0.002 d=1.4 s=0 r=1.2 vib=0,0.6,0.06 vol=0.35 pan=0.3 rev=0.55 echo=0.15
+inst pad: wave table=eerie a=1.4 d=1 s=0.8 r=2 lp=1300 vol=0.12 pan=-0.25 rev=0.8 swing=0.5
+inst drone: sine a=0.8 d=1 s=0.9 r=1.5 vol=0.42 rev=0.3
+inst fx: kit vol=0.5 pan=0.2 rev=0.8
+
+# chords:
+#   A   1 Ebm | 2 Cbmaj7(#11) | 3 Bb7 | 4 Bb7(b9)
+#   A'  5 Ebm | 6 Abm/Cb | 7 Bb7(b9) | 8 Ebm
+#   B   9 Fb (bII) | 10 Ebm | 11 Cm7b5 | 12 Bb7(b9)
+# the voice: a minor-sixth glide up (Bb -> Gb), a slow fall to the leading tone; then the same
+# glide an octave wide (Bb -> Bb, the peak); in B it sinks low and ends on D, unresolved, so the
+# six silent beats before bar 1 hang in the air.
+
+# --- theremin ---------------------------------------------------------------------------------
+voice: o4
+  r2 b-4 > g-4 |          # Ebm
+  f2. e-4 |               # Cbmaj7    f = #11
+  d1 |                    # Bb7
+  r1 |                    # Bb7b9     (the music box answers)
+  r2 < b-4 > b-4 |        # Ebm       octave glide
+  a-2. g-4 |              # Abm/Cb
+  f2 e-4 d4 |             # Bb7b9
+  e-1 |                   # Ebm
+  < r4 a-2 > c-4 |        # Fb        low
+  < b-2. g-4 |            # Ebm
+  g-2 e-4 c4 |            # Cm7b5
+  d2. r4 |                # Bb7b9     unresolved
+
+# --- music box: a broken chord, then silence --------------------------------------------------
+def bEm: o5 e-8 b-8 > e-8 < b-8 g-8 r8 r4
+box: l8
+  $bEm |                                       # Ebm
+  o5 c- e- b- e- c- r r4 |                     # Cbmaj7 (no Gb under the voice's F)
+  o5 d f a- f d r r4 |                         # Bb7
+  o5 c- d f a- > c- < a- f r |                 # Bb7b9  (cb = b9)
+  $bEm |                                       # Ebm
+  o5 c- e- a- e- c- r r4 |                     # Abm/Cb
+  o5 d f a- > c- < a- r r4 |                   # Bb7b9
+  o5 e- b- > e- < b- g- e- r4 |                # Ebm
+  o5 f- a- > c- < a- f- r r4 |                 # Fb
+  o5 e- g- b- g- e- r r4 |                     # Ebm
+  o5 c e- g- b- g- r r4 |                      # Cm7b5
+  o5 d f a- > c- < a- f d r |                  # Bb7b9  winds back to the top
+
+# --- faint pad and drone ------------------------------------------------------------------------
+pad: o3 l1
+  (g- b- > e-) | (e- b-) | (a- > d f) | (a- > c- d) |
+  (g- b- > e-) | (e- a- > c-) | (f a- > c-) | (g- b- > e-) |
+  (f- a- > c-) | (g- b- > e-) | (e- g- b-) | (f a- > d) |
+drone: o2 l1
+  e- | c- | < b- | b- | > e- | c- | < b- | > e- |
+  f- | e- | c | < b- > |
+
+# --- a distant gong at each phrase, chains in the dark ------------------------------------------
+fx: g1 | r1 | r1 | r2 v8 n4 r4 v11 | r1 | r1 | r1 | r1 |
+  g1 | r1 | r2 r4 v8 n4 v11 | r1 |

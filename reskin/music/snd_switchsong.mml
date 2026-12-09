@@ -1,0 +1,29 @@
+title: The Clock Is Running
+about: switch timer loop. Tick-tock wood blocks and a pulsing 8th bass under the muted trumpet:
+  the family motif in quarters over a B minor lament bass (B A G F#), then in urgent 8ths over
+  Em and the Neapolitan C, and a snare roll that winds the clock back to bar 1.
+tempo: 156
+meter: 4/4
+bars: 8
+loop: yes
+mix: reverb=1.2 wet=0.45 echo=0.5 fb=0.25
+
+inst lead: pulse duty=0.125 a=0.015 d=0.3 s=0.75 r=0.1 vib=0.18,5.8,0.18 bend=-0.8 bendt=0.05 lp=4500 vol=0.72 pan=-0.12 rev=0.28
+inst stab: pulse duty=0.5 a=0.003 d=0.12 s=0.3 r=0.05 lp=1800 vol=0.5 pan=0.25 rev=0.25 echo=0.1
+inst bass: tri a=0.003 d=0.15 s=0.7 r=0.03 gate=0.6 vol=0.7
+inst tick: kit vol=1.5 pan=0.3 rev=0.2
+inst kick: kit vol=1.0
+inst snare: kit vol=0.45 pan=-0.1 rev=0.25
+
+# | Bm | Bm/A | G | F#7 | Bm | Em | C | F#7b9 |
+lead: o4 l4 f+ b > d c+ | < b4. a8 b f+ | d g b a | a+ > c+ e c+ |
+  l8 < f+ b > d c+ d < b f+ b | g b > e d e < b g b | > c < b a g e g > c e |
+  < a+ b > c+ d e d c+ < a+ |
+stab: o3 l4 q3 [ r (f+ b > d) r (f+ b > d) | ]2 r (d g b) r (d g b) | r (c+ e a+) r (c+ e a+) |
+  r (f+ b > d) r (f+ b > d) | r (g b > e) r (g b > e) | r (e g > c) r (e g > c) | r (c+ e a+) r (c+ e g) |
+bass: o2 l8 b b b b b b b b | a a a a a a a a- | g g g g g g g g | f+ f+ f+ f+ f+ f+ g+ a+ |
+  b b b b b b > c+ d | e e e e e e d c+ | c c c c c c < a g | f+ f+ f+ f+ f+ f+ g+ a+ |
+tick: l8 [ b x b x b x b x | ]8
+kick: l4 [ k r k r | ]7 k k k k8 k8 |
+snare: l16 r1 | r1 | r1 | r2 r8 s8 s8 s8 | r1 | r1 | r1 |
+  v6 s s v7 s s v8 s s v9 s s v10 s s v11 s s v12 s s v13 s s |

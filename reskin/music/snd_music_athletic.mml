@@ -1,0 +1,71 @@
+title: Rooftop Chase
+about: platforming / athletic. Fast straight-8th surf-noir in C Phrygian dominant (C Db E F G Ab
+  Bb): a reverb-soaked pulse lead with a neighbour-note motif (g-g-ab-g) and tremolo-picked
+  long notes, a galloping pulse rhythm part, driving 8th bass and a rock kit.
+  Form: A (8, C/Db sway) B (8, Fm/Bbm, climbs to a high F, falls through C7b9) A' (8, ends on Db
+  so the loop resolves bII -> I).
+tempo: 152
+meter: 4/4
+bars: 24
+loop: yes
+swing: 0.5
+mix: reverb=1.6 echo=0.5 fb=0.3 wet=0.5
+
+inst lead: pulse duty=0.25 a=0.003 d=0.25 s=0.6 r=0.08 vib=0.18,6.5,0.12 lp=5000 vol=0.6 pan=-0.12 rev=0.35 echo=0.18
+inst gtr: pulse duty=0.5 a=0.002 d=0.09 s=0.25 r=0.04 lp=2200 vol=0.26 pan=0.3 rev=0.2 gate=0.6
+inst bass: tri a=0.002 d=0.1 s=0.7 r=0.03 vol=0.6 rev=0.03 gate=0.7
+inst hats: kit vol=0.7 pan=0.25 rev=0.1
+inst drums: kit vol=0.7 rev=0.12
+inst cym: kit vol=0.3 pan=-0.2 rev=0.25
+
+# --- melody ---------------------------------------------------------------------------------
+lead: l8
+  o5 g g a- g e4. r | o5 f f a- f d-4. r |                # C | Db
+  o5 e f g a- b- a- g f | o5 a-4 f4 d-4 r4 |              # C | Db
+  o6 c c d- c o5 a-4. r | o5 d- d- f d- o4 b-4. r |       # Fm | Bbm
+  o5 f a- o6 d- c o5 b- a- g f | l16 o5 e e e e e e e e r4 l8 o4 a- b- |   # Db | C
+  o5 c4. f a-4. g | o5 f e f g a-2 |                      # Fm | Fm
+  o5 b-4. f d-4. c | o5 d- c d- f b-2 |                   # Bbm | Bbm
+  o6 d-4. c o5 a-4. f | o5 a- b- o6 c d- l16 !f f f f f f f f l8 |   # Db | Db (climax)
+  o6 e4 d-4 o5 b-4 g4 | o5 a- g f e d-4 r4 |              # C7b9 (E dim) | Db
+  o5 g g a- g e4. r | o5 f f a- f d-4. r |                # C | Db
+  o5 e f g a- b- a- g f | o5 a-4 f4 d-4 r4 |              # C | Db
+  o6 c c d- c o5 a-4. r | o5 d- d- f d- o4 b-4. r |       # Fm | Bbm
+  o5 f a- o6 d- c o5 b- a- g f | o5 f4 d-4 e f g a- |     # Db | Db -> (C)
+
+# --- galloping surf rhythm: 8th + two 16ths -------------------------------------------------
+def gC:   o4 [ (c e g)8 (c e g)16 (c e g)16 ]4
+def gDb:  o4 [ (d- f a-)8 (d- f a-)16 (d- f a-)16 ]4
+def gFm:  o4 [ (c f a-)8 (c f a-)16 (c f a-)16 ]4
+def gBbm: o4 [ (d- f b-)8 (d- f b-)16 (d- f b-)16 ]4
+def gC7:  o4 [ (e g b- > d-)8 (e g b- > d-)16 (e g b- > d-)16 ]4
+gtr:
+  $gC | $gDb | $gC | $gDb | $gFm | $gBbm | $gDb | $gC |
+  $gFm | $gFm | $gBbm | $gBbm | $gDb | $gDb | $gC7 | $gDb |
+  $gC | $gDb | $gC | $gDb | $gFm | $gBbm | $gDb | $gDb |
+
+# --- driving 8th bass, octave kicks and step lead-ins ---------------------------------------
+bass: l8
+  o2 c c o3 c o2 c c c o3 c o2 d- | o2 d- d- o3 d- o2 d- d- d- a- g |       # C | Db
+  o2 c c o3 c o2 c c c g c | o2 d- d- o3 d- o2 d- a- a- f e |            # C | Db -> F
+  o2 f f o3 f o2 f f f c a | o2 b- b- o3 b- o2 b- f f a- c |             # Fm | Bbm -> Db
+  o2 d- d- o3 d- o2 d- a- a- f d | o2 c c o3 c o2 c g g e e |             # Db | C -> F
+  o2 f f o3 f o2 f c c f f | o2 f f o3 f o2 f a- g f a |                  # Fm | Fm -> Bb
+  o2 b- b- o3 b- o2 b- f f b- b- | o2 b- b- o3 b- o2 b- d- f a- c |       # Bbm | Bbm -> Db
+  o2 d- d- o3 d- o2 d- a- a- d- d- | o2 d- d- o3 d- o2 d- a- f e- e- |    # Db | Db -> E
+  o2 e e o3 e o2 e g g b- b- | o2 d- d- o3 d- o2 d- a- a- d d |           # C7/E | Db -> C
+  o2 c c o3 c o2 c c c o3 c o2 d- | o2 d- d- o3 d- o2 d- d- d- a- g |     # C | Db
+  o2 c c o3 c o2 c c c g c | o2 d- d- o3 d- o2 d- a- a- f e |            # C | Db -> F
+  o2 f f o3 f o2 f f f c a | o2 b- b- o3 b- o2 b- f f a- c |             # Fm | Bbm
+  o2 d- d- o3 d- o2 d- a- a- f a- | o2 d- d- o3 d- o2 d- a- a- g d- |     # Db | Db -> C
+
+# --- kit ------------------------------------------------------------------------------------
+hats: l8 [ [ v12 h v8 h v10 h v8 h ]2 | ]7 v12 h v8 h v10 h v8 h r2 |
+  [ [ v12 h v8 h v10 h v8 o ]2 | ]7 r1 |
+  [ [ v12 h v8 h v10 h v8 h ]2 | ]7 v12 h v8 h v10 h v8 h r2 |
+def beat: k s k8 k8 s | k8 k8 s r8 k8 s |
+drums: l4
+  $beat $beat $beat k s k8 k8 s | k s k8 l16 u u m m t t l4 |
+  $beat $beat $beat k s k8 k8 s | l16 s s s s u u u u m m m m t t t t l4 |
+  $beat $beat $beat k s k8 k8 s | k s l16 s s m m t t k k l4 |
+cym: l4 c r2. | [ r1 | ]7 c r2. | [ r1 | ]7 c r2. | [ r1 | ]7

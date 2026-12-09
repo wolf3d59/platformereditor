@@ -1,0 +1,29 @@
+title: Dust and Bones
+about: desert. A Phrygian-dominant caravan in A (A Bb C# D E F G): a nasal buzz-wave lead with
+  the augmented second (Bb - C#) in its hook, plucked offbeat chords, a low A drone, and hand
+  drums in a 3+3+2 pulse (doum on the toms, tek on the rim, shaker 16ths).
+tempo: 126
+meter: 4/4
+bars: 8
+loop: yes
+mix: reverb=1.6 wet=0.5 echo=0.75 fb=0.3
+
+inst lead: wave table=buzz a=0.01 d=0.3 s=0.75 r=0.12 vib=0.18,5.5,0.25 bend=-0.6 bendt=0.05 lp=3200 vol=0.55 pan=-0.1 rev=0.3 echo=0.12
+inst pluck: pulse duty=0.5 a=0.002 d=0.18 s=0 r=0.08 lp=2200 vol=0.3 pan=0.3 rev=0.3
+inst drone: saw uni=3 unidet=7 lp=500 a=0.8 d=1 s=0.9 r=1 vol=0.16 rev=0.5
+inst bass: tri a=0.004 d=0.3 s=0.7 r=0.06 gate=0.8 vol=0.45
+inst doum: kit vol=0.68 pan=-0.05 rev=0.2
+inst shaker: kit vol=1.6 pan=0.35 rev=0.15
+
+# | A | Bb | A | Gm | A | Bb | Dm (1-2) C#dim7 (3-4) | A |
+lead: o4 l8 a e a b- > c+4. < b- | a g f d f4 r4 | r e a b- > c+ d e4 |
+  d c+ < b-4 g4 f e | a e a b- > c+4. < b- | a g f g a b- > d4 |
+  f4. e d c+ < b- g | a2 r g f e |
+pluck: o3 l8 [ r (a > c+ e) r r (a > c+ e) r (a > c+ e) r | r (b- > d f) r r (b- > d f) r (b- > d f) r |
+  r (a > c+ e) r r (a > c+ e) r (a > c+ e) r | r (g b- > d) r r (g b- > d) r (g b- > d) r | ]2
+drone: o2 l1 [ (a > e) | (b- > f) | (a > e) | (g > d) | (a > e) | (b- > f) | (d a)2 (e b-)2 | (a > e) | ]1
+bass: o2 l8 a4. e4. g a | b-4. f4. d b- | a4. e4. a g | g4. d4. f g |
+  a4. e4. g a | b-4. f4. f e | d4. a c+4. e | a4. e4. g b- |
+doum: l16 [ t8 r8 x8 t8 r8 x8 x8 x8 | t8 r8 x8 t8 r8 x8 x8 x8 | t8 r8 x8 t8 r8 x8 x8 x8 |
+  t8 x x x8 t8 m m x8 u u m m | ]2
+shaker: l16 [ z8 z z ]32

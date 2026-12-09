@@ -1,0 +1,51 @@
+title: Whispering Pines of Dunwich
+about: forest. Folk horror in E dorian at a walking pace: a pulse "fiddle" (scooped notes,
+  vibrato) plays a modal tune whose hook leans on the dorian C#, a lower viol line answers in
+  half notes, an open-fifth drone (E-B) never stops, frame-drum toms keep a slow march, and a
+  noise "wind" breathes through the pines. Form: A (8) B (8, climbs to the high D in bar 13)
+  tag (4, the hook again, ending open on B so the loop restarts).
+tempo: 92
+meter: 4/4
+bars: 20
+loop: yes
+swing: 0.56
+mix: reverb=2.4 echo=0.75 fb=0.3 wet=0.6
+
+inst fiddle: pulse duty=0.25 dutyto=0.18 dutyt=0.3 a=0.04 d=0.3 s=0.75 r=0.15 vib=0.18,5.8,0.2 bend=-0.7 bendt=0.05 lp=4200 vol=0.7 pan=-0.15 rev=0.4 echo=0.1
+inst viol: pulse duty=0.5 a=0.12 d=0.5 s=0.7 r=0.3 vib=0.3,5.0,0.12 lp=1500 vol=0.3 pan=0.25 rev=0.45
+inst drone: saw uni=2 unidet=5 lp=650 a=1.5 d=1 s=0.9 r=2.0 vol=0.23 rev=0.5 swing=0.5
+inst wind: noise lp=1100 hp=300 a=2.5 d=1 s=0.8 r=2.5 vol=0.3 pan=0.4 rev=0.6
+inst drums: kit vol=1.0 pan=0.1 rev=0.35
+inst shaker: kit vol=2.4 pan=-0.35 rev=0.2
+
+# --- fiddle tune ----------------------------------------------------------------------------
+fiddle:
+  o4 e4 b4 a8 b8 o5 c+8 d8 | o5 d4. o4 b8 a4 f+4 |         # Em | D
+  o4 g4 e8 f+8 g4 a8 b8 | o5 c+4. o4 b8 a4 e4 |            # Em | A
+  o4 e4 b4 a8 b8 o5 c+8 d8 | o5 d4 o4 b8 g8 a4 f+4 |       # Em | G D
+  o4 e8 f+8 g8 a8 b4 o5 c+4 | o4 b4 a8 g8 f+8 d8 e4 |      # A | Em
+  o5 d4 o4 b8 o5 d8 g4 f+8 e8 | o5 f+4 d4 o4 a2 |          # G | D
+  o5 e4 c+8 e8 a4 g8 f+8 | o5 e2. r4 |                     # A | Em
+  o5 g8 a8 b4 o6 !d4 o5 b4 | o5 b4 a8 f+8 d4 f+4 |         # G | Bm
+  o5 e4 c+4 o4 a4 b8 o5 c+8 | o5 d4 c+8 o4 b8 a4 f+4 |     # A | D
+  o4 e4 b4 a8 b8 o5 c+8 d8 | o5 e4 d8 o4 b8 a4 f+4 |       # Em | D
+  o4 g4 a4 b4 o5 c+4 | o4 b2. r4 |                         # A | Em (open on B)
+
+# --- viol: half-note answers below the tune ------------------------------------------------
+viol: l2
+  o3 b o4 e | d o3 a | b o4 e | e c+ |
+  o3 b o4 e | o3 b a | o4 c+ e | o3 b g |
+  o4 g b | a f+ | c+ e | o3 b g |
+  o5 d o4 b | f+ d | e c+ | f+ d |
+  o3 b o4 e | d o3 a | o4 c+ e | o3 b1 |
+
+drone: l1 q8 [ o2 (e b)^1^1^1 | ]5
+wind: l1 o5 c^1 | r1 | o5 g^1 | r1 | o5 e^1^1 | r1 | r1 | o5 c^1 | r1 | o5 a^1^1 | r1 | r1 | r1 |
+
+# --- frame drums: low thud (kick), toms; a 2-bar march ---------------------------------------
+def march: k4 u8 u8 t4 u8 u8 | k4 u8 t8 k8 u8 t4 |
+drums: l8
+  $march $march $march k4 u8 u8 t4 u8 u8 | k8 k8 t8 t8 u8 u8 t4 |
+  $march $march $march k4 u8 u8 t4 u8 u8 | u16 u16 t8 u16 u16 t8 k8 k8 t4 |
+  $march k4 u8 u8 t4 u8 u8 | k4 r4 k4 r4 |
+shaker: l8 [ r1 | ]8 [ v13 z v9 z v11 z v9 z v13 z v9 z v11 z v9 z | ]8 [ r1 | ]4

@@ -1,0 +1,55 @@
+title: Midnight Freight to Kingsport
+about: train / railroad. A G-minor 12-bar blues shuffle, two choruses: a reedy two-voice pulse
+  "harmonica" (scooped notes) plays a chugging repeated-note riff in AAB form, then wails with
+  double stops in chorus 2; minor boogie bass, backbeat comping, an 8th-note brush-snare chug
+  with accents on 2 and 4, a crossing bell and a tritone train whistle on each turnaround.
+  Form: chorus 1 (12, riff) chorus 2 (12, climbs to the high C in bar 17, double stops).
+tempo: 140
+meter: 4/4
+bars: 24
+loop: yes
+swing: 0.64
+mix: reverb=1.5 echo=0.75 fb=0.25 wet=0.5
+
+inst harp: pulse duty=0.25 uni=2 unidet=9 a=0.02 d=0.3 s=0.7 r=0.1 vib=0.25,5.5,0.18 bend=-1.2 bendt=0.08 lp=3600 vol=0.6 pan=-0.12 rev=0.3 echo=0.08
+inst comp: pulse duty=0.125 a=0.003 d=0.18 s=0.3 r=0.06 lp=1800 vol=0.6 pan=0.3 rev=0.2 gate=0.5
+inst bass: tri a=0.003 d=0.2 s=0.7 r=0.04 vol=0.6 rev=0.04 gate=0.75
+inst whistle: pulse duty=0.5 a=0.15 d=0.5 s=0.8 r=0.4 bend=-3 bendt=0.3 vib=0.2,6.5,0.25 lp=2400 vol=0.14 pan=0.35 rev=0.6
+inst chug: kit kit=brush vol=1.7 pan=-0.25 rev=0.15
+inst kick: kit vol=0.9 rev=0.05
+inst bell: kit vol=0.7 pan=0.4 rev=0.4
+
+# --- harmonica ------------------------------------------------------------------------------
+harp: l8
+  o5 d d d c o4 b-4 g4 | o4 b- o5 c r o4 g b-4 r4 |              # Gm7 | Cm7
+  o5 f4. d f g f d | o5 c+ d c o4 b- g4 r4 |                      # Gm7 | Gm7
+  o5 d d d c o4 b-4 g4 | o5 e- c r o4 g b-4 r4 |                  # Cm7 | Cm7
+  o5 f4. d f g b- g | o5 f d c o4 b- g4 r4 |                      # Gm7 | Gm7
+  o5 a a a g f+4 d4 | o5 g g g f e-4 c4 |                         # D7 | Cm7
+  o5 d f d c o4 b-4 g4 | o4 f+ g a o5 c d4 r4 |                   # Gm7 | D7
+  o5 g2. f d | o5 e-4. c e- f e- c |                              # Gm7 | Cm7
+  o5 d2 r o4 b- o5 c c+ | o5 d4 f4 g4 b-4 |                       # Gm7 | Gm7
+  o6 !c2. o5 b- g | o5 b-4 g e- c4 r4 |                           # Cm7 | Cm7
+  o5 (b- > d) (b- > d) (b- > d) (g > c) (f b-)4 (d g)4 | o5 (d f) (d f) (c e-) (< b- > d) (< g b-)4 r4 |   # Gm7 | Gm7
+  o5 a a a g f+4 d4 | o5 g g g f e-4 c4 |                         # D7 | Cm7
+  o5 d f d c o4 b-4 g4 | o4 f+ g a o5 c d4 r4 |                   # Gm7 | D7
+
+# --- backbeat comping -----------------------------------------------------------------------
+def G: r4 o3 (f b- > d)4 r4 (f b- > d)4 |
+def C: r4 o3 (e- g b-)4 r4 (e- g b-)4 |
+def D: r4 o3 (d f+ > c)4 r4 (d f+ > c)4 |
+comp: $G $C $G $G $C $C $G $G $D $C $G $D
+  $G $C $G $G $C $C $G $G $D $C $G $D
+
+# --- minor boogie bass ----------------------------------------------------------------------
+def boog: o2 g b- > d e f e d < b- |
+bass: l8
+  _0 $boog _-7 $boog _0 $boog $boog _-7 $boog $boog _0 $boog $boog _-5 $boog _-7 $boog _0 $boog _-5 $boog
+  _0 $boog _-7 $boog _0 $boog $boog _-7 $boog $boog _0 $boog $boog _-5 $boog _-7 $boog _0 $boog _-5 $boog
+
+whistle: [ r1 | ]11 o4 (f+ > c)2. r4 | [ r1 | ]11 o4 (f+ > c)2. r4 |
+
+# --- kit: 8th chug with accents on 2 and 4, kick on 1 and 3, crossing bell on the turnaround ----
+chug: l8 [ v7 s v5 s v13 s v5 s v7 s v5 s v13 s v6 s | ]24
+kick: l4 [ k r k r | ]24
+bell: l8 [ r1 | ]11 y y r y y r r4 | [ r1 | ]11 y y r y y r y y |

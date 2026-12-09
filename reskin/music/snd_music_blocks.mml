@@ -1,0 +1,82 @@
+title: Puzzle Box of Brass
+about: blocky / puzzle levels. Clockwork in C# minor, straight and staccato: a plucky pulse tune
+  on a snapping dotted-8th + 16th motif, syncopated brass stabs, a bouncing octave bass, and a
+  tick-tock of wood block and rim. A D-major Neapolitan chord turns the key the wrong way.
+  Form: A (4) A' (4, Neapolitan) B (4, climbs to the high D#) A'' (4, cadence back to the top).
+tempo: 126
+meter: 4/4
+bars: 16
+loop: yes
+swing: 0.5
+mix: reverb=1.2 echo=0.75 fb=0.25 wet=0.45
+
+inst lead: pulse duty=0.25 a=0.002 d=0.16 s=0.35 r=0.05 vib=0.3,6,0.08 vol=0.7 pan=-0.1 rev=0.2 echo=0.12 gate=0.8
+inst brass: saw uni=2 unidet=6 lp=1900 a=0.004 d=0.14 s=0.35 r=0.07 vol=0.44 pan=0.25 rev=0.25 gate=0.7
+inst bass: tri a=0.002 d=0.12 s=0.5 r=0.03 vol=0.75 rev=0.03 gate=0.55
+inst clock: kit vol=0.95 pan=0.35 rev=0.15
+inst drums: kit vol=0.55 rev=0.08
+
+# --- melody ---------------------------------------------------------------------------------
+lead:
+  o5 g+8. e16 r8 c+8 e16 f+16 g+8 r4 |                    # C#m
+  o5 a8. e16 r8 c+8 e16 a16 b8 a8 g+8 |                   # A
+  o5 f+8. c+16 r8 o4 a8 o5 c+16 e16 f+8 a8 r8 |           # F#m
+  o5 g+16 r16 g+16 r16 f+8 d+8 c8 d+8 o4 g+4 |            # G#7
+  o5 g+8. e16 r8 c+8 e16 f+16 g+8 r4 |                    # C#m
+  o5 a8. e16 r8 c+8 e16 a16 b8 a8 g+8 |                   # A
+  o5 f+8. d16 r8 o4 a8 o5 d16 e16 f+8 a8 r8 |             # D (Neapolitan)
+  o5 c16 r16 d+16 r16 f+8 g+8 a8 g+8 f+8 d+8 |            # G#7 (a = b9)
+  o5 a4. g+8 f+8 e8 c+4 |                                 # F#m7
+  o5 d+4. e8 f+4 a4 |                                     # B7
+  o5 b4. a8 g+8 e8 b8 o6 !d+8 |                           # Emaj7
+  o6 e4 c+4 c8 o5 a8 f+8 d+8 |                            # A | G#7
+  o5 g+8. e16 r8 c+8 e16 f+16 g+8 r4 |                    # C#m
+  o5 f+8. c+16 r8 o4 a8 o5 c+16 e16 f+8 a8 r8 |           # F#m
+  o5 f+8. d16 r8 a8 g+16 r16 g+16 r16 f+8 c8 |            # D | G#7
+  o5 e8 c+8 o4 g+8 r8 o5 d+16 r16 c16 r16 o4 g+8 r8 |     # C#m | G#7
+
+# --- brass stabs: on 1, 2& and 3& (B section: longer hits) ----------------------------------
+brass: l8
+  o4 (c+ e g+)16 r16 r8 r (c+ e g+) r (c+ e g+) r4 |      # C#m
+  o4 (c+ e a)16 r16 r8 r (c+ e a) r (c+ e a) r4 |         # A
+  o4 (c+ f+ a)16 r16 r8 r (c+ f+ a) r (c+ f+ a) r4 |      # F#m
+  o4 (c d+ f+)16 r16 r8 r (c d+ f+) r (c d+ f+) r4 |      # G#7
+  o4 (c+ e g+)16 r16 r8 r (c+ e g+) r (c+ e g+) r4 |      # C#m
+  o4 (c+ e a)16 r16 r8 r (c+ e a) r (c+ e a) r4 |         # A
+  o4 (d f+ a)16 r16 r8 r (d f+ a) r (d f+ a) r4 |         # D
+  o4 (c d+ f+)16 r16 r8 r (c d+ f+) r (c d+ f+) (c d+ f+)4 |   # G#7
+  o4 (c+ e a)4 r (c+ e a) r4 (c+ e a) r |                 # F#m7
+  o4 (d+ f+ a)4 r (d+ f+ a) r4 (d+ f+ a) r |              # B7
+  o4 (d+ g+ b)4 r (d+ g+ b) r4 (d+ g+ b) r |              # Emaj7
+  o4 (c+ e g+)4 r (c+ e g+) (c d+ f+)4 (c d+ f+) r |      # Amaj7 G#7
+  o4 (c+ e g+)16 r16 r8 r (c+ e g+) r (c+ e g+) r4 |      # C#m
+  o4 (c+ f+ a)16 r16 r8 r (c+ f+ a) r (c+ f+ a) r4 |      # F#m
+  o4 (d f+ a)16 r16 r8 r (d f+ a) (c d+ f+) r (c d+ f+) r |    # D G#7
+  o4 (c+ e g+)16 r16 r8 r (c+ e g+) (c d+ f+) r (c d+ f+) r |  # C#m G#7
+
+# --- bouncing octave bass; the last 8th of each bar steps into the next root ------------------
+bass: l8
+  o2 c+ r o3 c+ o2 c+ r g+ o3 c+ o2 b |                   # C#m -> A
+  o2 a r o3 a o2 a r e a g+ |                             # A -> F#
+  o2 f+ r o3 f+ o2 f+ r c+ f+ g |                         # F#m -> G#
+  o2 g+ r o3 g+ o2 g+ r d+ g+ o3 c |                      # G#7 -> C#
+  o3 c+ r o2 c+ c+ r g+ o3 c+ o2 b |                      # C#m
+  o2 a r o3 a o2 a r e a e- |                             # A -> D
+  o2 d r o3 d o2 d r a o3 d o2 a |                        # D -> G#
+  o2 g+ r o3 g+ o2 g+ r d+ g+ g |                         # G#7 -> F#
+  o2 f+ r o3 f+ o2 f+ r c+ e a+ |                         # F#m7 -> B
+  o2 b r o3 b o2 b r f+ a d+ |                            # B7 -> E
+  o2 e r o3 e o2 e r b o3 e o2 g+ |                       # Emaj7 -> A
+  o2 a r o3 a o2 a g+ r d+ o3 c |                         # A G#7 -> C#
+  o2 c+ r o3 c+ o2 c+ r g+ o3 c+ o2 g |                   # C#m -> F#
+  o2 f+ r o3 f+ o2 f+ r c+ f+ c+ |                        # F#m -> D
+  o2 d r o3 d o2 d g+ r d+ g+ |                           # D G#7
+  o2 c+ r o3 c+ o2 c+ g+ r d+ o3 c |                      # C#m G#7 -> C#
+
+# --- tick-tock (wood block / rim) and a syncopated kick + snare --------------------------------
+clock: l8 [ v13 b v8 x v11 b v8 x v12 b v8 x v11 b v8 x | ]15 v13 b v8 x v11 b v8 x b16 b16 b16 b16 b x |
+drums: l8
+  [ k r s r16 k16 r k s r | k r s r16 k16 r k s k16 k16 | ]3
+  k r s r16 k16 r k s r | k r16 k16 s r16 k16 s16 s16 k s s16 s16 |
+  [ k r s r16 k16 r k s r | k r s r16 k16 r k s k16 k16 | ]3
+  k r s r16 k16 r k s r | k k s16 s16 s k16 k16 s s16 s16 s |

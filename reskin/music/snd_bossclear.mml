@@ -1,0 +1,25 @@
+title: The Idol Falls
+about: boss defeated. A dotted brass fanfare in C minor on the family motif (5 up to 1, minor
+  3rd, step down), climbing Ab - Bb - C into a Picardy C major. The haunted twist: while the
+  major chord rings, a far-off bell plays the motif again in minor.
+tempo: 98
+meter: 4/4
+bars: 2
+loop: no
+mix: reverb=1.0 wet=0.55 echo=0.5 fb=0.3
+
+inst lead: pulse duty=0.125 a=0.015 d=0.35 s=0.75 r=0.2 vib=0.25,5.5,0.2 bend=-1 bendt=0.06 lp=4500 vol=0.75 pan=-0.12 rev=0.3
+inst horns: saw uni=2 unidet=8 lp=1600 drive=0.2 a=0.02 d=0.4 s=0.7 r=0.22 vol=0.21 pan=0.18 rev=0.35
+inst choir: saw uni=3 unidet=12 lp=900 a=0.25 d=0.5 s=0.9 r=0.3 vol=0.2 pan=0.05 rev=0.5
+inst bell: fm ratio=3.5 index=2.5 idecay=0.15 a=0.002 d=0.6 s=0 r=0.3 vol=0.36 pan=0.4 rev=0.6 echo=0.4
+inst bass: tri a=0.004 d=0.3 s=0.8 r=0.1 vol=0.75 rev=0.05
+inst timp: kit vol=0.85 rev=0.35
+
+# | Cm (1-2) Bb (3-4) | Ab (1) Bb (2) C major (3-4) |
+lead: o4 l16 g8. > c e-4 d8. e- f8 g8 | a-8. b- > c8. d !e4^8 r8 |
+horns: o3 l16 (g > c e-)8. (g > c e-) (g > c e-)4 (f b- > d)8. (f b- > d) (f b- > d)4 |
+  (e- a- > c)4 (f b- > d)4 (g > c e)4^8 r8 |
+choir: o3 l4 (c e- g)2 (b- > d f)2 | (a- > c e-) (b- > d f) (g > c e)4^8 r8 |
+bell: o5 l16 r1 | r2 g > c e- d r4 |
+bass: o2 l8 c c c4 < b- b- b-4 | a-4 b-4 > c4^8 r8 |
+timp: l16 t8. t t4 m8. m m4 | t8. t m8. m t4^8 r8 |

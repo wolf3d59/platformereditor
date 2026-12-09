@@ -1,0 +1,57 @@
+title: Clocktower Vigil
+about: tower. Baroque noir in D harmonic minor: a plucked "harpsichord" pulse playing broken
+  16th chords, a bowed saw melody built from one dotted figure, a stepping triangle continuo,
+  the tick-tock of the great clock, timpani at the cadences and a bell on the hour.
+tempo: 108
+meter: 4/4
+bars: 16
+loop: yes
+mix: reverb=2.0 echo=0.5 fb=0.25 wet=0.55
+
+inst lead: saw lp=2800 a=0.025 d=0.3 s=0.75 r=0.15 vib=0.25,5.6,0.12 vol=0.7 pan=-0.12 rev=0.35
+inst harpsi: pulse duty=0.25 a=0.001 d=0.16 s=0.06 r=0.07 lp=4500 vol=0.46 pan=0.28 rev=0.3
+inst bass: tri a=0.003 d=0.25 s=0.8 r=0.05 vol=0.45 gate=0.85
+inst clock: kit vol=1.45 pan=-0.35 rev=0.3
+inst timp: kit vol=0.7 rev=0.4
+inst chime: kit vol=0.6 pan=0.2 rev=0.6
+
+# A (1-8): statement + half cadence; B (9-16): falling-fifths sequence, climax, cadence home.
+# 1 Dm   2 A7/C#   3 Dm    4 Gm6 | A7
+# 5 Dm   6 Gm/Bb   7 Eo7   8 A7
+# 9 Gm7  10 C7     11 Fmaj7 12 Bbmaj7
+# 13 Eo7 14 Eb/G (Neapolitan) 15 A7  16 A7b9 | C#o7 -> Dm
+# Motif: a dotted-quarter on a chord tone, a 16th turn, then 8ths stepping down.
+
+lead: o5 l8
+  a4. g16 f16 e f d4 |                 # Dm
+  c+ e g b- a4 g f |                   # A7/C#
+  f4. e16 d16 c+ d a > d |             # Dm, leaps up
+  d c < b- a b- g e c+ |               # Gm6 | A7
+  a4. b-16 a16 g f e d |               # Dm
+  b-4. a16 g16 a b- > c d |            # Gm/Bb
+  e4. d16 c+16 d < b- g e |            # Eo7
+  c+4 e g f16 e16 d16 c+16 e4 |        # A7, half cadence
+  d g b- > d c4. < b- |                # Gm7: rise, suspend, resolve
+  < g > c e g f4. e |                  # C7
+  c f a > c < b-4. a |                 # Fmaj7
+  f b- > d f e4. d |                   # Bbmaj7 (the E is a dark lydian colour)
+  g4. f16 e16 d e g b- |               # Eo7: the climax
+  b-4. g e-4 d c+ |                    # Eb/G, Neapolitan
+  e c+ < a > c+ e g f e |              # A7
+  d c+ < b- a g e c+ e |               # A7b9 | C#o7 -> back to A
+
+harpsi: o3 l16
+  [ d a > f < a ]4 | [ c+ g > e < a ]4 | [ d a > f < a ]4 | [ g b- > e < b- ]2 [ c+ g > e < a ]2 |
+  [ f a > d < a ]4 | [ < b- > g > d < g ]4 | [ e b- > d < g ]4 | [ < a > g > c+ < g ]4 |
+  [ < g > f b- > d < ]4 | [ c g b- > e < ]4 | [ c f a > e < ]4 | [ < b- > f a > d < ]4 |
+  [ e b- > d < g ]4 | [ g b- > e- < b- ]4 | [ < a > e g > c+ < ]4 | [ < a > g b- > c+ < ]2 [ c+ e g b- ]2 |
+
+bass: o2 l4
+  d a f d | c+ e a c+ | d f a < b- | > g e a < a > |
+  d f a f | b- > d < g b- | > e d c+ < b- | a > c+ e < a |
+  g b- > d < g | c g b- c | f a > c < f | b- > d < b- a |
+  > e < g b- > d < | g b- > e- < g | a > c+ e < a | a8 g8 e c+ e |
+
+clock: l4 [ v13 b v8 b v13 b v8 b | ]16
+timp: l8 [ r1 | r1 | r1 | r2 t t t4 | r1 | r1 | r1 | r2 t4 t4 | ]2
+chime: y1 [ r1 ]7 y1 [ r1 ]7

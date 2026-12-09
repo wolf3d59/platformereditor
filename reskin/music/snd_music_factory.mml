@@ -1,0 +1,58 @@
+title: Foundry of the Old Ones
+about: factory. Industrial C phrygian at 120: a driven pulse bass grinding on the flat second,
+  a buzzy wavetable melody built from a falling "sigh", clangy FM anvils, chain rattles and a
+  clap on 2 and 4, a low saw pad and bursts of steam. Bar 12 lands on G-flat, a tritone away.
+tempo: 120
+meter: 4/4
+bars: 16
+loop: yes
+mix: reverb=1.6 echo=0.75 fb=0.35 wet=0.5
+
+inst lead: wave table=buzz a=0.01 d=0.3 s=0.75 r=0.12 vib=0.3,5.5,0.12 lp=3600 vol=0.65 pan=-0.1 rev=0.3 echo=0.12
+inst bass: pulse duty=0.5 a=0.002 d=0.12 s=0.6 r=0.04 lp=1100 drive=0.5 vol=0.27 gate=0.75
+inst pad: saw uni=3 unidet=9 lp=1100 a=0.25 d=0.6 s=0.8 r=0.6 vol=0.12 pan=0.25 rev=0.5
+inst anvil: fm ratio=1.41 index=4 idecay=0.12 isus=0.05 a=0.001 d=0.45 s=0 r=0.3 vol=0.45 pan=0.35 rev=0.4 echo=0.2
+inst steam: noise period=15 a=0.25 d=0.3 s=0.6 r=0.5 hp=2500 vol=0.12 pan=-0.4 rev=0.4
+inst kick: kit vol=0.6
+inst clap: kit vol=0.95 rev=0.3
+inst chain: kit vol=0.9 pan=0.3
+
+# 1 Cm   2 Cm   3 Db   4 Cm   | 5 Cm   6 Cm   7 Db   8 Bbm
+# 9 Ab  10 Db  11 Ab  12 Gb   | 13 Fm  14 Db  15 Bbm 16 Db -> Cm (phrygian cadence)
+# Motif: G-Ab-G "sigh" answered by Eb-Db-C; then a rising arpeggio version; B climbs to Ab6.
+
+lead: l8
+  o5 r2 g a- g4 |                  # Cm
+  o5 e-4. d- c2 |                  # Cm
+  o5 r2 a- b- a-4 |                # Db
+  o5 g4. f e-2 |                   # Cm
+  o5 c e- g > c4 < b- a- g |       # Cm
+  o5 a-4 g f e-4. d- |             # Cm
+  o5 f4 a-4 > d-4. c |             # Db
+  o5 b-4 a- f g2 |                 # Bbm, rising into B
+  o6 c4. e- c4 < a-4 |             # Ab
+  o6 d-4. f e-4 d-4 |              # Db
+  o6 c4. e- a-4 g f |              # Ab: the peak
+  o6 g-4. f e-4 d-4 |              # Gb, the tritone
+  o6 c4 < a- f c4 e- f |           # Fm
+  o5 a-4 f d- a-4 b- a- |          # Db
+  o5 b-4. a- f4 d-4 |              # Bbm
+  o5 e-4. d- f4 e- d- |            # Db -> Cm
+
+def grind: l8 c c > c < c c16 c16 c d- c
+bass: o2
+  $grind | $grind | _+1 $grind | _0 $grind |
+  $grind | $grind | _+1 $grind | _+10 $grind |
+  _+8 $grind | _+1 $grind | _+8 $grind | _+6 $grind |
+  _+5 $grind | _+1 $grind | _+10 $grind | _+1 l8 c c > c < c c c16 c16 < b b- _0 |
+
+pad: o3 l1
+  (c e- g) | (c e- g) | (d- f a-) | (c e- g) | (c e- g) | (c e- g) | (d- f a-) | (d- f b-) |
+  (e- a- > c) | (d- f a-) | (e- a- > c) | (d- g- b-) | (c f a-) | (d- f a-) | (d- f b-) | (d- f a-) |
+
+anvil: o5 l8 [ r4 r c r4 g r | ]15 r4 r c r g c4 |
+steam: o5 [ r1 | r1 | r1 | r2 c2 | ]4
+
+kick: l8 [ k r r k k r r r | ]15 k r r k k k k k |
+clap: l4 [ r p r p | ]15 r p p8 p8 p |
+chain: l8 [ r n r n r n r n | ]16

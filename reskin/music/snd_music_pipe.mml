@@ -1,0 +1,31 @@
+title: Drainpipe Echoes
+about: pipe. Noir dub in Bb minor: offbeat pulse skanks and a reedy melodica phrase thrown
+  into a long dotted-8th echo, a deep triangle bass with space in it, one-drop drums (kick and
+  rim together on beat 3) and sine drips that ring down the pipe in the gaps of the tune.
+tempo: 120
+meter: 4/4
+bars: 8
+loop: yes
+swing: 0.56
+mix: reverb=1.8 wet=0.5 echo=0.75 fb=0.5
+
+inst melodica: wave table=hollow a=0.02 d=0.3 s=0.75 r=0.15 vib=0.25,5,0.15 lp=2800 vol=0.5 pan=-0.15 rev=0.3 echo=0.3
+inst skank: pulse duty=0.25 a=0.002 d=0.09 s=0.2 r=0.04 gate=0.5 lp=2600 vol=0.5 pan=0.25 rev=0.2 echo=0.45
+inst drip: sine a=0.001 d=0.12 s=0 r=0.05 bend=-5 bendt=0.025 vol=0.65 pan=0.4 rev=0.5 echo=0.7
+inst bass: tri a=0.004 d=0.4 s=0.75 r=0.08 gate=0.85 vol=0.6 rev=0.05
+inst kick: kit vol=0.8
+inst rim: kit vol=1.1 pan=-0.1 rev=0.3 echo=0.25
+inst hats: kit vol=0.55 pan=0.3
+
+# | Bbm | Bbm | Gbmaj7 | F7 | Bbm | Ebm | Gb (1-2) Ab (3-4) | F7b9 |
+melodica: o4 l8 r2 r f b- > c | d-4. c < b-4 r4 | r2 r f b- > d- | c4. < a f4 r4 |
+  r2 r f b- > c | d-4. e- g-4 r4 | f4. e- e-4. d- | c2 r2 |
+skank: o3 l8 q3 [ r (b- > d- f) ]8 | [ r (b- > d- f) ]4 | [ r (a > c e-) ]4 |
+  [ r (b- > d- f) ]4 | [ r (b- > e- g-) ]4 | [ r (b- > d- g-) ]2 [ r (a- > c e-) ]2 | [ r (a > e- g-) ]4 |
+drip: l8 r4 r o6 b- r2 | r2 r o6 f r4 | r4 o6 d- r r2 | r2 r4 o6 a- r |
+  r4 r o6 b- r2 | r2 r o6 f o7 d- r | r2. o6 e- r | r2 r o6 c r o6 f |
+bass: l8 o1 b-4. > f r d- e- f | o1 b-4. > f r a- f e- | o1 g-4. > d- r g- f d- | o1 f4. > c r e- c < a |
+  o1 b-4. > f r d- e- f | o2 e-4. < b- r b- > d- e- | o1 g-4 > d- g- o1 a-4 > e- a- | o1 f4. > c r e- c < a |
+kick: l4 [ r r k r | ]8
+rim: l8 [ r4 r4 x4 r4 | ]7 r4 r4 x x16 x16 m t |
+hats: l8 [ h h h h h h h h | ]8

@@ -1,0 +1,72 @@
+title: Speakeasy
+about: wine level. 1920s hot jazz in F minor, two-beat at 176: a reedy wavetable clarinet with
+  a syncopated cabaret tune, muted-trumpet answers and guide tones, banjo-like pulse chunks on
+  2 and 4, an oom-pah tuba, kick and brushes on the two-beat, ride on top. AABA, 32 bars.
+tempo: 176
+meter: 4/4
+bars: 32
+loop: yes
+swing: 0.6
+mix: reverb=1.3 echo=0.5 fb=0.2 wet=0.45
+
+inst clar: wave table=reed a=0.015 d=0.25 s=0.8 r=0.1 vib=0.18,5.8,0.16 bend=-0.6 bendt=0.05 lp=4000 vol=0.6 pan=-0.18 rev=0.3
+inst tpt: pulse duty=0.125 a=0.02 d=0.3 s=0.6 r=0.12 vib=0.2,5.2,0.16 bend=-1 bendt=0.06 lp=3200 vol=0.35 pan=0.3 rev=0.35
+inst banjo: pulse duty=0.25 a=0.001 d=0.09 s=0.15 r=0.05 lp=3800 vol=0.42 pan=0.22 rev=0.2
+inst tuba: wave table=bass a=0.01 d=0.2 s=0.7 r=0.06 lp=1400 vol=0.5 gate=0.7
+inst kick: kit vol=0.45
+inst brush: kit kit=brush vol=1.0 pan=-0.1 rev=0.2
+inst ride: kit vol=0.33 pan=0.35 rev=0.25
+
+# A (8):  1 Fm   2 Fm   3 Bbm   4 C7   5 Fm   6 Db7   7 Go7 | C7   8 Fm
+# B (8):  17 Ab  18 Eb7  19 Ab  20 Ab7  21 Db  22 Dbm  23 Go7  24 C7b9
+# Form A A B A. Motif: "C, F, (rest) Ab-held" pickup-and-anticipation figure.
+
+def mA: l8
+  o5 c f r a-4. g f |               # Fm
+  o5 e f g a-4. r4 |                # Fm
+  o5 d- b- r > d-4. c < b- |        # Bbm: the motif a fourth up
+  o5 b- a- g e4. g b- |             # C7
+  o5 c f r a-4. b- > c |            # Fm, now climbing on
+  o6 d-4 < b a-4. f e- |            # Db7 (B = Cb)
+  o5 d- c < b- g e g b- > d- |      # Go7 | C7
+  o5 c < a- f4 r2 |                 # Fm, space for the trumpet
+
+def mB: l8
+  o5 e-4. f e- c < a- > c |         # Ab
+  o5 d-4. e- d- < b- g b- |         # Eb7: same shape a step down
+  o5 c4. d- c < a- f a- |           # Ab
+  o5 g-4 f e- c e- g-4 |            # Ab7
+  o5 f4. a- > d-4 c < a- |          # Db
+  o5 e4 e- d- < a-4. b- |           # Dbm (E = Fb)
+  o5 d-4 c < b- g4 f4 |             # Go7
+  o4 e g b- > d-4. c < b- |         # C7b9 -> back to the tune
+
+clar: $mA $mA $mB $mA
+
+def tA: l8
+  r1 | r2 r4 c e- | r1 | r1 | r1 | r1 | r1 | r2 > c < b b- a |
+tpt: o4 $tA o4 $tA
+  o4 l2 c2. r4 | d-2. r4 | c2. r4 | g-2. r4 | f2. r4 | e2. r4 | d-2. r4 | e2. r4 |
+  o4 $tA
+
+def cA: l8
+  r4 (f a- > c) r8 r4 (f a- > c) r8 | r4 (f a- > c) r8 r4 (f a- > c) r8 |
+  r4 (f b- > d-) r8 r4 (f b- > d-) r8 | r4 (e g b-) r8 r4 (e g b-) r8 |
+  r4 (f a- > c) r8 r4 (f a- > c) r8 | r4 (f a- b) r8 r4 (f a- b) r8 |
+  r4 (f g b- > d-) r8 r4 (e g b-) r8 | r4 (f a- > c) r8 r4 (e g b-) r8 |
+def cB: l8
+  r4 (e- a- > c) r8 r4 (e- a- > c) r8 | r4 (g b- > d-) r8 r4 (g b- > d-) r8 |
+  r4 (e- a- > c) r8 r4 (e- a- > c) r8 | r4 (e- g- > c) r8 r4 (e- g- > c) r8 |
+  r4 (f a- > d-) r8 r4 (f a- > d-) r8 | r4 (f- a- > d-) r8 r4 (f- a- > d-) r8 |
+  r4 (f g b- > d-) r8 r4 (f g b- > d-) r8 | r4 (e g b- > d-) r8 r4 (e g b- > d-) r8 |
+banjo: o4 $cA o4 $cA o3 $cB o4 $cA
+
+def bA: l4
+  o2 f r c r | f r c r | < b- r > f r | c r g r | f r c r | d- r a- r | g r c r |
+tuba: $bA o2 f r c e | $bA o2 f g a- e- |
+  o2 a- r e- r | e- r b- r | a- r e- r | a- r g- r | d- r a- r | d- r a- r | g r d- r | c r g e |
+  $bA o2 f r c e |
+
+kick: l4 [ k r k r | ]32
+brush: l4 [ r s r s | ]31 r s s8 s8 s |
+ride: c4 i8 i8 i4 i8 i8 | [ i4 i8 i8 i4 i8 i8 | ]15 c4 i8 i8 i4 i8 i8 | [ i4 i8 i8 i4 i8 i8 | ]15

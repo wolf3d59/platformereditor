@@ -1,0 +1,25 @@
+title: Above the Fog
+about: sky. An airy waltz on FM bells in Bb lydian minor (Bb C D E F Gb Ab): the raised 4th
+  lifts the tune, the flat 6th keeps it uneasy. Vibes arpeggios in 8ths, a soft saw pad,
+  a light triangle bass, wind swells and a shaker; the C7b5 (the lydian II) floats home to Bb.
+tempo: 100
+meter: 3/4
+bars: 8
+loop: yes
+mix: reverb=2.8 wet=0.65 echo=1.5 fb=0.35
+
+inst bells: fm ratio=3.5 index=2.4 idecay=0.25 isus=0.08 a=0.002 d=1.6 s=0.2 r=0.6 vol=0.5 pan=-0.12 rev=0.5 echo=0.22
+inst vibes: fm ratio=2 index=1 idecay=0.3 a=0.002 d=0.7 s=0.15 r=0.3 vol=0.19 pan=0.3 rev=0.45 echo=0.1
+inst pad: saw uni=3 unidet=11 lp=1100 a=0.8 d=1 s=0.85 r=1 vol=0.1 pan=0.05 rev=0.7
+inst bass: tri a=0.006 d=0.5 s=0.7 r=0.15 vol=0.33 rev=0.08
+inst wind: noise period=15 lp=700 hp=200 a=1.8 d=1 s=0.8 r=2 vol=0.15 pan=-0.3 rev=0.6
+inst perc: kit vol=0.92 pan=0.25 rev=0.4
+
+# | Bb | Gb+/Bb | Fm/Ab | C7b5 | Bb | Ab+ | Gbmaj7#5 | C7b5 |
+bells: o5 l4 d e f | g-2. | f c < a- | b- g- e | f b- > c | e2 c4 | d2 f4 | e2. |
+vibes: l8 o3 b- > d f b- f d | o3 b- > d g- b- g- d | o3 a- > c f a- f c | o3 c g- b- > e < b- g- |
+  o3 b- > d f b- f d | o3 a- > c e a- e c | o3 g- b- > d f d < b- | o3 c g- b- > e < b- g- |
+pad: o3 l2. (b- > d f) | (b- > d g-) | (a- > c f) | (b- > e g-) | (b- > d f) | (a- > c e) | (b- > d f) | (b- > e g-) |
+bass: o2 l4 b-2 f | b-2 d | a-2 c | c2 e | b-2 f | a-2 e | g-2 d | c2 c |
+wind: o4 [ c2.^2. r2.^2. | ]2
+perc: l4 [ y z z | r z z | ]4

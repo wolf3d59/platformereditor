@@ -1,0 +1,80 @@
+title: Hierophant's Rite
+about: boss. E minor turning diminished, ~150: a driven saw ostinato bass (root, octave, a chromatic
+  Bb-B creep) under a unison-saw choir, heavy kick/snare/tom drums and a gong; a buzzing wavetable
+  lead chants a rising four-note figure, circles the fifth chromatically, and in the B half climbs
+  through diminished chords to a high G before a tritone drop back down.
+tempo: 150
+meter: 4/4
+bars: 16
+loop: yes
+mix: reverb=1.6 echo=0.5 fb=0.25
+
+inst lead: wave table=buzz a=0.01 d=0.3 s=0.8 r=0.15 lp=3600 vib=0.2,5.6,0.18 vol=0.56 pan=-0.1 rev=0.3 echo=0.12
+inst choir: saw uni=4 unidet=14 lp=1500 a=0.25 d=0.6 s=0.85 r=0.6 vib=0.3,4.5,0.08 vol=0.15 pan=0.2 rev=0.55
+inst bass: saw a=0.003 d=0.15 s=0.7 r=0.04 lp=520 drive=0.45 gate=0.8 vol=0.28
+inst kick: kit vol=0.8
+inst snare: kit vol=0.6 pan=0.06 rev=0.15
+inst cym: kit vol=0.4 pan=-0.28 rev=0.2
+inst gong: kit vol=0.45 rev=0.6
+
+# chords:
+#   A  1 Em | 2 Em | 3 C | 4 B | 5 Em | 6 Em | 7 F (bII) | 8 B7
+#   B  9 Am | 10 D#dim7 | 11 Em | 12 C#m7b5 | 13 C | 14 A#dim7 | 15 B7 | 16 B7(b9)
+# motif: "E . F# G B" (rising), answered by C-B-A#-B circling the fifth (bar 2, the choir
+# leaves out B there so the C and A# grind only against the bass).
+
+# --- melody ----------------------------------------------------------------------------------
+lead:
+  o4 e4. f+8 g4 b4 |            # Em
+  o5 c4. o4 b8 a+4 b4 |         # Em    chromatic circle round the fifth
+  o5 e4. d8 c4 o4 g4 |          # C
+  o4 f+2. r4 |                  # B
+  o4 e4. f+8 g4 b4 |            # Em
+  o5 e4. d8 o4 b4 g4 |          # Em
+  o5 c4. o4 a8 f4 a4 |          # F
+  o4 b2 a4 o5 d+4 |             # B7
+  o5 e2 d4 c4 |                 # Am
+  o5 c2 o4 a4 f+4 |             # D#dim7
+  o4 g4. a8 b2 |                # Em
+  o5 c+2 o4 b4 g4 |             # C#m7b5
+  o5 !g2. e4 |                  # C     peak
+  o5 e2 c+4 o4 a+4 |            # A#dim7
+  o4 b2 o5 d+4 f+4 |            # B7
+  o5 c2 o4 b4 f+4 |             # B7b9  tritone drop, f# -> e
+
+# --- choir pad ---------------------------------------------------------------------------------
+choir: o3 l1
+  (e g b) | (e g > e) | (e g > c) | (f+ b > d+) | (e g b) | (e g b) | (f a > c) | (f+ a > d+) |
+  (e a > c) | (d+ f+ a > c) | (e g b) | (e g b) | (e g > c) | (e g a+ > c+) | (f+ a b > d+) | (f+ a > d+) |
+
+# --- ostinato bass (8ths): root, octave, and a chromatic pull into the next bar --------------------
+def oEm: o2 e e > e < e g e b- b
+bass: l8
+  $oEm | $oEm |
+  o2 c c > c < c e c a a+ |               # C   a# -> b
+  o1 b b > b < b > d+ < b > f+ f |        # B   f -> e
+  $oEm |
+  o2 e e > e < e g e f+ g |               # Em  -> f (from g)
+  o2 f f > f < f a f > c < c |            # F   c -> b
+  o1 b b > b < b > d+ f+ a g+ |           # B7  g# -> a
+  o2 a a > a < a > c < a e e |            # Am  e -> d#
+  o2 d+ d+ > d+ < d+ f+ d+ a f+ |         # D#dim7  f# -> e
+  $oEm |                                  # Em  b -> c#
+  o2 c+ c+ > c+ < c+ e c+ g d |           # C#m7b5  d -> c
+  o2 c c > c < c e c a b |                # C   b -> a#
+  o2 a+ a+ > a+ < a+ > c+ < a+ e a+ |     # A#dim7  a# -> b
+  o1 b b > b < b > d+ < b > f+ a |        # B7
+  o1 b b > b < b > c < b > f+ f |         # B7b9  f -> e
+
+# --- drums -------------------------------------------------------------------------------------
+kick: l8 [ k k r4 k k r4 | ]7 k k r4 k k k k |
+  [ k k r4 k k r4 | ]7 k k k k k k k k |
+snare: l8
+  [ r4 !s4 r4 !s4 | ]7 r4 !s4 u u m m |
+  [ r4 !s4 r4 !s4 | ]7 !s s u u m m s16 s16 s16 s16 |
+cym: l8
+  c4 h h !h h !h h | [ h h !h h h h !h h | ]3
+  c4 h h !h h !h h | [ h h !h h h h !h h | ]3
+  c4 h h !h h !h h | [ h h !h h h h !h h | ]3
+  c4 h h !h h !h h | [ h h !h h h h !h h | ]2 h h !h h c4 h h |
+gong: g1 | [ r1 | ]7 g1 | [ r1 | ]3 g1 | [ r1 | ]3

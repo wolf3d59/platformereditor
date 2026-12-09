@@ -1,0 +1,53 @@
+title: Bayou Lantern
+about: marsh. A slow swampy minor-blues shuffle in E: a gliding mono saw plays slide guitar in
+  E minor pentatonic with a blue B-flat, a low wavetable organ leans on the chords, a triangle
+  boogie bass, shaker, rim and a lazy kick. One 12-bar chorus; the turnaround leads home.
+tempo: 96
+meter: 4/4
+bars: 12
+loop: yes
+swing: 0.66
+mix: reverb=2.2 echo=0.75 fb=0.3 wet=0.55
+
+inst slide: saw mono=1 glide=0.07 bend=-1.5 bendt=0.1 a=0.02 d=0.5 s=0.7 r=0.2 lp=3000 vib=0.3,5,0.2 vol=0.55 pan=-0.12 rev=0.35 echo=0.15
+inst organ: wave table=organ a=0.04 d=0.6 s=0.6 r=0.25 lp=1600 vol=0.17 pan=0.28 rev=0.35 gate=0.85
+inst bass: tri a=0.003 d=0.2 s=0.8 r=0.05 vol=0.36 gate=0.8
+inst shaker: kit vol=1.9 pan=0.35 rev=0.2
+inst rim: kit vol=1.25 pan=-0.25 rev=0.3
+inst kick: kit vol=0.5
+
+# 12-bar minor blues:
+# 1 Em7   2 Am7   3 Em7   4 E7
+# 5 Am7   6 Am7   7 Em7   8 Em7
+# 9 Cmaj7 10 B7   11 Em7 | Am7   12 Em7 | B7 -> Em
+# Motif: three pickup 8ths up the pentatonic into a held note, answered by a fall.
+
+slide: l8
+  o4 r e g a b4. a |               # Em7
+  o4 g e d e^2 |                   # Am7
+  o4 r e g a b > d e4 |            # Em7, one step further
+  o5 d e d < b b- a g e |          # E7: blue fall
+  o4 r a > c d e4. d |             # Am7
+  o5 c < a g a^2 |                 # Am7
+  o4 r g b > d e g e d |           # Em7
+  o5 e4 d < b^2 |                  # Em7
+  o5 e g a b4. a g |               # Cmaj7: the high point
+  o5 f+ a f+ e d+4 < b4 |          # B7
+  o5 e4 d < b > c < a g e |        # Em7 | Am7
+  o4 g e d e f+4 d+4 |             # Em7 | B7 -> E
+
+organ: o3 l8
+  r (g b > d e)4. r (g b > d e)4. | r (g > c e)4. r (g > c e)4. | r (g b > d e)4. r (g b > d e)4. | r (g+ b > d)4. r (g+ b > d)4. |
+  r (g > c e)4. r (g > c e)4. | r (g > c e)4. r (g > c e)4. | r (g b > d e)4. r (g b > d e)4. | r (g b > d e)4. r (g b > d e)4. |
+  r (g b > e)4. r (g b > e)4. | r (a > d+ f+)4. r (a > d+ f+)4. | r (g b > d e)4. r (g > c e)4. | r (g b > d e)4. r (a > d+ f+)4. |
+
+def em: e4 g8 a8 b4 a8 g8
+def am: a4 > c8 d8 e4 d8 c8 <
+bass: o2
+  $em | $am | $em | e4 g+8 a8 b4 a8 g+8 |
+  $am | $am | $em | $em |
+  c4 e8 f+8 g4 f+8 e8 | b4 > d+8 f+8 a4 f+8 d+8 < | e4 g8 b8 a4 > c8 < a8 | e4 g8 e8 b4 a8 f+8 |
+
+shaker: l8 [ v8 z v12 z v8 z v12 z v8 z v12 z v8 z v12 z | ]12
+rim: l4 [ r x r x | ]11 r x x8 x8 x |
+kick: l8 [ k4 r4 k4 r k | ]12

@@ -1,0 +1,27 @@
+title: Colossus Steps
+about: giant. Something enormous walks the harbour: a low brass-saw horn theme in F minor over
+  half-note footsteps (kick + low tom), a deep triangle bass, a distant saw choir, chains
+  rattling between the steps and a gong at each phrase. The Neapolitan Gb and the C7b9 turn
+  pull it back to the top.
+tempo: 76
+meter: 4/4
+bars: 6
+loop: yes
+mix: reverb=2.6 wet=0.6 echo=1 fb=0.25
+
+inst horn: saw uni=2 unidet=6 lp=1300 drive=0.35 a=0.06 d=0.5 s=0.8 r=0.3 vib=0.35,4.5,0.12 bend=-0.5 bendt=0.08 vol=0.55 pan=-0.08 rev=0.35
+inst choir: saw uni=3 unidet=12 lp=1000 a=0.9 d=1 s=0.9 r=1.2 vol=0.16 pan=0.12 rev=0.7
+inst bass: tri a=0.004 d=0.6 s=0.7 r=0.15 vol=0.72 rev=0.05
+inst step: kit vol=1.05 rev=0.3
+inst tom: kit vol=0.85 rev=0.4
+inst chain: kit vol=1.2 pan=0.35 rev=0.4
+inst gong: kit vol=0.55 rev=0.6
+
+# | Fm | Db | Fm | Gb | Db (1-2) Bbm (3-4) | C7b9 |
+horn: o3 l8 f2 a-4. g | f4 e-4 d-2 | f2 a-4. b- | > d-2 < b-4 g-4 | a-2 f4 d-4 | c4 d-4 e2 |
+choir: o4 l2 (a- > c f)1 | (a- > d- f)1 | (a- > c f)1 | (b- > g-)1 | (a- > d- f) (b- > d- f) | (< b- > e g)1 |
+bass: l2 o1 f f | o2 d- d- | o1 f f | o1 g- g- | o2 d- o1 b- | o2 c4 o1 b-4 a-4 g4 |
+step: l2 [ k k | ]6
+tom: l4 [ t r t r | ]5 t r t m8 u8 |
+chain: l8 r1 | r2 r4 r n | r1 | r2 r4 r n | r1 | r2 n r r4 |
+gong: l1 g r r g r r |

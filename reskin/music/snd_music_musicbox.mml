@@ -1,0 +1,54 @@
+title: Mother's Music Box
+about: MUSIC BOX. A quiet 3/4 lullaby in C# minor on FM bell tines whose pitch wobbles slowly,
+  like a worn spring: a high bell melody over a lower comb playing broken chords, a soft sine
+  bass, and a clock that never stops ticking. Halfway through, a faint eerie voice hums along,
+  and the harmony slips into D major (the Neapolitan) where a lullaby has no business going.
+tempo: 100
+meter: 3/4
+bars: 16
+loop: yes
+mix: reverb=2.6 echo=1.5 fb=0.3 wet=0.65
+
+inst bell: fm ratio=5 index=1.6 idecay=0.18 isus=0.08 a=0.002 d=1.6 s=0 r=1.2 vib=0,0.7,0.22 vol=0.5 pan=-0.08 rev=0.45 echo=0.12
+inst comb: fm ratio=4 index=1.2 idecay=0.12 isus=0.05 a=0.002 d=0.9 s=0 r=0.7 vib=0,0.7,0.22 vol=0.24 pan=0.2 rev=0.4
+inst bass: sine a=0.01 d=1.2 s=0.4 r=0.6 vol=0.36 rev=0.2
+inst hum: wave table=eerie a=0.8 d=0.5 s=0.8 r=1.2 lp=1400 vib=0.4,4.5,0.15 vol=0.15 pan=-0.3 rev=0.7
+inst clock: kit vol=1.3 pan=0.45 rev=0.3
+
+# chords (3/4, one per bar):
+#   A    1 C#m | 2 G#7 | 3 C#m | 4 G#7
+#   A'   5 C#m | 6 F#m | 7 D (bII) | 8 G#7
+#   B    9 Amaj7 | 10 F#m6 | 11 D#m7b5 | 12 G#7(b9)
+#   A''  13 C#m | 14 C#m/B | 15 D (bII) | 16 G#7
+# melody: "G# . E | F# E D#" (a falling lullaby sigh), then rising E G# C#; B climbs to D#6
+# over the dominant; A'' comes down through the D-major wrong turn and the last bar climbs
+# B# D# F# back into the opening G#.
+
+# --- bell melody -----------------------------------------------------------------------------
+bell: o5
+  g+2 e4 | f+4 e4 d+4 | e4 g+4 > c+4 < | b+2 r4 |
+  g+2 e4 | a4 g+4 f+4 | a2 f+4 | d+2 r4 |
+  > c+2 < b4 | a2 f+4 | f+4 a4 > c+4 | d+2 < b+4 |
+  > c+2 < g+4 | e4 d+4 c+4 | d2 f+4 | < b+4 > d+4 f+4 |
+
+# --- comb: broken chords in 8ths ------------------------------------------------------------
+def cCm: o4 c+8 g+8 e8 g+8 e8 g+8
+def cG7: o3 g+8 > d+8 f+8 d+8 f+8 d+8
+def cD: o3 d8 a8 > f+8 < a8 > f+8 < a8
+comb:
+  $cCm | $cG7 | $cCm | $cG7 |
+  $cCm | o3 f+8 > c+8 a8 c+8 a8 c+8 | $cD | $cG7 |
+  o3 a8 > e8 g+8 e8 > c+8 < e8 | o3 f+8 > d+8 a8 d+8 a8 d+8 | o3 d+8 a8 > c+8 < a8 > f+8 < a8 | o3 g+8 > d+8 f+8 a8 f+8 d+8 |
+  $cCm | o3 b8 > e8 g+8 e8 g+8 e8 | $cD | $cG7 |
+
+# --- soft bass ---------------------------------------------------------------------------------
+bass: o3 l2.
+  c+ | < g+ | > c+ | < g+ | > c+ | f+ | d | < g+ |
+  > a | f+ | d+ | < g+ | > c+ | < b | > d | < g+4 a4 b4 |
+
+# --- the hum joins in the second half -------------------------------------------------------------
+hum: [ r2. | ]8 o4 l2.
+  e | c+ | c+ | d+ | e | e | f+ | d+ |
+
+# --- the clock -------------------------------------------------------------------------------------
+clock: l4 [ v7 b v5 b b | ]16

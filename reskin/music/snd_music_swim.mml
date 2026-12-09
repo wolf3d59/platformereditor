@@ -1,0 +1,55 @@
+title: Deep Ones' Waltz
+about: swimming. A seductive, slightly wrong 3/4 waltz in Eb minor: an eerie wavetable lead with
+  a gliding slide, a detuned musette "accordion" (organ wavetable, two voices beating) on the
+  pah-pah, triangle oom bass, brush swish. The motif (Bb, a sly A-natural neighbour, Bb) slips
+  down a semitone onto an E-major chord (Fb, the Neapolitan) in A' and again in A''.
+  Form: A (8) A' (8, Neapolitan) B (8, Gb major, Gb = F# pivot into Cb) A'' (8).
+tempo: 132
+meter: 3/4
+bars: 32
+loop: yes
+swing: 0.5
+mix: reverb=2.0 echo=0.75 fb=0.3 wet=0.55
+
+inst lead: wave table=eerie mono=1 glide=0.06 a=0.03 d=0.4 s=0.75 r=0.2 vib=0.25,5.0,0.22 lp=3800 vol=0.68 pan=-0.1 rev=0.4 echo=0.1
+inst acc: wave table=organ uni=2 unidet=14 a=0.01 d=0.12 s=0.55 r=0.06 lp=2600 vol=0.3 pan=0.28 rev=0.3 gate=0.55
+inst bass: tri a=0.003 d=0.3 s=0.6 r=0.06 vol=0.65 rev=0.06 gate=0.7
+inst kit: kit kit=brush vol=2.0 pan=-0.15 rev=0.3
+
+# --- melody ---------------------------------------------------------------------------------
+lead: l4
+  o5 b-2 a8 b-8 | g-2. | o6 c-2 o5 b-8 o6 c-8 | o5 a-2. |       # Ebm Ebm Abm Abm
+  o5 a- f d | c-2 d | e- g- b- | g-2 f |                         # Bb7 Bb7 Ebm Ebm
+  o5 b-2 a8 b-8 | o6 !e-2. | o5 b2 a+8 b8 | g+2. |               # Ebm Ebm Fb(E) Fb
+  o5 a- f d | c-2 d | e-2. | r2 f |                              # Bb7 Bb7 Ebm Ebm
+  o6 d-2 c-8 o5 b-8 | a-2. | b- o6 d- g- | f+2. |                # Gb Db7 Gb Cb(B)  g- = f+ pivot
+  o6 e-2 d-8 c-8 | o5 b-2. | g- e- c | d f a- |                  # Abm Ebm/Bb Cm7b5 Bb7
+  o5 b-2 a8 b-8 | g-2. | o6 c-2 o5 b-8 o6 c-8 | o5 b2. |         # Ebm Ebm Abm Fb(E)
+  o5 b- g- e- | f d c- | e-2. | r f a- |                          # Ebm/Bb Bb7 Ebm Bb7
+
+# --- musette pah-pah on beats 2 and 3 --------------------------------------------------------
+def Em:  r4 o4 (e- g- b-) (e- g- b-) |
+def Am:  r4 o4 (e- a- > c-) (e- a- > c-) |
+def B7:  r4 o4 (d f a-) (d f a-) |
+def Fb:  r4 o4 (e g+ b) (e g+ b) |
+def Gb:  r4 o4 (d- g- b-) (d- g- b-) |
+def Db7: r4 o4 (c- f a-) (c- f a-) |
+def Cb:  r4 o4 (d+ f+ b) (d+ f+ b) |
+acc: l4
+  $Em $Em $Am $Am $B7 $B7 $Em $Em
+  $Em $Em $Fb $Fb $B7 $B7 $Em $Em
+  $Gb $Db7 $Gb $Cb $Am $Em $Em $B7
+  $Em $Em $Am $Fb $Em $B7 $Em $B7
+
+# --- oom: root / fifth on the downbeat, a few walk-ups ---------------------------------------
+bass: l4
+  o2 e- r2 | o1 b- r2 | o2 a- r2 | a- g- f |
+  o1 b- r2 | o2 f r2 | e- r2 | o1 b- o2 c d |
+  o2 e- r2 | o1 b- r2 | o2 e r2 | o1 b o2 c c+ |
+  o2 d r2 | o2 f r2 | e- r2 | o1 b- o2 c d |
+  o2 g- r2 | d- r2 | g- r2 | o1 b r2 |
+  o2 a- r2 | o1 b- r2 | o2 c r2 | o1 b- o2 c d |
+  o2 e- r2 | o1 b- r2 | o2 a- r2 | e r2 |
+  o1 b- r2 | o2 f r2 | e- r2 | o1 b- o2 c d |
+
+kit: l4 [ w j j | v8 w j v11 j | ]15 w j j | w s8 s8 s |

@@ -1,0 +1,58 @@
+title: Gaslit Meadow
+about: GRASS. The lightest piece in the game: a gentle D-dorian stroll at 120 with a soft lilt.
+  An ocarina-like wavetable melody leans on the bright dorian sixth (B natural), FM vibes tap
+  chords on 2 and 4, a bouncy triangle bass, shaker and a soft rim. A bird chirps twice. Still
+  minor, still dusk, but the gas lamps are warm.
+tempo: 120
+meter: 4/4
+bars: 8
+loop: yes
+swing: 0.56
+mix: reverb=1.6 echo=0.75 fb=0.3
+
+inst lead: wave table=hollow a=0.02 d=0.3 s=0.75 r=0.15 vib=0.2,5.2,0.12 lp=4200 vol=0.55 pan=-0.1 rev=0.3 echo=0.12
+inst vibes: fm ratio=2 index=1 idecay=0.3 isus=0.1 a=0.003 d=0.9 s=0.15 r=0.4 vol=0.3 pan=0.25 rev=0.35
+inst bass: tri a=0.003 d=0.25 s=0.7 r=0.06 gate=0.8 vol=0.68
+inst chirp: pulse duty=0.125 a=0.002 d=0.05 s=0.5 r=0.03 bend=-3 bendt=0.04 vol=0.3 pan=0.5 rev=0.3 echo=0.35
+inst shaker: kit vol=2.6 pan=0.3
+inst rim: kit vol=1.5 pan=-0.2 rev=0.2
+inst kick: kit vol=1.0
+
+# chords:  1 Dm7 | 2 G7 | 3 Dm7 | 4 Fmaj7  G | 5 Dm7 | 6 G7 | 7 Bbmaj7  C | 8 C  A7sus4
+# motif: "A . B C A G E": up through the dorian sixth, a little turn and down. Bar 2 answers
+# falling, bar 6 answers rising (to D6); bars 7-8 step down and the sus4 E leads back to A.
+
+# --- melody ------------------------------------------------------------------------------------
+lead:
+  o5 a4. b8 > c8 < a8 g8 e8 |      # Dm7
+  o5 f4 d4 < b4 r4 |               # G7
+  o5 a4. b8 > c8 < a8 > d8 c8 |    # Dm7
+  o5 a4 g8 f8 g4 d4 |              # Fmaj7  G
+  o5 a4. b8 > c8 < a8 g8 e8 |      # Dm7
+  o5 f4 g8 a8 b4 > d4 |            # G7     rising
+  o6 d4 c8 < a8 g4 e4 |            # Bbmaj7  C
+  o5 g4 e8 c8 d4 e4 |              # C  A7sus4
+
+# --- vibes on 2 and 4 ---------------------------------------------------------------------------
+vibes: l4 q5
+  r (o4 c f a) r (o4 c f a) |
+  r (o3 b > d f) r (o3 b > d f) |
+  r (o4 c f a) r (o4 c f a) |
+  r (o4 c e a) r (o3 b > d g) |
+  r (o4 c f a) r (o4 c f a) |
+  r (o3 b > d f) r (o3 b > d f) |
+  r (o4 d f a) r (o4 c e g) |
+  r (o4 c e g) r (o3 g > d e) |
+
+# --- bouncy bass ---------------------------------------------------------------------------------
+bass: o2 l4
+  d4. a8 > d < a | g4. d8 g c+ | d4. a8 > d < e | f c g a |
+  d4. a8 > d < a | g4. d8 g a | b- f > c < g | c g a e |
+
+# --- a bird -----------------------------------------------------------------------------------------
+chirp: r1 | r2 r4 o6 a16 r16 > d16 r16 | r1 | r1 | r1 | r1 | r1 | r2 r4 o6 e16 r16 a16 r16 |
+
+# --- light percussion --------------------------------------------------------------------------------
+shaker: l8 [ v8 z v11 z v8 z v11 z v8 z v11 z v8 z v11 z | ]8
+rim: l4 [ r x r x | ]7 r x r8 x8 x |
+kick: l4 [ k r r8 v9 k8 v11 r | ]8

@@ -1,0 +1,29 @@
+title: Grey Shore
+about: beach. A slow 6/8 surf-noir ballad in E minor: a reverb-soaked pulse lead picked in
+  tremolo (32nds) on its long notes, a clean broken-chord guitar, triangle bass, a slow kick
+  and snare, and LFSR noise surf rolling in and out every two bars.
+tempo: 84
+meter: 6/8
+bars: 8
+loop: yes
+mix: reverb=2.4 wet=0.6 echo=1.5 fb=0.3
+
+inst lead: pulse duty=0.25 pwm=0.08 pwmrate=0.7 a=0.002 d=0.08 s=0.7 r=0.04 vib=0.2,5,0.15 lp=3600 vol=0.6 pan=-0.12 rev=0.45 echo=0.2
+inst guitar: pulse duty=0.5 a=0.002 d=0.35 s=0.25 r=0.15 lp=1700 vol=0.38 pan=0.28 rev=0.4 gate=1.0
+inst bass: tri a=0.005 d=0.4 s=0.75 r=0.12 vol=0.55 rev=0.08
+inst surf: noise period=15 lp=900 hp=150 a=1.4 d=0.6 s=0.85 r=1.8 vol=0.2 pan=-0.2 rev=0.6
+inst drums: kit vol=0.7 rev=0.35
+inst hat: kit vol=1.6 pan=0.3 rev=0.2
+
+# | Em | Cmaj7 | Am7 | B7 | Em | C | F#m7b5 | B7b9 |
+lead: l8 o4 v10 [b32]12 v11 g a b | o5 v10 [e32]12 o4 [b32]12 | o4 v11 a g e v10 [g32]12 |
+  o4 [f+32]12 v11 d+ e f+ | o4 b o5 e f+ v10 [g32]12 | o5 [e32]12 v11 d c o4 b |
+  o4 v10 [a32]12 v11 o5 c o4 b a | o4 v10 [d+32]12 v11 f+ a o5 c |
+guitar: l8 o3 e b > e < g b > e | o3 c g > e < b g > e | o2 a > e g > c < g e |
+  o2 b > f+ a > d+ < a f+ | o3 e b > e < g b > e | o3 c g > e < g > c < g |
+  o2 f+ > c e a e c | o2 b > d+ a > c < a d+ |
+bass: l8 o2 e4. o1 b4. | o2 c4. o1 g4. | o1 a4. o2 e4. | o1 b4. o2 d+4. |
+  o2 e4. o1 b4. | o2 c4. e4. | o2 f+4. c4. | o1 b4. b o2 c d+ |
+surf: o3 [ c2. r2. | ]4
+drums: l8 [ k4. s4. | ]7 k t16 t16 m u16 u16 m t |
+hat: l8 [ r j j r j j | ]8
