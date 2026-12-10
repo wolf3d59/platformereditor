@@ -104,6 +104,23 @@ to play with that game's pictures and sounds. The file stays in your browser.
   })();
 </script>
 <script>
+  // Say what is happening while the picture is still black.  After the downloads the emulator starts Windows and the
+  // game decodes all of its sounds before it draws anything, which takes about a minute; the emulator's own status
+  // line is empty for all of that.  The stages are read off the emulator's log lines; the first drawn frame ends it.
+  (function () {
+    const status = document.getElementById('status'), t0 = performance.now(); let stage = '', sounds = 0, done = false;
+    const show = () => { if (done) return; const s = Math.round((performance.now() - t0) / 1000);
+      status.textContent = stage ? stage + ' (' + s + ' s so far; the picture stays black until the game is ready, usually about a minute)' : status.textContent; };
+    const print = Module.print;
+    Module.print = function (t) { print.apply(this, arguments); t = String(t);
+      if (/^Starting \.\.\.|Launching /.test(t)) stage = 'Starting Windows...';
+      else if (/Decoding ogg/.test(t)) stage = 'Loading the game: sound ' + (++sounds);
+      show(); };
+    const setStatus = Module.setStatus;
+    Module.setStatus = function (t) { if (stage && !done && !t) return show(); return setStatus.apply(this, arguments); };   // keep our line when the emulator clears its own
+    const tick = setInterval(() => { if ((window.pedFrames || 0) > 2) { done = true; status.textContent = ''; clearInterval(tick); } else show(); }, 1000);
+    addEventListener('error', e => { if (!done) status.textContent = 'Something went wrong while starting: ' + (e.message || e.type) + '. The technical log below has the details.'; });
+  })();
   // the emulator itself, once the page may use shared memory (coi.js reloads the page until then)
   if (window.pedIsolated) { const e = document.createElement('script'); e.src = 'boxedwine.js'; e.async = true; document.body.appendChild(e); }
 </script>

@@ -335,7 +335,7 @@
         const back = objs.get(0);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);
         copyRect(back.tex, 0, 0, 1, 1, 1);
-        frames++;
+        frames++; window.pedFrames = (window.pedFrames || 0) + 1;      // the page's start-up line watches this
         break;
       }
       default: console.log('ped: unknown drawing command ' + c.op);

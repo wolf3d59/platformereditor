@@ -12,7 +12,8 @@ if (typeof window === 'undefined') {
   self.addEventListener('fetch', e => {
     const r = e.request;
     if (r.cache === 'only-if-cached' && r.mode !== 'same-origin') return;
-    e.respondWith(fetch(r).then(res => {
+    const again = r.method === 'GET' ? r.clone() : null;      // one more try if the first fails: a failed answer here is a blank page
+    e.respondWith(fetch(r).catch(err => { if (!again) throw err; return new Promise(ok => setTimeout(ok, 400)).then(() => fetch(again)); }).then(res => {
       if (res.status === 0) return res;                      // an opaque answer cannot be rewrapped
       const h = new Headers(res.headers);
       h.set('Cross-Origin-Opener-Policy', 'same-origin');

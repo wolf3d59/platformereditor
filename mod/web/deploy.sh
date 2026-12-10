@@ -17,10 +17,12 @@ python3 - "$root" "$app" "$out/ped.zip" <<'P'
 import sys, zipfile, os
 root, app, dst = sys.argv[1:]
 z = zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED, compresslevel=9)
-z.write(os.path.join(root, "PlatformerEd.exe"), "ped.exe")
-for f in ("d3d9.dll", "d3dx9_43.dll", "gdiplus.dll", "xinput1_3.dll", "dinput8.dll", "dsound.dll", "nsfs.dll", "Options.ini"): z.write(os.path.join(app, f), f)
-z.write(os.path.join(root, "Level", "TUTORIAL.json"), "Level/TUTORIAL.json")
-z.writestr("pedtest.txt", "0\n"); z.writestr("pedweb.txt", "a web page draws for this copy\n")
+def put(name, data):        # fixed dates: the same input gives the same zip, so a redeploy does not add 19 MB to the site's history
+    z.writestr(zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0)), data, zipfile.ZIP_DEFLATED, 9)
+put("ped.exe", open(os.path.join(root, "PlatformerEd.exe"), "rb").read())
+for f in ("d3d9.dll", "d3dx9_43.dll", "gdiplus.dll", "xinput1_3.dll", "dinput8.dll", "dsound.dll", "nsfs.dll", "Options.ini"): put(f, open(os.path.join(app, f), "rb").read())
+put("Level/TUTORIAL.json", open(os.path.join(root, "Level", "TUTORIAL.json"), "rb").read())
+put("pedtest.txt", b"0\n"); put("pedweb.txt", b"a web page draws for this copy\n")
 z.close(); print(dst, os.path.getsize(dst), "bytes")
 P
 ls -l "$out"
