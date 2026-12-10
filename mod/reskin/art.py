@@ -441,7 +441,7 @@ DESCR = [
   (r"giantspike", "A single huge spike, 48 wide and 400 tall"), (r"wrench", "Thrown spanner, 8x8, spinning"),
   (r"hammerbro.*|firebro.*|boomerangbro.*|sledgebro.*|flyingbro.*", "Goon: heavy-set thug in a flat cap, 16x32; throws a hammer / flame / sickle; the sledge one is broader; one rides a winged platform"),
   (r"lightning", "Small lightning bolt"), (r"wfall.*", "Waterfall: top edge and falling water, animated"), (r"lava_\w+", "Lava surface on gentle and steep slopes"),
-  (r"tongue", "Hound's tongue segment and tip"), (r"platformspin", "Three small platforms on spokes around a hub (56x56, rotating)"),
+  (r"tongue", "Steed's beam: tip (frame 0) and repeating segment (frame 1)"), (r"platformspin", "Three small platforms on spokes around a hub (56x56, rotating)"),
   (r"arrowplatform", "Platform with an arrow on it: up, right, down, left, and blank"), (r"movingpipe", "Short pipe mouth that slides"),
   (r"bouncer", "Wide trampoline / drum, 8 frames of bounce"), (r"movingsaw", "Circular saw on a tall pole"), (r"propellerblock", "Block with a propeller on top"),
   (r"walltriangle.*", "Solid triangle for running up walls: 4 orientations"), (r"flippers.*", "Pinball flipper pair, 4 orientations"),
@@ -525,6 +525,9 @@ def main():
             import steed
             pose, var = short.split("_")[1], (short.split("_") + [""])[2]
             frames, status = [steed.steed_frame(pose, var, i, W, H) for i in range(n)], "GEN"
+        elif short == "tongue":                                                  # what the steed bites with: a beam (tip, then segment)
+            import steed
+            frames, status = [steed.beam_frame(i, W, H) for i in range(n)], "GEN"
         else:
             for rx, spec in rules:
                 m = rx.fullmatch(short)

@@ -45,12 +45,6 @@ Player 1's colour is maroon; green is reserved for Player 2. Draw at 1x; the gam
 | Waterfall: top edge and falling water, animated | `spr_wfalltop` 16x16 x4, `spr_wfall` 16x16 x4 |
 | Lava surface on gentle and steep slopes | `spr_lava_r` 32x32 x3, `spr_lava_l` 32x32 x3, `spr_lava_sr` 16x32 x3, `spr_lava_sl` 16x32 x3 |
 
-### Mount
-
-| What | Sprites (size, frames) |
-|---|---|
-| Hound's tongue segment and tip | `spr_tongue` 8x6 x2 |
-
 ### Platform / gizmo
 
 | What | Sprites (size, frames) |

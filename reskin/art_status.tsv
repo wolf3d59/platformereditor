@@ -714,7 +714,7 @@ spr_yoshi_lick	GEN
 spr_yoshi_lick_r	GEN
 spr_yoshi_lick_y	GEN
 spr_yoshi_lick_b	GEN
-spr_tongue	PLACEHOLDER
+spr_tongue	GEN
 spr_yoshifire	PACK
 spr_wing	PACK
 spr_kuriboshoe	PACK
