@@ -34,6 +34,10 @@
 Player 2 joins with <kbd>2</kbd>: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, <kbd>G</kbd> jump, <kbd>F</kbd> run.<br>
 This is the Windows game running in an emulator in your browser, so it starts slowly and may run slower than the download.
 Emulator: <a href="https://github.com/danoon2/Boxedwine">Boxedwine</a> (GPL v2).</p>
+<p id="own">This page ships with its own art and sound only. If you have <i>Mario Editor v1.4</i>, drop its
+<code>Mario Editor.exe</code> on this page (or <label style="text-decoration: underline; cursor: pointer">choose it<input id="ownfile" type="file" accept=".exe" class="hidden"></label>)
+to play with that game's pictures and sounds. The file stays in your browser.
+<span id="ownstate"></span></p>
 <details><summary>Technical log</summary><textarea id="output" readonly></textarea></details>
 
 <!-- controls the Boxedwine start-up script expects to find -->
@@ -70,6 +74,32 @@ Emulator: <a href="https://github.com/danoon2/Boxedwine">Boxedwine</a> (GPL v2).
   // The emulator's Wine prefers its own dsound.dll to the one beside the game, which is ours and hands the
   // sound to this page (dsound.c).  Tell it otherwise.  The shell's own "env" address parameter cannot carry this.
   Object.defineProperty(Config, 'envProp', { get: () => 'WINEDLLOVERRIDES=dsound=n', set() {} });
+</script>
+<script>
+  // A player's own copy of the original game.  PlatformerEd.exe takes its look from a v1.4 exe named as its first
+  // argument (mod/reskin/skin.c) and ignores anything else.  The dropped file is written to the emulator's D: drive,
+  // which the browser keeps (IndexedDB), and the page starts again with that argument.
+  (function () {
+    const NAME = 'own-look.exe', FLAG = 'pedOwnLook', state = document.getElementById('ownstate');
+    const args = Module.arguments, push = args.push.bind(args);
+    args.push = v => { const n = push(v); if (v === Config.Program && localStorage.getItem(FLAG)) return push('D:\\' + NAME); return n; };
+    if (localStorage.getItem(FLAG)) {
+      state.innerHTML = '<br>Using the look of your own copy. <a href="#" id="ownoff">Back to the built-in look</a>';
+      document.getElementById('ownoff').onclick = e => { e.preventDefault(); localStorage.removeItem(FLAG); try { FS.unlink(Config.d_drive + '/' + NAME); } catch (x) {} FS.syncfs(false, () => location.reload()); };
+    }
+    async function take(file) {
+      if (!file || !/\.exe$/i.test(file.name)) return;
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (bytes[0] !== 0x4d || bytes[1] !== 0x5a || bytes.length < 5e6 || bytes.length > 4e7) { state.textContent = ' That does not look like the game\'s exe.'; return; }
+      try { FS.unlink(Config.d_drive + '/' + NAME); } catch (x) {}
+      FS.writeFile(Config.d_drive + '/' + NAME, bytes);
+      state.textContent = ' Saving...';
+      FS.syncfs(false, err => { if (err) { state.textContent = ' Could not keep the file: ' + err; return; } localStorage.setItem(FLAG, '1'); location.reload(); });
+    }
+    document.getElementById('ownfile').addEventListener('change', e => take(e.target.files[0]));
+    addEventListener('dragover', e => e.preventDefault(), true);
+    addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f && /\.exe$/i.test(f.name)) { e.preventDefault(); e.stopPropagation(); take(f); } }, true);
+  })();
 </script>
 <script async src="boxedwine.js"></script>
 </body>

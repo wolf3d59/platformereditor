@@ -28,6 +28,10 @@ that you supply. Drop that file onto `PlatformerEd.exe` (or pass its path as the
 first argument). The path is remembered in `skin.txt` next to the exe; delete
 that file to return to the built-in look. Nothing is copied or changed on disk.
 
+The web page does the same: drop your `Mario Editor.exe` on it (or use the
+"choose it" link). The file is kept in your browser's storage only and is never
+uploaded; "Back to the built-in look" removes it.
+
 ## Building
 
 The build scripts start from the original program, which is not in the

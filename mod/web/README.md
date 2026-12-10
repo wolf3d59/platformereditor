@@ -107,3 +107,14 @@ v1.4's engine. With `pedtest.txt` = 128 a native run through the heavy level
 compared over a million answers with the engine's own: none differed (the
 event pass is not covered by that check). After the shortcuts the profile is
 flat: no routine is above 4%, so further gains of this kind are small.
+
+## A player's own copy of the original game
+
+The page ships only this project's art and sound. A visitor who has *Mario
+Editor v1.4* can drop its exe on the page: `play.html` writes it to the
+emulator's D: drive (kept by the browser in IndexedDB, never sent anywhere),
+sets a flag in local storage and reloads; on start it then passes
+`D:\own-look.exe` to the game as its first argument, which is what the skin
+import in `mod/reskin/skin.c` looks for. Tested in headless Chromium with a
+local copy: the game restarts in that copy's look. The "Back to the built-in
+look" link (removes the file and the flag) has not been run in a test.
