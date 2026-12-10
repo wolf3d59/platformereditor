@@ -227,3 +227,10 @@ feature test (ride, bite, sound, Player 2, two pads) passes.
 Stress level, CPU per frame: 17.2 ms at 120 sprites (was 18.3 at 121), 16.1 ms
 at 116 (16.7 at 117), 14.8 ms at 112 (15.8 at 113). About 5%; the busiest
 moment is still just over the 16.7 ms a frame has.
+
+Tried after that and not kept: writing the SSE and SSE2 helpers' own statements
+into the regions in place of the calls (11.7% of executed instructions, with
+64-bit memory access on the fast path). It verified cleanly (6,419,758 paths
+matched, none differed) but timed the same as the build above, 17.7 ms at 121
+sprites and 16.1 ms at 117, for a megabyte more WebAssembly. The verified build
+timed again in the same sitting: 17.1 ms at 120, 15.8 ms at 116, 15.0 ms at 112.
