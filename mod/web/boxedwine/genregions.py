@@ -9,8 +9,13 @@ its address, bytes, and the emulator's decoded record of every instruction.
 Blocks joined by direct jumps become one C++ function (a region).  Inside it the eight x86 registers live in local
 variables, a conditional jump is an `if` and a `goto`, and the common integer instructions are written out directly
 (TEMPLATES below).  Anything else is done by the interpreter's own handler, inlined, with the registers written back
-around it.  The function is entered at whichever of its blocks execution arrives at, and leaves through one of the
-exits at its end, which look up the next piece of code by address.
+around it.  The function is entered at whichever of its blocks execution arrives at.
+
+Each region is an outer function with the interpreter's handler signature and an inner one that takes the eight
+registers as arguments.  A jump or call to a block of another region tail-calls that region's inner function, the
+registers staying in arguments; a call also notes where its return address leads, so that the matching return can
+do the same (see PED_X_RET in pedblocks.cpp).  Every other way out writes the registers back and looks the next
+address up.
 
 With VERIFY.log (printed by a verification build after pedBlocks('report')) the output keeps only regions whose
 compared paths all matched the interpreter, and inside them only blocks that at least MIN (default 100) compared
@@ -122,13 +127,14 @@ if VERIFY:      # a region with any differing path is dropped whole
 regions.sort(key=lambda g: g[0])
 
 # ---------------------------------------------------------------------------------------------- code for instructions
+reg_use = collections.Counter()      # how often each register is named, weighted by executions: orders the arguments
 class Ctx:
     """per-region bookkeeping while emitting"""
-    def __init__(self): self.used, self.dirty = set(), set()
+    weight = 1
     def r(self, i):                    # read a 32-bit register (8 is the decoder's "no register": zero)
         if i == 8: return "0u"
-        self.used.add(i); return "r%d" % i
-    def w(self, i): self.used.add(i); self.dirty.add(i); return "r%d" % i
+        reg_use[i] += self.weight; return "r%d" % i
+    def w(self, i): reg_use[i] += self.weight; return "r%d" % i
     def r8(self, i):
         if i < 4: return "(U8)%s" % self.r(i)
         return "(U8)(%s >> 8)" % self.r(i - 4)
@@ -225,11 +231,11 @@ def tmpl(o, c):
     if n == "move8": return "PED_WR8(%s, (U8)%s);" % (c.ea(o), imm), True, None
     sp_r, sp_w = "r4", "r4"
     if n in ("pushEd_reg", "push32imm", "pushEd_mem"):
-        c.used.add(4); c.dirty.add(4)
+        reg_use[4] += c.weight
         v = c.r(o.reg) if n == "pushEd_reg" else imm if n == "push32imm" else "PED_RD32(%s)" % c.ea(o)
         return "{ U32 v_ = %s; U32 s_ = r4 - 4; PED_WR32(cpu->seg[SS].address + s_, v_); r4 = s_; }" % v, True, None
     if n == "popEd_reg":
-        c.used.add(4); c.dirty.add(4)
+        reg_use[4] += c.weight
         return "{ U32 v_ = PED_RD32(cpu->seg[SS].address + r4); r4 += 4; %s = v_; }" % c.w(o.reg), True, None
     if n in ("inc32_reg", "dec32_reg"):
         t = "FLAGS_INC32" if n[0] == "i" else "FLAGS_DEC32"
@@ -268,24 +274,35 @@ for g in regions:
     for a in g: row_of[a] = len(row_of)
 
 region_of = {a: i for i, g in enumerate(regions) for a in g}
-links = []
-for g in regions: out.append("static void rgn_%x(CPU* cpu, DecodedOp* op);" % g[0])
-out.append("")
+entry_of = {a: k for g in regions for k, a in enumerate(g)}
+links, retinfo = [], {}
+bodies = []
+FLUSH, RELOAD = "PED_FLUSH", "PED_RELOAD"
 for ri, g in enumerate(regions):
     c = Ctx(); inside = set(g); body = []; direct = set()
-    def flush(): return SYNC + " " + " ".join("cpu->reg[%d].u32 = r%d;" % (i, i) for i in sorted(c.dirty))
-    FLUSH, RELOAD = "PED_FLUSH_%d" % ri, "PED_RELOAD_%d" % ri
+    def leave(target):
+        """jump to the start of a block of a region (this one, entered afresh, or another): registers stay in arguments"""
+        direct.add(target)
+        if region_of[target] != ri: links.append((ri, region_of[target]))
+        return "goto xd_%x;" % target
     def goto(target, chain):
         """go to a block start: inside the region a jump (counted like the interpreter's hand-over when the instruction is a branch)"""
         ends["inside" if target in inside else ("other region" if target in row_of else "not recorded")] += blocks[cur]["count"] / (2 if two else 1)
         if target in inside:
             if chain: return "if (--cpu->pedChain <= 0) { xeip = 0x%xu; goto x_out; } goto L_%x;" % (target, target)
             return "goto L_%x;" % target
-        if chain and target in row_of:          # the start of a block in another region of the same code
-            direct.add(region_of[target]); return "xeip = 0x%xu; goto xd_%x;" % (target, regions[region_of[target]][0])
+        if chain and target in row_of: return leave(target)
         return "xeip = 0x%xu; goto %s;" % (target, "x_chain" if chain else "x_go")
+    def push_return(end):
+        """a call's return address goes on the stack; if it is the start of a translated block, say so for the return"""
+        code = "{ U32 s_ = r4 - 4; PED_WR32(cpu->seg[SS].address + s_, 0x%xu); r4 = s_; " % end
+        if end in row_of:
+            retinfo[end] = (entry_of[end], regions[region_of[end]][0])
+            code += "PED_RET_PUSH(s_, ri_%x, %s) " % (end, "true" if region_of[end] == ri else "PED_SEEN(%d)" % region_of[end])
+        return code + "}"
     for a in g:
         b = blocks[a]; kind, target = final_kind(b); end = a + b["len"]; cur = a; two = kind == "jcc"
+        c.weight = b["count"]
         if kind in ("ind", "handler"): ends[kind if kind != "ind" else "return or indirect"] += b["count"]
         body.append("    L_%x: PED_COV(%d)" % (a, row_of[a]))
         addr = a; lastflags = None
@@ -312,51 +329,64 @@ for ri, g in enumerate(regions):
             stats["fused" if lastflags else "unfused"] += b["count"]
         elif kind == "jmp": body.append("        " + goto(target, True))
         elif kind == "call":
-            c.used.add(4); c.dirty.add(4)
-            where = "x_chain"
-            if target in row_of and target not in inside: direct.add(region_of[target]); where = "xd_%x" % regions[region_of[target]][0]
-            elif target in inside: where = "x_self"
-            ends["call into a region" if where != "x_chain" else "call elsewhere"] += b["count"]
-            body.append("        cpu->eip.u32 = 0x%xu; { U32 s_ = r4 - 4; PED_WR32(cpu->seg[SS].address + s_, 0x%xu); r4 = s_; } xeip = 0x%xu; goto %s;" % (addr, end, target, where))
+            reg_use[4] += c.weight
+            ends["call into a region" if target in row_of else "call elsewhere"] += b["count"]
+            body.append("        cpu->eip.u32 = 0x%xu; %s %s" % (addr, push_return(end), leave(target) if target in row_of else "xeip = 0x%xu; goto x_chain;" % target))
         elif kind == "ind":
-            c.used.add(4); c.dirty.add(4); n = o.name[7:]
-            pre = "cpu->eip.u32 = 0x%xu; " % addr
-            push = "{ U32 s_ = r4 - 4; PED_WR32(cpu->seg[SS].address + s_, 0x%xu); r4 = s_; }" % end
-            if n == "retn32": code = "xeip = PED_RD32(cpu->seg[SS].address + r4); r4 += 4;"
-            elif n == "retn32Iw": code = "xeip = PED_RD32(cpu->seg[SS].address + r4); r4 += 4 + 0x%xu;" % o.imm
-            elif n == "callE32": code = "xeip = PED_RD32(%s); %s" % (c.ea(o), push)
-            elif n == "callR32": code = "xeip = %s; %s" % (c.r(o.reg), push)
+            reg_use[4] += c.weight; n = o.name[7:]
+            pre = "cpu->eip.u32 = 0x%xu; " % addr; where = "x_chain"
+            if n == "retn32": code = "xsp = r4; xeip = PED_RD32(cpu->seg[SS].address + r4); r4 += 4;"; where = "x_ret"
+            elif n == "retn32Iw": code = "xsp = r4; xeip = PED_RD32(cpu->seg[SS].address + r4); r4 += 4 + 0x%xu;" % o.imm; where = "x_ret"
+            elif n == "callE32": code = "xeip = PED_RD32(%s); %s" % (c.ea(o), push_return(end))
+            elif n == "callR32": code = "xeip = %s; %s" % (c.r(o.reg), push_return(end))
             elif n == "jmpE32": code = "xeip = PED_RD32(%s);" % c.ea(o)
             else: code = "xeip = %s;" % c.r(o.reg)
-            body.append("        " + pre + code + " goto x_chain;")
+            body.append("        " + pre + code + " goto %s;" % where)
         elif kind == "handler": body.append("        xeip = 0x%xu; goto x_go;" % addr)
         else: body.append("        " + goto(end, False))
         table.append((a, b["len"], "".join("\\x" + b["bytes"][i:i + 2] for i in range(0, len(b["bytes"]), 2)), g[0], ri))
-    regs = sorted(c.used)
-    out.append("#define %s %s" % (FLUSH, flush()))
-    out.append("#define %s %s" % (RELOAD, " ".join("r%d = cpu->reg[%d].u32;" % (i, i) for i in regs) or ";"))
-    out.append("static void rgn_%x(CPU* cpu, DecodedOp* op) {" % g[0])
-    out.append("    PED_RGN_ENTER(rgn_%x)" % g[0])
-    out.append("    if (cpu->stackMask != 0xffffffff) PED_INTERPRET();")
-    out.append("    KMemory* const m = cpu->memory; const U32* const mmu = PED_MMU(m); U32 xeip = 0, fd = 0, fs = 0, fr = 0, fp = 0; DecodedOp* n_; bool fb = false; (void)mmu;   // fb: inside a handler, which works on the processor record itself")
-    if regs: out.append("    U32 " + ", ".join("r%d = cpu->reg[%d].u32" % (i, i) for i in regs) + ";")
-    out.append("    try {")
-    out.append("    switch (cpu->eip.u32) {")
-    for a in g: out.append("        case 0x%xu: goto L_%x;" % (a, a))
-    out.append("        default: goto x_lost;")
-    out.append("    }")
-    out += body
-    out.append("    } catch (...) { if (!fb) { %s } throw; }" % FLUSH)       # a fault inside: the registers must be where a handler would have left them
-    out.append("    x_lost: PED_INTERPRET();")
-    out.append("    x_bail: cpu->pedBail = 0; cpu->pedExitKind = 1; cpu->nextOp = cpu->getNextOp(); return;")
-    out.append("    x_out: %s cpu->eip.u32 = xeip; PED_LOOKUP(n_); cpu->nextOp = n_; return;" % FLUSH)
-    out.append("    x_chain: %s cpu->eip.u32 = xeip; PED_LOOKUP(n_); PED_X_CHAIN(n_);" % FLUSH)
-    out.append("    x_go: %s cpu->eip.u32 = xeip; PED_LOOKUP(n_); PED_X_GO(n_);" % FLUSH)
-    out.append("    x_self: %s cpu->eip.u32 = xeip; PED_X_DIRECT(rgn_%x);" % (FLUSH, g[0]))
-    for d in sorted(direct): out.append("    xd_%x: %s cpu->eip.u32 = xeip; PED_X_DIRECT(rgn_%x);" % (regions[d][0], FLUSH, regions[d][0]))
-    for d in direct: links.append((ri, d))
-    out.append("}")
-    out.append("#undef %s\n#undef %s\n" % (FLUSH, RELOAD))
+    f = []
+    f.append("static uintptr_t rgb_%x(PED_PARAMS) {" % g[0])
+    f.append("    KMemory* const m = cpu->memory; const U32* const mmu = PED_MMU(m); U32 xeip = 0, xsp = 0, fd = 0, fs = 0, fr = 0, fp = 0; DecodedOp* n_; bool fb = false; (void)mmu; (void)xsp;   // fb: inside a handler, which works on the processor record itself")
+    f.append("    try {")
+    f.append("    switch (e) {")
+    for k, a in enumerate(g): f.append("        case %d: goto L_%x;" % (k, a))
+    f.append("        default: __builtin_unreachable();")
+    f.append("    }")
+    f += body
+    f.append("    } catch (...) { if (!fb) { %s } throw; }" % FLUSH)       # a fault inside: the registers must be where a handler would have left them
+    f.append("    x_bail: cpu->pedBail = 0; cpu->pedExitKind = 1; cpu->nextOp = cpu->getNextOp(); return 0;")
+    f.append("    x_out: %s cpu->eip.u32 = xeip; PED_LOOKUP(n_); cpu->nextOp = n_; return 0;" % FLUSH)
+    f.append("    x_chain: %s cpu->eip.u32 = xeip; PED_LOOKUP(n_); if (!n_) { cpu->nextOp = nullptr; return 0; } return (uintptr_t)n_;" % FLUSH)
+    f.append("    x_go: %s cpu->eip.u32 = xeip; PED_LOOKUP(n_); if (!n_) { cpu->nextOp = nullptr; return 0; } return (uintptr_t)n_ | 1;" % FLUSH)
+    if any(final_kind(blocks[a])[0] == "ind" and blocks[a]["ops"][-1].name.startswith("normal_retn32") for a in g):
+        f.append("    x_ret: %s PED_X_RET();" % SYNC)
+    for d in sorted(direct): f.append("    xd_%x: xeip = 0x%xu; %s PED_X_DIRECT(rgb_%x, %d);" % (d, d, SYNC, regions[region_of[d]][0], entry_of[d]))
+    f.append("}")
+    f.append("static void rgn_%x(CPU* cpu, DecodedOp* op) {" % g[0])
+    f.append("    PED_RGN_ENTER(rgn_%x)" % g[0])
+    f.append("    if (cpu->stackMask != 0xffffffff) PED_INTERPRET();")
+    f.append("    U32 e;")
+    f.append("    switch (cpu->eip.u32) {")
+    for k, a in enumerate(g): f.append("        case 0x%xu: e = %d; break;" % (a, k))
+    f.append("        default: PED_INTERPRET();")
+    f.append("    }")
+    f.append("    PED_RUN(rgb_%x, e);" % g[0])
+    f.append("}\n")
+    bodies += f
+
+order = [i for i, _ in reg_use.most_common()] + [i for i in range(8) if i not in reg_use]
+head = ["// the registers as arguments, most used first (the first few travel in machine registers)",
+        "#define PED_PARAMS CPU* cpu, U32 e, " + ", ".join("U32 r%d" % i for i in order),
+        "#define PED_ARGS " + ", ".join("r%d" % i for i in order),
+        "#define PED_LOADARGS " + ", ".join("cpu->reg[%d].u32" % i for i in order),
+        "#define PED_FLUSH " + SYNC + " " + " ".join("cpu->reg[%d].u32 = r%d;" % (i, i) for i in range(8)),
+        "#define PED_RELOAD " + " ".join("r%d = cpu->reg[%d].u32;" % (i, i) for i in range(8)), ""]
+for g in regions: head.append("static uintptr_t rgb_%x(PED_PARAMS);" % g[0])
+for g in regions: head.append("static void rgn_%x(CPU* cpu, DecodedOp* op);" % g[0])
+for end, (k, first) in sorted(retinfo.items()): head.append("static const PedRetInfo ri_%x = { 0x%xu, %d, rgb_%x };" % (end, end, k, first))
+head.append("")
+out += head + bodies
 
 # regions that jump straight into one another are only usable together: give them one number for the byte check
 gp = list(range(len(regions)))
@@ -365,8 +395,9 @@ def gfind(i):
     return i
 for a, b in links: gp[gfind(a)] = gfind(b)
 out.append("static const PedBlock pedBlocks[] = {")
-out += ['  { 0x%x, %d, "%s", rgn_%x, %d },' % (a, ln, by, head, gfind(ri)) for a, ln, by, head, ri in table]
-out.append('  { 0, 0, "", nullptr, 0 } };')
+out += ['  { 0x%x, %d, "%s", rgn_%x, %d, %d },' % (a, ln, by, head, gfind(ri), ri) for a, ln, by, head, ri in table]
+out.append('  { 0, 0, "", nullptr, 0, 0 } };')
+out.append("static_assert(%d <= 4096, \"more regions than CPU::pedRegionBits has bits\");" % len(regions))
 open(OUT, "w").write("\n".join(out) + "\n")
 
 tot = sum(b["count"] * b["nops"] for b in blocks.values()) or 1

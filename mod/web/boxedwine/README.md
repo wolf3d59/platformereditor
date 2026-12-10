@@ -194,3 +194,36 @@ answers with the engine's own, none differing.
 Stress level, CPU per frame with sound now running: 18.3 ms at 121 sprites,
 16.7 ms at 117, 14.7 ms at 109, 60 frames a second from about 106 down. That is
 the same as before the mask gate: moving that wrapper gained nothing measurable.
+
+## Registers as arguments, and a return cache (10 December, night)
+
+Each region is now two functions: an outer one with the interpreter's handler
+signature, and an inner one that takes the eight registers as arguments plus
+the number of the block to start at. A jump or call from one region to a block
+of another tail-calls the other's inner function, so the registers are never
+written to the processor record on the way. A translated call also notes, in a
+256-entry per-thread table indexed by the stack slot of the return address,
+which inner function that address belongs to; a translated return whose slot
+still names its target goes straight there. Everything else leaves as before:
+registers written back, next address looked up.
+
+Two things learned on the way:
+
+- The return note must not tie caller and return site into one byte-check
+  group. Doing so merged 2,897 blocks into a single all-or-nothing group, one
+  mismatch switched it off, and the build was 30% *slower* (22 ms). Instead
+  each thread keeps a bit per region it has seen pass its byte check, and a
+  call only notes a return site whose region has its bit set.
+- Arguments are ordered by how often each register is used (eax, esp, ecx,
+  esi, edx, edi, ebx, ebp here), since only the first few travel in machine
+  registers.
+
+Same recording as the evening build, verified again with the new code shape:
+6,474,248 compared paths matched, 1 differed (region dropped), 4,952 blocks in
+2,266 regions. The verification build looks every hand-over up, so the direct
+tail calls and the return cache themselves are exercised only by playing: the
+feature test (ride, bite, sound, Player 2, two pads) passes.
+
+Stress level, CPU per frame: 17.2 ms at 120 sprites (was 18.3 at 121), 16.1 ms
+at 116 (16.7 at 117), 14.8 ms at 112 (15.8 at 113). About 5%; the busiest
+moment is still just over the 16.7 ms a frame has.
