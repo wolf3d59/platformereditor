@@ -1,0 +1,854 @@
+diff --git a/project/emscripten/makefile b/project/emscripten/makefile
+index a38b378..bbfe923 100644
+--- a/project/emscripten/makefile
++++ b/project/emscripten/makefile
+@@ -102,15 +102,18 @@ $(OBJS): INCLUDES := -I../../include -I../../lib/simde
+ $(SOFT_OBJS): INCLUDES := -I../../lib/softfloat/source/include -I../../lib/softfloat/source -I../../lib/softfloat/source/8086-SSE
+ 
+ CXXFLAGS ?= -std=c++20
+-CPPFLAGS ?= -O3 -s USE_SDL=2 -s USE_ZLIB=1 -DBOXEDWINE_ZLIB -DSDL2=1 -DBOXEDWINE_DISABLE_UI -DSIMDE_SSE2_NO_NATIVE $(GCC_EXTRA_FLAGS) -Wall -Wno-deprecated-pragma -Wno-format-security -Wno-unused-private-field -Wno-invalid-offsetof -Wno-delete-incomplete -Wno-unused-result -Wno-unknown-pragmas -Wno-unused-local-typedefs -Wno-unused-variable -Wno-unused-function -Wno-unused-but-set-variable $(INCLUDES) $(EXTRA_CPP_FLAGS)
++# PlatformerEd build switches: PED="-mtail-call -DPED_TAIL" (default), add -DPED_VERIFY for the test build, or PED= PEDLD= for browsers without tail calls
++PED ?= -mtail-call -DPED_TAIL
++PEDLD ?= -mtail-call
++CPPFLAGS ?= -O3 -flto -DPED_BLOCKS $(PED) -s USE_SDL=2 -s USE_ZLIB=1 -DBOXEDWINE_ZLIB -DSDL2=1 -DBOXEDWINE_DISABLE_UI -DSIMDE_SSE2_NO_NATIVE $(GCC_EXTRA_FLAGS) -Wall -Wno-deprecated-pragma -Wno-format-security -Wno-unused-private-field -Wno-invalid-offsetof -Wno-delete-incomplete -Wno-unused-result -Wno-unknown-pragmas -Wno-unused-local-typedefs -Wno-unused-variable -Wno-unused-function -Wno-unused-but-set-variable $(INCLUDES) $(EXTRA_CPP_FLAGS)
+ 
+-LDFLAGS = -s FORCE_FILESYSTEM -lidbfs.js -s USE_SDL=2 -s USE_ZLIB=1 -fwasm-exceptions -s TOTAL_MEMORY=536870912 --shell-file $(SHELL_FILE) -s EXPORTED_RUNTIME_METHODS='["addRunDependency", "removeRunDependency","ERRNO_CODES"]' $(EXTRA_LD_FLAGS)
++LDFLAGS = -O3 -flto $(PEDLD) -s FORCE_FILESYSTEM -lidbfs.js -s USE_SDL=2 -s USE_ZLIB=1 -fwasm-exceptions -s TOTAL_MEMORY=536870912 --shell-file $(SHELL_FILE) -s EXPORTED_RUNTIME_METHODS='["addRunDependency", "removeRunDependency","ERRNO_CODES"]' $(EXTRA_LD_FLAGS)
+ 
+ #$(TEST_BUILD_DIR)/boxedwineTest: $(TEST_OBJS)
+ #	$(CC) $(TEST_OBJS) -o $@ $(LDFLAGS)
+ 
+ $(BUILD_DIR)/$(TARGET_EXEC): $(ALL)
+-	@$(CC) $(ALL) -o $@ $(LDFLAGS)
++	$(CXX) $(ALL) -o $@ $(LDFLAGS)
+ 
+ # assembly
+ $(BUILD_DIR)/%.s.o: %.s
+diff --git a/source/emulation/cpu/common/common_arith.h b/source/emulation/cpu/common/common_arith.h
+index bbd7a2f..9e64f41 100644
+--- a/source/emulation/cpu/common/common_arith.h
++++ b/source/emulation/cpu/common/common_arith.h
+@@ -1,3 +1,4 @@
++#pragma once
+ /*
+  *  Copyright (C) 2012-2025  The BoxedWine Team
+  *
+diff --git a/source/emulation/cpu/common/common_bit.h b/source/emulation/cpu/common/common_bit.h
+index 28d1eb3..6a5758c 100644
+--- a/source/emulation/cpu/common/common_bit.h
++++ b/source/emulation/cpu/common/common_bit.h
+@@ -1,3 +1,4 @@
++#pragma once
+ /*
+  *  Copyright (C) 2012-2025  The BoxedWine Team
+  *
+diff --git a/source/emulation/cpu/common/common_lock.h b/source/emulation/cpu/common/common_lock.h
+index d4b638d..90d1b81 100644
+--- a/source/emulation/cpu/common/common_lock.h
++++ b/source/emulation/cpu/common/common_lock.h
+@@ -1,3 +1,4 @@
++#pragma once
+ /*
+  *  Copyright (C) 2012-2025  The BoxedWine Team
+  *
+diff --git a/source/emulation/cpu/common/common_other.cpp b/source/emulation/cpu/common/common_other.cpp
+index cb60d09..79ad307 100644
+--- a/source/emulation/cpu/common/common_other.cpp
++++ b/source/emulation/cpu/common/common_other.cpp
+@@ -38,10 +38,13 @@ void common_int99(CPU* cpu){
+     U32 index = cpu->peek32(0);
+     callOpenGL(cpu, index);    
+ }
++extern "C" void pedGate(CPU* cpu);
+ void common_int9A(CPU* cpu) {
+ #ifdef BOXEDWINE_VULKAN
+     U32 index = cpu->peek32(0);
+     callVulkan(cpu, index);
++#else
++    pedGate(cpu);
+ #endif
+ }
+ void common_int9B(CPU* cpu) {
+diff --git a/source/emulation/cpu/common/common_other.h b/source/emulation/cpu/common/common_other.h
+index ef7dbc1..d066241 100644
+--- a/source/emulation/cpu/common/common_other.h
++++ b/source/emulation/cpu/common/common_other.h
+@@ -1,3 +1,4 @@
++#pragma once
+ /*
+  *  Copyright (C) 2012-2025  The BoxedWine Team
+  *
+diff --git a/source/emulation/cpu/common/common_pushpop.h b/source/emulation/cpu/common/common_pushpop.h
+index f17c84c..f74d96d 100644
+--- a/source/emulation/cpu/common/common_pushpop.h
++++ b/source/emulation/cpu/common/common_pushpop.h
+@@ -1,3 +1,4 @@
++#pragma once
+ /*
+  *  Copyright (C) 2012-2025  The BoxedWine Team
+  *
+diff --git a/source/emulation/cpu/common/common_xchg.h b/source/emulation/cpu/common/common_xchg.h
+index 229a9f3..395fc4b 100644
+--- a/source/emulation/cpu/common/common_xchg.h
++++ b/source/emulation/cpu/common/common_xchg.h
+@@ -1,3 +1,4 @@
++#pragma once
+ /*
+  *  Copyright (C) 2012-2025  The BoxedWine Team
+  *
+diff --git a/source/emulation/cpu/common/cpu.h b/source/emulation/cpu/common/cpu.h
+index acace77..6863cc0 100644
+--- a/source/emulation/cpu/common/cpu.h
++++ b/source/emulation/cpu/common/cpu.h
+@@ -299,6 +299,7 @@ public:
+     U32 getEipAddress();
+ 
+     DecodedOp* nextOp = nullptr;
++    S32 pedChain = 0;   // PlatformerEd: block hand-overs left before returning to the run loop
+ 
+     virtual void run()=0;    
+     virtual void restart() {}
+diff --git a/source/emulation/cpu/decoder.h b/source/emulation/cpu/decoder.h
+index 812fdab..27c51df 100644
+--- a/source/emulation/cpu/decoder.h
++++ b/source/emulation/cpu/decoder.h
+@@ -1645,6 +1645,9 @@ public:
+ #endif
+ #ifdef _DEBUG
+     U16 originalOp;
++#endif
++#ifdef PED_BLOCKS
++    DecodedOp* pedLast;   // PlatformerEd: in the first op of a translated block, the block's final (branch) op
+ #endif
+     void reset();
+ };
+diff --git a/source/emulation/cpu/normal/normalCPU.cpp b/source/emulation/cpu/normal/normalCPU.cpp
+index 9c19181..4fab679 100644
+--- a/source/emulation/cpu/normal/normalCPU.cpp
++++ b/source/emulation/cpu/normal/normalCPU.cpp
+@@ -41,6 +41,24 @@
+ #endif
+ #endif
+ 
++// PlatformerEd: with WebAssembly tail calls (-mtail-call) every hand-over to the next instruction is a jump, not
++// a nested call, so nothing piles up on the stack and a branch can go straight to its target block instead of
++// returning to the run loop.  pedChain counts hand-overs between blocks so the run loop still gets a turn.
++#ifdef PED_TAIL
++#define PED_GO(n) do { DecodedOp* n_ = (n); [[clang::musttail]] return n_->pfn(cpu, n_); } while (0)
++extern bool pedRecording; void pedHit(CPU* cpu);
++#define PED_CHAIN(n) do { DecodedOp* c_ = (n); if (pedRecording) pedHit(cpu); if (c_ && --cpu->pedChain > 0) PED_GO(c_); cpu->nextOp = c_; return; } while (0)
++#define NEXT() do { cpu->eip.u32+=op->len; PED_GO(op->next); } while (0)
++#define NEXT_DONE() cpu->nextOp = cpu->getNextOp();
++#define NEXT_DONE_JUMP_OR_CALL() PED_CHAIN(cpu->getNextOp(JUMP_TARGET))
++#define NEXT_BRANCH1() do {                                 \
++    cpu->eip.u32+=op->len;                                  \
++    if (!(*(op->data.nextJump))) {                          \
++        *(op->data.nextJump) = cpu->getNextOp(JUMP_TARGET); \
++    }                                                       \
++    PED_CHAIN(*(op->data.nextJump)); } while (0)
++#define NEXT_BRANCH2() do { cpu->eip.u32+=op->len; if (!op->next) {op->next = cpu->getNextOp(); } PED_CHAIN(op->next); } while (0)
++#else
+ #define NEXT() cpu->eip.u32+=op->len; op->next->pfn(cpu, op->next);
+ #define NEXT_DONE() cpu->nextOp = cpu->getNextOp();
+ #define NEXT_DONE_JUMP_OR_CALL() cpu->nextOp = cpu->getNextOp(JUMP_TARGET);
+@@ -54,6 +72,7 @@
+     cpu->nextOp = *(op->data.nextJump);
+ 
+ #define NEXT_BRANCH2() cpu->eip.u32+=op->len; if (!op->next) {op->next = cpu->getNextOp(); } cpu->nextOp = op->next;
++#endif
+ 
+ #include "instructions.h"
+ #include "normal_arith.h"
+@@ -77,6 +96,9 @@
+ 
+ #include "normal_lock.h"
+ 
++#ifdef PED_BLOCKS
++void pedHookBlock(CPU* cpu, U32 startIp, DecodedOp* op, U32 opCount, U32 eipLen);
++#endif
+ static OpCallback normalOps[NUMBER_OF_OPS];
+ static U32 normalOpsInitialized;
+ 
+@@ -199,7 +221,10 @@ DecodedOp* NormalCPU::getOp(U32 startIp, U32 jumpTargetFlags) {
+                 address += nextOp->len;
+                 nextOp = nextOp->next;
+             }
+-            this->thread->memory->addCode_nolock(startIp, eipLen, op, opCount);            
++            this->thread->memory->addCode_nolock(startIp, eipLen, op, opCount);
++#ifdef PED_BLOCKS
++            pedHookBlock(this, startIp, op, opCount, eipLen);
++#endif            
+         }
+     }
+ #ifdef BOXEDWINE_JIT
+@@ -225,6 +250,10 @@ void NormalCPU::run() {
+         nextOp = getNextOp();
+     }
+ #else
++#ifdef PED_TAIL
++    pedChain = 4096;
++    if (pedRecording) pedHit(this);
++#endif
+     nextOp->pfn(this, nextOp);
+ #endif
+ }
+diff --git a/source/emulation/cpu/normal/normal_jump.h b/source/emulation/cpu/normal/normal_jump.h
+index abe814b..e03158e 100644
+--- a/source/emulation/cpu/normal/normal_jump.h
++++ b/source/emulation/cpu/normal/normal_jump.h
+@@ -16,6 +16,28 @@
+  *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
+  */
+ 
++
++// PlatformerEd: conditions after the commonest 32-bit instructions, worked out in line instead of through two
++// indirect calls per flag.  Anything else goes the general way.
++#ifdef PED_BLOCKS
++#define PED_SUB32(t) ((t) == FLAGS_CMP32 || (t) == FLAGS_SUB32)
++#define PED_LOGIC32(t) ((t) == FLAGS_TEST32 || (t) == FLAGS_AND32 || (t) == FLAGS_OR32 || (t) == FLAGS_XOR32)
++#define PED_RES32(t) (PED_SUB32(t) || PED_LOGIC32(t) || (t) == FLAGS_ADD32 || (t) == FLAGS_INC32 || (t) == FLAGS_DEC32)
++static inline bool pedZ(CPU* cpu) { U32 t = cpu->lazyFlagType; if (PED_RES32(t)) return cpu->result.u32 == 0; if (t == FLAGS_CMP8 || t == FLAGS_TEST8) return cpu->result.u8 == 0; return cpu->getZF(); }
++static inline bool pedB(CPU* cpu) { U32 t = cpu->lazyFlagType; if (PED_SUB32(t)) return cpu->dst.u32 < cpu->src.u32; if (PED_LOGIC32(t)) return false; if (t == FLAGS_CMP8) return cpu->dst.u8 < cpu->src.u8; return cpu->getCF(); }
++static inline bool pedBE(CPU* cpu) { U32 t = cpu->lazyFlagType; if (PED_SUB32(t)) return cpu->dst.u32 <= cpu->src.u32; if (PED_LOGIC32(t)) return cpu->result.u32 == 0; if (t == FLAGS_CMP8) return cpu->dst.u8 <= cpu->src.u8; return cpu->getZF() || cpu->getCF(); }
++static inline bool pedS(CPU* cpu) { U32 t = cpu->lazyFlagType; if (PED_RES32(t)) return (cpu->result.u32 >> 31) != 0; return cpu->getSF() != 0; }
++static inline bool pedL(CPU* cpu) { U32 t = cpu->lazyFlagType; if (PED_SUB32(t)) return (S32)cpu->dst.u32 < (S32)cpu->src.u32; if (PED_LOGIC32(t)) return (S32)cpu->result.u32 < 0; if (t == FLAGS_CMP8) return (S8)cpu->dst.u8 < (S8)cpu->src.u8; return cpu->getSF() != cpu->getOF(); }
++static inline bool pedLE(CPU* cpu) { U32 t = cpu->lazyFlagType; if (PED_SUB32(t)) return (S32)cpu->dst.u32 <= (S32)cpu->src.u32; if (PED_LOGIC32(t)) return (S32)cpu->result.u32 <= 0; if (t == FLAGS_CMP8) return (S8)cpu->dst.u8 <= (S8)cpu->src.u8; return cpu->getZF() || cpu->getSF() != cpu->getOF(); }
++#else
++static inline bool pedZ(CPU* cpu) { return cpu->getZF(); }
++static inline bool pedB(CPU* cpu) { return cpu->getCF(); }
++static inline bool pedBE(CPU* cpu) { return cpu->getZF() || cpu->getCF(); }
++static inline bool pedS(CPU* cpu) { return cpu->getSF() != 0; }
++static inline bool pedL(CPU* cpu) { return cpu->getSF() != cpu->getOF(); }
++static inline bool pedLE(CPU* cpu) { return cpu->getZF() || cpu->getSF() != cpu->getOF(); }
++#endif
++
+ void OPCALL normal_jumpO(CPU* cpu, DecodedOp* op) {
+     START_OP(cpu, op);
+     if (cpu->getOF()) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
+@@ -26,35 +48,35 @@ void OPCALL normal_jumpNO(CPU* cpu, DecodedOp* op) {
+ }
+ void OPCALL normal_jumpB(CPU* cpu, DecodedOp* op) {
+     START_OP(cpu, op);
+-    if (cpu->getCF()) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
++    if (pedB(cpu)) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
+ }
+ void OPCALL normal_jumpNB(CPU* cpu, DecodedOp* op) {
+     START_OP(cpu, op);
+-    if (!cpu->getCF()) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
++    if (!pedB(cpu)) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
+ }
+ void OPCALL normal_jumpZ(CPU* cpu, DecodedOp* op) {
+     START_OP(cpu, op);
+-    if (cpu->getZF()) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
++    if (pedZ(cpu)) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
+ }
+ void OPCALL normal_jumpNZ(CPU* cpu, DecodedOp* op) {
+     START_OP(cpu, op);
+-    if (!cpu->getZF()) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
++    if (!pedZ(cpu)) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
+ }
+ void OPCALL normal_jumpBE(CPU* cpu, DecodedOp* op) {
+     START_OP(cpu, op);
+-    if (cpu->getZF() || cpu->getCF()) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
++    if (pedBE(cpu)) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
+ }
+ void OPCALL normal_jumpNBE(CPU* cpu, DecodedOp* op) {
+     START_OP(cpu, op);
+-    if (!cpu->getZF() && !cpu->getCF()) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
++    if (!pedBE(cpu)) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
+ }
+ void OPCALL normal_jumpS(CPU* cpu, DecodedOp* op) {
+     START_OP(cpu, op);
+-    if (cpu->getSF()) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
++    if (pedS(cpu)) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
+ }
+ void OPCALL normal_jumpNS(CPU* cpu, DecodedOp* op) {
+     START_OP(cpu, op);
+-    if (!cpu->getSF()) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
++    if (!pedS(cpu)) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
+ }
+ void OPCALL normal_jumpP(CPU* cpu, DecodedOp* op) {
+     START_OP(cpu, op);
+@@ -66,17 +88,17 @@ void OPCALL normal_jumpNP(CPU* cpu, DecodedOp* op) {
+ }
+ void OPCALL normal_jumpL(CPU* cpu, DecodedOp* op) {
+     START_OP(cpu, op);
+-    if (cpu->getSF()!=cpu->getOF()) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
++    if (pedL(cpu)) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
+ }
+ void OPCALL normal_jumpNL(CPU* cpu, DecodedOp* op) {
+     START_OP(cpu, op);
+-    if (cpu->getSF()==cpu->getOF()) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
++    if (!pedL(cpu)) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
+ }
+ void OPCALL normal_jumpLE(CPU* cpu, DecodedOp* op) {
+     START_OP(cpu, op);
+-    if (cpu->getZF() || cpu->getSF()!=cpu->getOF()) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
++    if (pedLE(cpu)) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
+ }
+ void OPCALL normal_jumpNLE(CPU* cpu, DecodedOp* op) {
+     START_OP(cpu, op);
+-    if (!cpu->getZF() && cpu->getSF()==cpu->getOF()) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
++    if (!pedLE(cpu)) {cpu->eip.u32+=op->imm; NEXT_BRANCH1();} else {NEXT_BRANCH2();}
+ }
+diff --git a/source/emulation/cpu/normal/normal_other.h b/source/emulation/cpu/normal/normal_other.h
+index 38bb462..4add6f7 100644
+--- a/source/emulation/cpu/normal/normal_other.h
++++ b/source/emulation/cpu/normal/normal_other.h
+@@ -198,11 +198,14 @@ void OPCALL normal_int99(CPU* cpu, DecodedOp* op) {
+     callOpenGL(cpu, index);
+     NEXT();
+ }
++extern "C" void pedGate(CPU* cpu);
+ void OPCALL normal_int9A(CPU* cpu, DecodedOp* op) {
+     START_OP(cpu, op);
+ #ifdef BOXEDWINE_VULKAN
+     U32 index = cpu->peek32(0);
+     callVulkan(cpu, index);
++#else
++    pedGate(cpu);
+ #endif
+     NEXT();
+ }
+diff --git a/source/emulation/cpu/normal/pedblocks.cpp b/source/emulation/cpu/normal/pedblocks.cpp
+new file mode 100644
+index 0000000..946c413
+--- /dev/null
++++ b/source/emulation/cpu/normal/pedblocks.cpp
+@@ -0,0 +1,291 @@
++/*
++ * PlatformerEd: translated blocks.
++ *
++ * The interpreter runs a block of x86 as a chain of handler calls, one per instruction, each reading its
++ * operands from a decoded record.  For blocks listed in pedblocks_gen.h (produced by
++ * mod/web/boxedwine/genblocks.py from a recording of the game's hottest blocks) this file instead holds one
++ * C++ function per block: the same handlers, inlined back to back with their decoded records as constants,
++ * so the compiler folds register numbers, displacements and immediates into the code and no dispatch happens
++ * inside the block.  The block's final instruction (the branch) still goes through the interpreter.
++ *
++ * A translated block is used only if the bytes at its address match the recording.
++ */
++#include "boxedwine.h"
++
++#ifdef PED_BLOCKS
++#include "../decoder.h"
++#include "normalCPU.h"
++#include "../../softmmu/soft_code_page.h"
++#include "../common/cpu.h"
++#include "../common/common_arith.h"
++#include "../common/common_bit.h"
++#include "../common/common_fpu.h"
++#include "../common/common_lock.h"
++#include "../common/common_mmx.h"
++#include "../common/common_other.h"
++#include "../common/common_pushpop.h"
++#include "../common/common_sse.h"
++#include "../common/common_sse2.h"
++#include "../common/common_xchg.h"
++#include "instructions.h"
++#include "normal_strings.h"
++#include "normal_shift.h"
++#include <unordered_map>
++#include <mutex>
++#include <vector>
++#include <algorithm>
++
++namespace pedaot {
++#undef OPCALL
++#define OPCALL __attribute__((always_inline)) static inline
++#define START_OP(cpu, op)
++#define NEXT() cpu->eip.u32+=op->len
++#define NEXT_DONE() cpu->nextOp = nullptr
++#define NEXT_DONE_JUMP_OR_CALL() cpu->nextOp = nullptr
++#define NEXT_BRANCH1() cpu->nextOp = nullptr
++#define NEXT_BRANCH2() cpu->nextOp = nullptr
++#include "normal_arith.h"
++#include "normal_conditions.h"
++#include "normal_incdec.h"
++#include "normal_pushpop.h"
++#include "normal_setcc.h"
++#include "normal_strings_op.h"
++#include "normal_shift_op.h"
++#include "normal_xchg.h"
++#include "normal_bit.h"
++#include "normal_mmx.h"
++#include "normal_sse.h"
++#include "normal_sse2.h"
++#include "normal_fpu.h"
++#include "normal_other.h"
++#include "normal_jump.h"
++#include "normal_move.h"
++#include "normal_lock.h"
++#undef OPCALL
++#define OPCALL
++}
++
++#define PED_WORDS ((sizeof(DecodedOp) + 3) / 4)
++
++struct PedBlock { U32 eip; U32 ops; U32 len; const char* bytes; OpCallback fn; };
++
++#define PED_OP(name, ...) { static const U32 r_[] = { __VA_ARGS__ }; pedaot::name(cpu, (DecodedOp*)r_); }
++#ifdef PED_VERIFY
++// Verification build: a block's translated body is kept apart so it can be run after the interpreter has run the
++// same instructions from the same starting state, and the two outcomes compared (pedVerifyRun below).
++typedef void (*PedBody)(CPU* cpu);
++static void pedVerifyRun(CPU* cpu, DecodedOp* op, PedBody body, U32 eip);
++#define PED_BLOCK_BEGIN(a) static inline void body_##a(CPU* cpu) {
++#define PED_BLOCK_END(a) } static void blk_##a(CPU* cpu, DecodedOp* op) { pedVerifyRun(cpu, op, body_##a, 0x##a); DecodedOp* last_ = op->pedLast; [[clang::musttail]] return last_->pfn(cpu, last_); }
++#elif defined(PED_TAIL)
++#define PED_BLOCK_BEGIN(a) static void blk_##a(CPU* cpu, DecodedOp* op) {
++#define PED_BLOCK_END(a) DecodedOp* last_ = op->pedLast; [[clang::musttail]] return last_->pfn(cpu, last_); }
++#else   // no WebAssembly tail calls: the final instruction is an ordinary nested call
++#define PED_BLOCK_BEGIN(a) static void blk_##a(CPU* cpu, DecodedOp* op) {
++#define PED_BLOCK_END(a) DecodedOp* last_ = op->pedLast; last_->pfn(cpu, last_); }
++#endif
++#include "pedblocks_gen.h"
++
++static std::unordered_map<U32, const PedBlock*>* pedTable;
++
++// every block as the interpreter cut it (a block also ends where it runs into code decoded earlier), for the recorder
++static std::unordered_map<U64, U64>* pedShapes;
++#define PED_KEY(cpu, ip) (((U64)(uintptr_t)(cpu)->memory << 32) | (ip))
++
++void pedHookBlock(CPU* cpu, U32 startIp, DecodedOp* op, U32 opCount, U32 eipLen) {
++    // decoding is serialised per emulated process only, and several processes decode at once: the shared tables need their own lock
++    static std::mutex lock;
++    std::lock_guard<std::mutex> guard(lock);
++    if (!pedShapes) pedShapes = new std::unordered_map<U64, U64>();
++    (*pedShapes)[PED_KEY(cpu, startIp)] = ((U64)opCount << 32) | eipLen;
++    if (!pedTable) {
++        pedTable = new std::unordered_map<U32, const PedBlock*>();
++        for (U32 i = 0; i < sizeof(pedBlocks) / sizeof(pedBlocks[0]); i++) if (pedBlocks[i].fn) (*pedTable)[pedBlocks[i].eip] = &pedBlocks[i];
++    }
++    auto it = pedTable->find(startIp);
++    if (it == pedTable->end()) return;
++    const PedBlock* b = it->second;
++    if (b->ops != opCount || b->len != eipLen) return;
++    for (U32 i = 0; i < eipLen; i++) if (cpu->memory->readb(startIp + i) != (U8)b->bytes[i]) return;
++    DecodedOp* last = op;
++    for (U32 i = 1; i < opCount; i++) { last = last->next; if (!last) return; }
++    op->pedLast = last;
++    op->pfn = b->fn;
++}
++
++// ---- recording: which blocks does the game thread enter most?
++bool pedRecording;
++static KThread* pedThread;
++static std::unordered_map<U32, U32>* pedCounts;
++
++void pedHit(CPU* cpu) {
++    if (cpu->thread == pedThread) (*pedCounts)[cpu->eip.u32]++;
++}
++void pedRecordStart(CPU* cpu) {
++    pedRecording = false;
++    if (!pedCounts) pedCounts = new std::unordered_map<U32, U32>();
++    pedCounts->clear();
++    pedThread = cpu->thread;
++    pedRecording = true;
++}
++
++static const char* pedNames[NUMBER_OF_OPS];
++static void pedInitNames() {
++    if (pedNames[0]) return;
++    for (int i = 0; i < NUMBER_OF_OPS; i++) pedNames[i] = "?";
++#define INIT_CPU(e, f) pedNames[e] = "normal_" #f;
++#include "../common/cpu_init.h"
++#include "../common/cpu_init_mmx.h"
++#include "../common/cpu_init_sse.h"
++#include "../common/cpu_init_sse2.h"
++#include "../common/cpu_init_fpu.h"
++#define INIT_CPU_LOCK(e, f) pedNames[e##_Lock] = "normal_" #f "_lock";
++#include "../common/cpu_init_lock.h"
++#undef INIT_CPU_LOCK
++#undef INIT_CPU
++}
++
++void pedRecordDump(CPU* cpu) {
++    if (!pedCounts) return;
++    pedRecording = false;
++    pedInitNames();
++    struct E { U32 eip, count, ops, len; DecodedOp* op; U64 weight; };
++    std::vector<E> v;
++    U64 total = 0;
++    for (auto& it : *pedCounts) {
++        E e; e.eip = it.first; e.count = it.second; e.ops = 0; e.len = 0;
++        auto sh = pedShapes ? pedShapes->find(PED_KEY(cpu, e.eip)) : pedShapes->end();
++        if (!pedShapes || sh == pedShapes->end()) continue;
++        e.ops = (U32)(sh->second >> 32); e.len = (U32)sh->second;
++        e.op = cpu->memory->getDecodedOp(e.eip);
++        if (!e.op || !e.ops) continue;
++        e.weight = (U64)e.count * e.ops; total += e.weight;
++        v.push_back(e);
++    }
++    std::sort(v.begin(), v.end(), [](const E& a, const E& b) { return a.weight > b.weight; });
++    klog_fmt("pedaot: BEGIN %d blocks entered, %d words per op", (U32)v.size(), (U32)PED_WORDS);
++    U64 seen = 0; U32 n = 0;
++    for (auto& e : v) {
++        if (n >= 6000 || seen * 1000 > total * 995) break;
++        seen += e.weight; n++;
++        if (e.ops < 2 || e.len > 400) continue;
++        if (!e.op) continue;
++        try {
++        std::string line; char t[64];
++        snprintf(t, sizeof t, "pedaot: B %x %u %u %u ", e.eip, e.ops, e.len, e.count); line = t;
++        for (U32 i = 0; i < e.len; i++) { snprintf(t, sizeof t, "%02x", cpu->memory->readb(e.eip + i)); line += t; }
++        DecodedOp* op = e.op;
++        for (U32 i = 0; i + 1 < e.ops && op; i++, op = op->next) {
++            U32 w[16] = { 0 }; memcpy(w, (void*)op, sizeof(DecodedOp));
++            DecodedOp* c = (DecodedOp*)w; c->next = nullptr; c->pfn = nullptr; c->pedLast = nullptr;
++            line += " | O "; line += pedNames[op->inst];
++            for (U32 k = 0; k < PED_WORDS; k++) { snprintf(t, sizeof t, " %x", w[k]); line += t; }
++        }
++        klog_fmt("%s", line.c_str());      // one line per block: the browser console is slow per line
++        } catch (...) { klog_fmt("pedaot: X block %x could not be read", e.eip); }
++    }
++    klog_fmt("pedaot: END %d blocks listed", n);
++    pedRecording = true;
++}
++
++// ---- verification: run each translated block both ways and compare
++#ifdef PED_VERIFY
++bool pedJournalOn;
++static KThread* pedVThread;
++static bool pedTainted;
++struct PedWrite { U32 address; U8 old; };
++static std::vector<PedWrite> pedWrites;
++struct PedStat { U32 runs, ok, bad, unverifiable, faults; };
++static std::unordered_map<U32, PedStat>* pedStats;
++static U32 pedBadLogged;
++static U32 pedSharedBase, pedSharedLen;     // the page reads this memory directly, so a block that writes it cannot be run twice
++void pedVerifyShared(U32 base, U32 len) { pedSharedBase = base; pedSharedLen = len; }
++
++void pedJournal(KMemory* m, U32 address, U32 len) {
++    if (KThread::currentThread() != pedVThread) return;
++    if (address - pedSharedBase < pedSharedLen) pedTainted = true;
++    pedJournalOn = false;
++    try { for (U32 i = 0; i < len; i++) pedWrites.push_back({ address + i, m->readb(address + i) }); } catch (...) { pedTainted = true; }
++    pedJournalOn = true;
++}
++void pedTaintWrite() {
++    if (KThread::currentThread() == pedVThread) pedTainted = true;
++}
++static void pedStop(CPU* cpu, DecodedOp* op) {}
++
++static void pedVerifyRun(CPU* cpu, DecodedOp* op, PedBody body, U32 eip) {
++    if (cpu->thread != pedVThread) { body(cpu); return; }
++    PedStat& st = (*pedStats)[eip];
++    st.runs++;
++    if (st.runs > 300 && (st.runs & 31)) { body(cpu); return; }        // every run at first, then one in 32
++    static U8 before[sizeof(NormalCPU)], after[sizeof(NormalCPU)];
++    memcpy(before, (void*)cpu, sizeof(NormalCPU));
++    // 1. the interpreter, on a private copy of the block's decoded records that ends in a stop record (other
++    //    threads may be running the shared records, so those are left alone)
++    enum { MAXOPS = 96 };
++    static U32 copy[(MAXOPS + 1) * PED_WORDS];
++    U32 count = 0;
++    for (DecodedOp* o = op; o != op->pedLast; o = o->next) {
++        // too long, or it calls out of the emulated machine (window system, graphics or our own gate) or reads the
++        // clock: running that twice is not the same as running it once
++        if (!o || count == MAXOPS || o->inst == Int99 || o->inst == Int9A || o->inst == Int9B || o->inst == Rdtsc || o->inst == Callback) { st.unverifiable++; body(cpu); return; }
++        DecodedOp* c = (DecodedOp*)&copy[count * PED_WORDS];
++        memcpy((void*)c, (void*)o, sizeof(DecodedOp));
++        c->pfn = NormalCPU::getFunctionForOp(o); c->next = (DecodedOp*)&copy[(count + 1) * PED_WORDS];
++        count++;
++    }
++    DecodedOp* stop = (DecodedOp*)&copy[count * PED_WORDS];
++    memset((void*)stop, 0, sizeof(DecodedOp)); stop->pfn = pedStop;
++    pedWrites.clear(); pedTainted = false; pedJournalOn = true;
++    try { DecodedOp* first = (DecodedOp*)copy; first->pfn(cpu, first); }
++    catch (...) { pedJournalOn = false; st.faults++; throw; }       // a fault: the interpreter's outcome stands
++    pedJournalOn = false;
++    if (pedTainted) { st.unverifiable++; return; }        // wrote memory in a way that cannot be undone: not comparable
++    memcpy(after, (void*)cpu, sizeof(NormalCPU));
++    std::vector<PedWrite> ref; ref.swap(pedWrites);
++    std::unordered_map<U32, U8> want;
++    try {
++    for (auto& w : ref) want[w.address] = cpu->memory->readb(w.address);
++    for (size_t i = ref.size(); i-- > 0;) cpu->memory->writeb(ref[i].address, ref[i].old);   // put memory back
++    } catch (...) { klog_fmt("pedaot: EXC undo threw in block %x", eip); throw; }
++    memcpy((void*)cpu, before, sizeof(NormalCPU));
++    // 2. the translated block from the same start
++    pedWrites.clear(); pedJournalOn = true;
++    try { body(cpu); } catch (...) { pedJournalOn = false; st.bad++; klog_fmt("pedaot: EXC translated run threw in block %x at eip %x", eip, cpu->eip.u32); throw; }
++    pedJournalOn = false;
++    const char* what = nullptr; U32 where = 0;
++    if (memcmp(after, (void*)cpu, sizeof(NormalCPU))) {
++        what = "processor state at byte";
++        for (U32 i = 0; i < sizeof(NormalCPU); i++) if (after[i] != ((U8*)cpu)[i]) { where = i; break; }
++    }
++    if (!what) for (auto& w : pedWrites) if (!want.count(w.address)) { what = "extra write at"; where = w.address; break; }
++    if (!what) for (auto& kv : want) if (cpu->memory->readb(kv.first) != kv.second) { what = "memory differs at"; where = kv.first; break; }
++    if (what) { st.bad++; if (pedBadLogged++ < 40) klog_fmt("pedaot: MISMATCH block %x: %s %x", eip, what, where); }
++    else st.ok++;
++}
++U32 pedVerifyStart(CPU* cpu) {
++    if (!pedStats) pedStats = new std::unordered_map<U32, PedStat>();
++    pedVThread = cpu->thread;
++    return 1;
++}
++void pedVerifyReport(CPU* cpu) {
++    if (!pedStats) return;
++    KThread* t = pedVThread; pedVThread = nullptr;
++    U32 blocks = 0, clean = 0; U64 ok = 0, bad = 0, unv = 0;
++    std::string line; char b[96];
++    klog_fmt("pedaot: VBEGIN");
++    for (auto& kv : *pedStats) {
++        PedStat& s = kv.second; blocks++; ok += s.ok; bad += s.bad; unv += s.unverifiable; if (s.ok >= 20 && !s.bad && !s.unverifiable) clean++;
++        snprintf(b, sizeof b, " %x:%u:%u:%u:%u", kv.first, s.ok, s.bad, s.unverifiable, s.faults); line += b;
++        if (line.size() > 1500) { klog_fmt("pedaot: V%s", line.c_str()); line.clear(); }
++    }
++    if (line.size()) klog_fmt("pedaot: V%s", line.c_str());
++    klog_fmt("pedaot: VEND %u blocks ran, %u with 20+ matching comparisons and nothing else, %llu comparisons matched, %llu differed, %llu not comparable", blocks, clean, ok, bad, unv);
++    pedVThread = t;
++}
++#else
++U32 pedVerifyStart(CPU* cpu) { return 0; }
++void pedVerifyReport(CPU* cpu) {}
++void pedVerifyShared(U32 base, U32 len) {}
++#endif
++#endif
+diff --git a/source/kernel/kmemory.cpp b/source/kernel/kmemory.cpp
+index 72ba096..7fe350a 100644
+--- a/source/kernel/kmemory.cpp
++++ b/source/kernel/kmemory.cpp
+@@ -327,7 +327,18 @@ void KMemory::execvReset(bool cloneVM) {
+     }
+ }
+ 
++// PlatformerEd: in the verification build every guest memory write is noted so a block can be run twice and compared
++#ifdef PED_VERIFY
++extern bool pedJournalOn; void pedJournal(KMemory* m, U32 address, U32 len); void pedTaintWrite();
++#define PED_J(a, n) if (pedJournalOn) pedJournal(this, a, n)
++#define PED_T() if (pedJournalOn) pedTaintWrite()
++#else
++#define PED_J(a, n)
++#define PED_T()
++#endif
++
+ void KMemory::memcpy(U32 address, const void* p, U32 len) {
++    PED_T();
+     U8* ptr = (U8*)p;
+ 
+     performOnMemory(address, len, false, [&ptr](U8* ram, U32 len) {
+@@ -338,6 +349,7 @@ void KMemory::memcpy(U32 address, const void* p, U32 len) {
+ }
+ 
+ void KMemory::memcpy(U32 dest, U32 src, U32 len) {
++    PED_T();
+     for (U32 i = 0; i < len; i++, src++, dest++) {
+         writeb(dest, readb(src));
+     }
+@@ -354,6 +366,7 @@ void KMemory::memcpy(void* p, U32 address, U32 len) {
+ }
+ 
+ void KMemory::strcpy(U32 address, const char* str) {
++    PED_T();
+     if (!str) {
+         return;
+     }
+@@ -369,6 +382,7 @@ void KMemory::strcpy(U32 address, const char* str) {
+ }
+ 
+ void KMemory::memset(U32 address, char value, U32 len) {
++    PED_T();
+     performOnMemory(address, len, false, [value] (U8* ram, U32 len) {
+         ::memset(ram, value, len);
+         return true;
+@@ -611,6 +625,7 @@ void KMemory::logPageFault(KThread* thread, U32 address) {
+ }
+ 
+ void KMemory::performOnMemory(U32 address, U32 len, bool readOnly, std::function<bool(U8* ram, U32 len)> callback) {
++    if (!readOnly) { PED_T(); }
+     if (!len) {
+         return;
+     }
+@@ -690,6 +705,7 @@ void KMemory::unlockMemory(U8* lockedPointer) {
+ }
+ 
+ U8* KMemory::lockReadWriteMemory(U32 address, U32 len) {
++    PED_T();
+     U32 pageIndex = address >> K_PAGE_SHIFT;
+     Page* page = data->getPage(pageIndex);
+     U32 offset = address & K_PAGE_MASK;
+@@ -790,7 +806,7 @@ NativeContinuousMemory::~NativeContinuousMemory() {
+     Platform::releaseNativeMemory(p, len);
+ }
+ 
+-U64 KMemory::readq(U32 address) {
++__attribute__((always_inline)) U64 KMemory::readq(U32 address) {
+ #if !defined(UNALIGNED_MEMORY)
+     if ((address & 0xFFF) < 0xFF9) {
+         int index = address >> 12;
+@@ -803,7 +819,7 @@ U64 KMemory::readq(U32 address) {
+     return readd(address) | ((U64)readd(address + 4) << 32);
+ }
+ 
+-U32 KMemory::readd(U32 address) {
++__attribute__((always_inline)) U32 KMemory::readd(U32 address) {
+     if ((address & 0xFFF) < 0xFFD) {
+         int index = address >> 12;
+ #if !defined(UNALIGNED_MEMORY)
+@@ -818,7 +834,7 @@ U32 KMemory::readd(U32 address) {
+     }
+ }
+ 
+-U16 KMemory::readw(U32 address) {
++__attribute__((always_inline)) U16 KMemory::readw(U32 address) {
+     if ((address & 0xFFF) < 0xFFF) {
+         int index = address >> 12;
+ #if !defined(UNALIGNED_MEMORY)
+@@ -832,7 +848,7 @@ U16 KMemory::readw(U32 address) {
+     return readb(address) | (readb(address + 1) << 8);
+ }
+ 
+-U8 KMemory::readb(U32 address) {
++__attribute__((always_inline)) U8 KMemory::readb(U32 address) {
+     int index = address >> 12;
+     MMU& mmu = data->mmu[index];
+     if (mmu.canReadRam) {
+@@ -841,7 +857,8 @@ U8 KMemory::readb(U32 address) {
+     return data->mmu[index].getPage()->readb(&data->mmu[index], address);
+ }
+ 
+-void KMemory::writeq(U32 address, U64 value) {
++__attribute__((always_inline)) void KMemory::writeq(U32 address, U64 value) {
++    PED_J(address, 8);
+ #if !defined(UNALIGNED_MEMORY)
+     if ((address & 0xFFF) < 0xFF9) {
+         int index = address >> 12;
+@@ -855,7 +872,8 @@ void KMemory::writeq(U32 address, U64 value) {
+     writed(address, (U32)value); writed(address + 4, (U32)(value >> 32));
+ }
+ 
+-void KMemory::writed(U32 address, U32 value) {
++__attribute__((always_inline)) void KMemory::writed(U32 address, U32 value) {
++    PED_J(address, 4);
+     if ((address & 0xFFF) < 0xFFD) {
+         int index = address >> 12;
+ #if !defined(UNALIGNED_MEMORY)
+@@ -873,7 +891,8 @@ void KMemory::writed(U32 address, U32 value) {
+     }
+ }
+ 
+-void KMemory::writew(U32 address, U16 value) {
++__attribute__((always_inline)) void KMemory::writew(U32 address, U16 value) {
++    PED_J(address, 2);
+     if ((address & 0xFFF) < 0xFFF) {
+         int index = address >> 12;
+ #if !defined(UNALIGNED_MEMORY)
+@@ -889,7 +908,8 @@ void KMemory::writew(U32 address, U16 value) {
+     }
+ }
+ 
+-void KMemory::writeb(U32 address, U8 value) {
++__attribute__((always_inline)) void KMemory::writeb(U32 address, U8 value) {
++    PED_J(address, 1);
+     int index = address >> 12;
+     MMU& mmu = data->mmu[index];
+     if (mmu.canWriteRam) {
+@@ -900,6 +920,7 @@ void KMemory::writeb(U32 address, U8 value) {
+ }
+ 
+ U8* KMemory::getRamPtr(U32 address, U32 len, bool write, bool futex) {
++    if (write) { PED_T(); }
+     U32 index = address >> K_PAGE_SHIFT;
+     U32 offset = address & K_PAGE_MASK;
+ 
+diff --git a/source/kernel/pedgate.cpp b/source/kernel/pedgate.cpp
+new file mode 100644
+index 0000000..8607fc4
+--- /dev/null
++++ b/source/kernel/pedgate.cpp
+@@ -0,0 +1,92 @@
++/*
++ * PlatformerEd call gate: lets the emulated game hand a few hot loops to code that runs as real
++ * WebAssembly instead of being interpreted one x86 instruction at a time.
++ *
++ * The guest executes "int 0x9a" (Boxedwine's Vulkan gate, unused in the web build) with
++ *   EAX = 0x50454400 + function number,  EDX = guest address of an array of 32-bit arguments
++ * and gets its answer in EAX.  Function 0 answers 0x47444550 so the guest can tell the gate is there.
++ * The loops mirror mod/web/fast.h in the game's repository, which holds the explanation of each.
++ */
++#include "boxedwine.h"
++#include <math.h>
++
++void pedRecordStart(CPU* cpu);
++void pedRecordDump(CPU* cpu);
++U32 pedVerifyStart(CPU* cpu);
++void pedVerifyReport(CPU* cpu);
++void pedVerifyShared(U32 base, U32 len);
++
++extern "C" void pedGate(CPU* cpu) {
++    KMemory* m = cpu->memory;
++    U32 fn = EAX - 0x50454400, a = EDX;
++    switch (fn) {
++    case 0:
++        EAX = 0x47444550;
++        break;
++    case 1: {   // walk an instance list to the first entry whose box touches the rectangle (or is out of date)
++        U32 node = m->readd(a);
++        S32 lx = (S32)m->readd(a + 4), hx = (S32)m->readd(a + 8), ly = (S32)m->readd(a + 12), hy = (S32)m->readd(a + 16);
++        U32 t;
++        for (; node && (t = m->readd(node + 8)) != 0; node = m->readd(node)) {
++            if (m->readb(t + 0x64)) break;
++            if (lx > (S32)m->readd(t + 0xf0) || (S32)m->readd(t + 0xe8) > hx || ly > (S32)m->readd(t + 0xf4) || (S32)m->readd(t + 0xec) > hy) continue;
++            break;
++        }
++        EAX = (node && m->readd(node + 8)) ? node : 0;
++        break;
++    }
++    case 2: {   // is any byte of a pixel mask set inside rows r0..r1, columns c0..c1?
++        U32 mask = m->readd(a), w = m->readd(a + 4);
++        S32 r0 = (S32)m->readd(a + 8), r1 = (S32)m->readd(a + 12), c0 = (S32)m->readd(a + 16), c1 = (S32)m->readd(a + 20);
++        U32 hit = 0;
++        for (S32 r = r0; r <= r1 && !hit; r++) {
++            U32 row = mask + (U32)r * w;
++            for (S32 c = c0; c <= c1; c++) if (m->readb(row + c) == 1) { hit = 1; break; }
++        }
++        EAX = hit;
++        break;
++    }
++    case 3: {   // copy the collision-event table rows whose first object has instances (see fast_events)
++        U32 tab = m->readd(a), runs = m->readd(a + 4), nruns = m->readd(a + 8), state = m->readd(a + 12), small = m->readd(a + 16), pass = m->readd(a + 20);
++        U32 n = 0;
++        for (U32 r = 0; r < nruns; r++) {
++            U32 first = m->readd(runs + r * 4), end = m->readd(runs + r * 4 + 4);
++            U32 row = tab + first * 0x14, obj = m->readd(row + 8), list = m->readd(obj + 0xc4);
++            U32 live = list && m->readd(list + 8);
++            if (pass == 0) m->writeb(state + r, (U8)live);
++            else if (m->readb(state + r) || !live) continue;
++            else m->writeb(state + r, 1);
++            if (!live) continue;
++            for (U32 i = 0, len = (end - first) * 0x14; i < len; i += 4, n += 4) m->writed(small + n, m->readd(row + i));
++        }
++        EAX = n;
++        break;
++    }
++    case 4: {   // the whole collision_rectangle search up to the next instance needing the engine's full test
++        // a[0..8] = self, x1, y1, x2, y2 (float bits), object number, precise, notme, list; a[9] = object, a[10] = node to resume at
++        union { U32 u; float f; } x1, y1, x2, y2;
++        U32 self = m->readd(a), notme = m->readd(a + 28) & 0xff, node = m->readd(a + 40);
++        x1.u = m->readd(a + 4); y1.u = m->readd(a + 8); x2.u = m->readd(a + 12); y2.u = m->readd(a + 16);
++        if (!(x1.f > -1e9f && x1.f < 1e9f && x2.f > -1e9f && x2.f < 1e9f && y1.f > -1e9f && y1.f < 1e9f && y2.f > -1e9f && y2.f < 1e9f)) { EAX = 0xffffffff; break; }
++        S32 lx = (S32)floorf(x1.f < x2.f ? x1.f : x2.f), hx = (S32)floorf(x1.f > x2.f ? x1.f : x2.f);
++        S32 ly = (S32)floorf(y1.f < y2.f ? y1.f : y2.f), hy = (S32)floorf(y1.f > y2.f ? y1.f : y2.f);
++        if (!node) node = m->readd(m->readd(a + 36) + 0xd0);
++        U32 t, found = 0;
++        for (; node && (t = m->readd(node + 8)) != 0; node = m->readd(node)) {
++            if (!m->readb(t + 0x64) &&
++                (lx > (S32)m->readd(t + 0xf0) || (S32)m->readd(t + 0xe8) > hx || ly > (S32)m->readd(t + 0xf4) || (S32)m->readd(t + 0xec) > hy)) continue;
++            if (m->readw(t + 0x68) || (notme && t == self)) continue;      // marked or deactivated
++            found = node; break;
++        }
++        EAX = found;
++        break;
++    }
++    case 10: pedRecordStart(cpu); EAX = 1; break;      // start (or restart) counting block entries of this thread
++    case 11: pedRecordDump(cpu); EAX = 1; break;
++    case 12: EAX = pedVerifyStart(cpu); break;         // verification build: compare every translated block with the interpreter
++    case 13: pedVerifyReport(cpu); EAX = 1; break;
++    case 14: pedVerifyShared(m->readd(a), m->readd(a + 4)); EAX = 1; break;   // memory something outside the emulator reads: never undo writes there     // print how often each block was compared, and any differences       // print the hot blocks for mod/web/boxedwine/genblocks.py
++    default:
++        EAX = 0;
++    }
++}

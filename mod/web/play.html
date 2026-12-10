@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PlatformerEd</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin: 0; background: #0b0c14; color: #c9cbe0; font: 14px/1.5 system-ui, sans-serif; text-align: center; }
+  h1 { font-size: 18px; letter-spacing: .3em; font-weight: 600; margin: 18px 0 10px; }
+  /* the stage shows the top 384x216 of the emulator's 384x256 screen, enlarged in whole steps */
+  #stage { position: relative; margin: 0 auto; overflow: hidden; background: #000; outline: 1px solid #2a2c44; }
+  #stage canvas { position: absolute; left: 0; top: 0; image-rendering: pixelated; }
+  #pedgl { pointer-events: none; }      /* clicks and keys go to the emulator's canvas underneath */
+  #loading, #help { margin: 12px auto; max-width: 46em; }
+  #status { margin-bottom: 6px; }
+  progress { width: 240px; }
+  #output { width: min(96vw, 1152px); height: 9em; background: #000; color: #9a9; border: 1px solid #2a2c44; font: 11px monospace; }
+  kbd { border: 1px solid #44476a; border-radius: 3px; padding: 0 4px; }
+  a { color: #9fa6ff; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<h1>PLATFORMER ED</h1>
+<div id="loading">
+  <figure id="spinner" class="hidden"><div class="spinner"></div></figure>
+  <div id="status">Downloading...</div>
+  <progress value="0" max="100" id="progress"></progress>
+</div>
+<div id="dropzone"><div id="stage">
+  <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="0"></canvas>
+</div></div>
+<p id="help">Click the picture first. Player 1: arrow keys, <kbd>X</kbd> jump, <kbd>Z</kbd> run, <kbd>Enter</kbd> start.
+Player 2 joins with <kbd>2</kbd>: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, <kbd>G</kbd> jump, <kbd>F</kbd> run.<br>
+This is the Windows game running in an emulator in your browser, so it starts slowly and may run slower than the download.
+Emulator: <a href="https://github.com/danoon2/Boxedwine">Boxedwine</a> (GPL v2).</p>
+<details><summary>Technical log</summary><textarea id="output" readonly></textarea></details>
+
+<!-- controls the Boxedwine start-up script expects to find -->
+<div class="hidden">
+  <button id="startbtn" onclick="start()">Start</button>
+  <button id="uploadbtn"></button><input id="upload" type="file" multiple>
+  <button id="downloadbtn"></button>
+  <a id="modalLink" href="#openModal"></a><a id="modalLinkExe" href="#openModalExe"></a>
+  <span id="sound-checkbox"><input type="checkbox" id="soundToggle"></span>
+  <input type="checkbox" id="pointerLock"><input type="checkbox" id="showConsole" checked><input type="checkbox" id="resize">
+  <div id="openModal"><input id="selectedItem"><div id="tree"></div><h3 id="loadStatus"></h3></div>
+  <div id="openModalExe"><a id="openModalExeClick"></a><div id="message"></div><div id="items"></div></div>
+</div>
+<script>
+  // what to run, unless the address already says
+  if (!location.search) history.replaceState(null, '', location.pathname + '?app=ped&p=ped.exe&resolution=384x256&sound=false');
+  // fit the picture: the largest whole multiple of 384x216 that the window has room for
+  function fit() {
+    const k = Math.max(1, Math.floor(Math.min((innerWidth - 16) / 384, (innerHeight - 150) / 216)));
+    const stage = document.getElementById('stage'), em = document.getElementById('canvas'), gl = document.getElementById('pedgl');
+    stage.style.width = 384 * k + 'px'; stage.style.height = 216 * k + 'px';
+    em.style.width = 384 * k + 'px'; em.style.height = 256 * k + 'px';
+    if (gl) { gl.style.width = 384 * k + 'px'; gl.style.height = 216 * k + 'px'; }
+  }
+  addEventListener('resize', fit);
+</script>
+<script src="pedgl.js"></script>
+<script>
+  document.getElementById('stage').appendChild(window.pedglCanvas); fit();
+  document.getElementById('stage').addEventListener('mousedown', () => document.getElementById('canvas').focus());
+</script>
+<script src="boxedwine-shell.js"></script>
+<script async src="boxedwine.js"></script>
+</body>
+</html>

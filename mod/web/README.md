@@ -1,0 +1,102 @@
+# Browser build (experiment)
+
+Runs the unmodified `PlatformerEd.exe` in a web page through
+[Boxedwine](https://github.com/danoon2/Boxedwine)'s WebAssembly build, which
+emulates an x86 CPU, a Linux kernel and Wine. Boxedwine's web build has no
+Direct3D or OpenGL, so the DLLs here stand in for the ones the game needs.
+
+| File | Built as | What it does |
+|---|---|---|
+| `d3d9.c`, `stream.h`, `png.h` | `d3d9.dll` | Direct3D 9 stand-in. With a page listening it passes drawing commands to the page through a ring buffer in memory. Without one it draws on the CPU and shows frames with `BitBlt`. Holds 60 frames a second and keeps the window at the game's own 384x216. |
+| `pedgl.js` | (page script) | Finds the ring buffer in the emulator's memory and replays the commands with WebGL. Holds the Player 2 shader. |
+| `play.html` | `index.html` | The page: Boxedwine's canvas for input, the WebGL canvas over it, enlarged in whole steps. |
+| `d3dx9.c` | `d3dx9_43.dll` | Hands PNG textures to `d3d9.dll`; pretend shader compiler that tags the Player 2 shader. |
+| `fast.h` | part of `d3d9.dll` | Shortcuts patched into the running engine for its hottest collision routines (see below). |
+| `prof.h`, `profile.py` | | Profiling aid: the page samples the emulated instruction pointer; the script tabulates it. |
+| `boxedwine/` | | Optional patch to the emulator itself: call gate and a faster interpreter (own README). |
+| `gdiplus.c` | `gdiplus.dll` | Start-up and shut-down calls only. |
+| `noinput.c` | `xinput1_3.dll`, `dinput8.dll` | "No gamepads connected". |
+| `gen_stubs.py` | `stubs.h` | Interface tables whose unimplemented methods report their name once. |
+| `build.sh`, `mksite.sh`, `serve.py` | | Build the DLLs, assemble the site folder, serve it locally. |
+
+## Build and try
+
+    mod/web/mksite.sh BOXEDWINE/MultiThreaded . SITE     # needs clang, lld, llvm-dlltool, mingw-w64 headers
+    python3 mod/web/serve.py SITE 8379                   # then open http://127.0.0.1:8379/
+
+`BOXEDWINE` is the unpacked `Boxedwine26R1Web.zip` from Boxedwine's releases
+page. `LEVELS="A.json B.json"` chooses which levels go in (default: the
+tutorial). A real web server must send the two headers in Boxedwine's
+`.htaccess`, or the browser refuses the shared memory the emulator needs.
+
+The emulated screen is 384x256, 40 rows taller than the picture, because Wine
+will not let a captioned window be taller than the screen; the page crops it.
+`pedweb.txt` in the bundle tells the DLL to wait for the page before drawing.
+
+The DLLs also work under ordinary Wine (drawing on the CPU), which is the quick
+way to test them:
+
+    WINEDLLOVERRIDES="d3d9,d3dx9_43,gdiplus,xinput1_3,dinput8=n" wine ped.exe
+
+The game refuses to start from a folder under a temp directory ("Please
+extract all files") or without `nsfs.dll` beside it.
+
+## Test switches
+
+A number in `pedtest.txt` beside the exe, bits added together: 1 no drawing,
+2 no 60 fps hold, 4 no copy to the window, 8 time a fixed loop, 16 leave the
+window size alone, 32 profile (browser only), 64 no engine shortcuts, 128 check
+every shortcut's answer against the engine's own routine and count differences. The DLL prints frames per second and per-frame times on
+stderr, which Boxedwine shows in its console box.
+
+## Measured (headless Chromium on a busy 5-core machine, December 2026)
+
+- Emulated CPU: about 30x slower than native for integer loops, about 100x for
+  memory-heavy pixel loops. Boxedwine's web build has no recompiler.
+- With the WebGL bridge: title screen and menus hold 60 frames a second (about
+  12 ms of emulated work a frame).
+- Level `12345678910` (some forty enemies at the start, fewer as they fall off):
+  12-16 frames a second before the engine shortcuts, 24-46 with them (24 at
+  the busiest moment). The game slows down rather than skipping frames.
+- Without the bridge (drawing inside the emulator): 3-11 frames a second in
+  that level, and 80 ms a frame just to show a 768x432 window.
+- Boxedwine crashed once in a level with sound on ("memory access out of
+  bounds"), so the page starts it with `sound=false`: there is no sound yet.
+- Not tried: the level editor's mouse work beyond one click, saving levels,
+  gamepads (stubbed out), Player 2 in the browser, Firefox or Safari.
+
+## Where the time goes, and the engine shortcuts
+
+Boxedwine's web build interprets x86 one instruction at a time (no recompiler),
+at roughly 20 million instructions a second on the test machine. A busy frame
+of this game is about a million instructions, so the only lever is running
+fewer of them.
+
+To see which, set `pedtest.txt` to 32. The game thread then spins briefly with
+marker values in its registers, the page finds the emulated processor's
+registers in the emulator's memory by those markers, and a worker samples the
+instruction pointer about a thousand times a second. `pedProf('reset')` and
+`pedProf('dump')` in the page's console print the samples;
+`profile.py LOG IMAGE.bin` (image from `../unpack.py`) tabulates them by module
+and engine function.
+
+First profile of the heavy level: 94% inside the game's exe, half of it in
+`collision_rectangle` (the engine walks every instance of an object and runs a
+general test on each) and another eighth in the per-frame collision event pass
+and the pixel-mask test. `fast.h` replaces the common case of each with a few
+integer compares and hands everything else to the original code:
+
+| Engine routine | Shortcut |
+|---|---|
+| 7721e0 skeleton lookup | skip when the game has no Spine sprites |
+| 772e20 rectangle vs instance | reject on the bounding box before the general test |
+| 775570 instance vs instance | same |
+| 88f2f0 search behind `collision_rectangle` | rectangle turned into whole numbers once; four integer compares per instance |
+| 8454d0 collision event pass | engine is shown only the table rows whose object has instances |
+| 85c9a0 pixel-mask test | plain scan for unscaled, unrotated sprites |
+
+Each patch is applied only if the bytes at that address match Mario Editor
+v1.4's engine. With `pedtest.txt` = 128 a native run through the heavy level
+compared over a million answers with the engine's own: none differed (the
+event pass is not covered by that check). After the shortcuts the profile is
+flat: no routine is above 4%, so further gains of this kind are small.
