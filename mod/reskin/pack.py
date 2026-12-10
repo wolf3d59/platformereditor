@@ -175,6 +175,7 @@ def reskin_form(form, touched, base):
         o, n = dw.audio[snd["audio"]]
         if any(os.path.exists(os.path.join(OUT, "audio", snd["name"] + e)) for e in (".ogg", ".wav")):
             form[o: o + n] = b"\0" * n; touched.add(base + o, n)
+            touched.add(base + snd["off"] + 4, 4)          # its flags: build.py's loader may change them (Ogg decoded at start -> WAV)
         else: left.append(snd["name"])
     touched.add(base + dw.chunks["AUDO"][0], 4 + 4 * len(dw.audio))    # pointer list (repointed at run time by build.py's loader)
     print("original sounds still inside:", len(left), " ".join(left[:12]) + (" ..." if len(left) > 12 else ""))

@@ -412,6 +412,18 @@ def build(original_image, extra_patches=()):
 # ----------------------------------------------------------------- replacement audio
 AUD_RVA = SEC_RVA + SEC_SIZE     # optional .meaudio section, right after .mepatch
 
+SND_WAV, SND_STREAMED, SND_DECODED = 0x65, 0x66, 0x67     # a sound's flags: embedded WAV / Ogg played as a stream / Ogg decoded when the game starts
+WAV_RATE = 32000
+def as_wav(ogg):
+    """the Ogg file as 16-bit PCM WAV with a bare 44-byte header (decoded once, kept in <audio dir>/wav/)"""
+    import subprocess
+    d = os.path.join(os.path.dirname(ogg), "wav"); os.makedirs(d, exist_ok=True)
+    out = os.path.join(d, os.path.basename(ogg)[:-4] + ".wav")
+    if not os.path.exists(out) or os.path.getmtime(out) < os.path.getmtime(ogg):
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", ogg, "-map_metadata", "-1", "-bitexact", "-ar", str(WAV_RATE),
+                        "-c:a", "pcm_s16le", out], check=True)
+    return open(out, "rb").read()
+
 def audio_section(image, audio_dir):
     """Replacement sounds: <audio_dir>/<sound name>.ogg (or .wav for WAV sounds). Each file goes
     into the .meaudio section as {u32 length, bytes}; the loader repoints that sound's entry in
@@ -432,6 +444,13 @@ def audio_section(image, audio_dir):
         data = open(f, "rb").read()
         old = dw.d[dw.audio[snd["audio"]][0]: dw.audio[snd["audio"]][0] + 4]
         want = b"RIFF" if old == b"RIFF" else b"OggS"
+        if snd["flags"] == SND_DECODED and data[:4] == b"OggS":
+            # The game decodes these sounds in full when it starts (86 of them), which costs a minute or more in
+            # the browser's emulator.  Stored as plain WAV, with the sound's flags saying so, there is nothing to
+            # decode.  Streamed sounds (the music) are left as Ogg.
+            data = as_wav(f); want = b"RIFF"
+            fl = FORM_VA + snd["off"] + 4
+            patches.append((fl, struct.pack("<I", SND_DECODED).hex(), struct.pack("<I", SND_WAV)))
         assert data[:4] == want, f"{f}: the game expects {want.decode()} for this sound"
         while len(blob) % 16: blob.append(0)
         va = IMAGEBASE + AUD_RVA + len(blob)
