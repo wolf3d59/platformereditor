@@ -1,0 +1,129 @@
+index	sound	kind	format	bytes	seconds
+0	snd_titlemusic	music (loop)	ogg	174900	25.9
+1	snd_bonusmusic	music (loop)	ogg	19000	2.3
+2	snd_music_land	music (loop)	ogg	247886	36.7
+3	snd_music_blocks	music (loop)	ogg	160068	26.2
+4	snd_music_athletic	music (loop)	ogg	207546	30.5
+5	snd_music_under	music (loop)	ogg	134440	18.7
+6	snd_music_water	music (loop)	ogg	174420	27.2
+7	snd_music_swim	music (loop)	ogg	147238	25.7
+8	snd_music_forest	music (loop)	ogg	366875	56.0
+9	snd_music_railroad	music (loop)	ogg	134904	18.0
+10	snd_music_road	music (loop)	ogg	324963	44.7
+11	snd_music_safari	music (loop)	ogg	226730	35.7
+12	snd_music_subcon	music (loop)	ogg	334856	43.7
+13	snd_music_subcon_cave	music (loop)	ogg	68892	10.5
+14	snd_music_subcon_boss	music (loop)	ogg	90717	10.1
+15	snd_music_tower	music (loop)	ogg	255874	40.3
+16	snd_music_wine	music (loop)	ogg	235679	30.3
+17	snd_music_yoshi	music (loop)	ogg	265234	39.3
+18	snd_music_factory	music (loop)	ogg	257396	38.3
+19	snd_music_volcano	music (loop)	ogg	322646	42.3
+20	snd_palacemusic	music (loop)	ogg	155434	21.5
+21	snd_music_bonus	music (loop)	ogg	78100	12.1
+22	snd_hammerbattle	music (loop)	ogg	92659	12.7
+23	snd_music_castle	music (loop)	ogg	59046	9.5
+24	snd_music_fort	music (loop)	ogg	118914	21.4
+25	snd_music_ghost	music (loop)	ogg	255454	41.4
+26	snd_music_airship	music (loop)	ogg	147830	23.6
+27	snd_music_boss	music (loop)	ogg	190727	25.9
+28	snd_music_circuit	music (loop)	ogg	232078	32.7
+29	snd_music_choco	music (loop)	ogg	266248	41.0
+30	snd_music_musicbox	music (loop)	ogg	142969	18.7
+31	snd_music_grass	music (loop)	ogg	102430	14.8
+32	snd_music_desert	music (loop)	ogg	32732	4.3
+33	snd_music_beach	music (loop)	ogg	86044	12.7
+34	snd_music_giant	music (loop)	ogg	86045	12.7
+35	snd_music_ground	music (loop)	ogg	39584	6.8
+36	snd_music_sky	music (loop)	ogg	66575	9.4
+37	snd_music_ice	music (loop)	ogg	53939	6.6
+38	snd_music_pipe	music (loop)	ogg	53312	7.9
+39	snd_music_dark	music (loop)	ogg	58208	7.9
+40	snd_music_finalboss	music (loop)	ogg	103548	15.1
+41	snd_bossclear	jingle	ogg	39983	5.2
+42	snd_dead	jingle	ogg	17585	2.4
+43	snd_flagsong	jingle	ogg	47202	6.5
+44	snd_gameover	jingle	ogg	36921	5.7
+45	snd_starman	jingle	ogg	24718	3.0
+46	snd_switchsong	jingle	ogg	90223	12.3
+47	snd_eeegh	voice clip	ogg	6047	0.4
+48	snd_gotcha	voice clip	ogg	10721	0.8
+49	snd_hah	voice clip	ogg	5150	0.2
+50	snd_hello	voice clip	wav	48060	
+51	snd_hoohoo	voice clip	ogg	11090	0.9
+52	snd_jwin	voice clip	ogg	19763	2.2
+53	snd_letsgo	voice clip	ogg	11724	0.9
+54	snd_lucky	voice clip	ogg	10340	0.8
+55	snd_mamamia	voice clip	ogg	22437	2.2
+56	snd_ow	voice clip	ogg	6906	0.5
+57	snd_ya	voice clip	ogg	5215	0.2
+58	snd_yah	voice clip	ogg	5919	0.3
+59	snd_yahoo	voice clip	ogg	25359	2.5
+60	snd_yoshi_happy	mount voice	ogg	8444	0.8
+61	snd_yoshi_hurt	mount voice	ogg	14702	1.8
+62	snd_correct	sfx	ogg	5825	0.4
+63	snd_enterstage	sfx	ogg	11268	1.0
+64	snd_inventory	sfx	ogg	9943	1.0
+65	snd_message	sfx	ogg	8156	0.7
+66	snd_move	sfx	ogg	4336	0.2
+67	snd_openpath	sfx	ogg	6894	0.5
+68	snd_pause	sfx	ogg	7313	0.6
+69	snd_pmeter	sfx	ogg	4234	0.1
+70	snd_whistle	sfx	ogg	8648	0.8
+71	snd_wrong	sfx	ogg	5023	0.3
+72	snd_kick	sfx	ogg	4087	0.1
+73	snd_kick2	sfx	ogg	4223	0.1
+74	snd_kick3	sfx	ogg	4127	0.1
+75	snd_kick4	sfx	ogg	4224	0.1
+76	snd_kick5	sfx	ogg	4219	0.1
+77	snd_kick6	sfx	ogg	4282	0.1
+78	snd_kick7	sfx	ogg	4100	0.1
+79	snd_break	sfx	ogg	9174	0.7
+80	snd_bump	sfx	ogg	4210	0.1
+81	snd_castlebreak	sfx	ogg	10010	0.9
+82	snd_crumble	sfx	ogg	6467	0.4
+83	snd_door	sfx	ogg	12700	1.1
+84	snd_eat	sfx	ogg	6434	0.5
+85	snd_fireball	sfx	ogg	4546	0.1
+86	snd_flagpole	sfx	ogg	12118	1.3
+87	snd_hurt	sfx	ogg	5029	0.3
+88	snd_jump	sfx	ogg	5571	0.3
+89	snd_lick	sfx	ogg	5236	0.3
+90	snd_loseyoshi	sfx	ogg	4552	0.2
+91	snd_pickup	sfx	ogg	5176	0.3
+92	snd_rain	sfx	ogg	11666	1.0
+93	snd_shatter	sfx	ogg	8051	0.8
+94	snd_skid	sfx	ogg	4090	0.1
+95	snd_spin	sfx	ogg	7195	0.4
+96	snd_spinstomp	sfx	ogg	6912	0.6
+97	snd_spit	sfx	ogg	4677	0.3
+98	snd_stomp	sfx	ogg	5712	0.3
+99	snd_stomp2	sfx	ogg	4683	0.3
+100	snd_swim	sfx	ogg	5092	0.3
+101	snd_throw	sfx	ogg	5424	0.3
+102	snd_thunder	sfx	ogg	24046	2.3
+103	snd_warp	sfx	ogg	10611	0.7
+104	snd_blargg	sfx	ogg	8703	0.7
+105	snd_boo	sfx	ogg	6419	0.4
+106	snd_boo2	sfx	ogg	5934	0.5
+107	snd_bowserfall	sfx	ogg	21854	3.1
+108	snd_flames	sfx	ogg	9162	0.9
+109	snd_hammer	sfx	ogg	7690	0.7
+110	snd_magic	sfx	ogg	7745	0.7
+111	snd_podoboo	sfx	ogg	4701	0.2
+112	snd_swooper	sfx	ogg	5977	0.3
+113	snd_thwomp	sfx	ogg	5758	0.4
+114	snd_1up	sfx	ogg	7085	0.5
+115	snd_3up	sfx	ogg	15593	1.5
+116	snd_acecoin	sfx	ogg	7693	0.4
+117	snd_chest	sfx	ogg	4580	0.2
+118	snd_coin	sfx	ogg	5287	0.3
+119	snd_engine	sfx	ogg	4834	0.2
+120	snd_explode	sfx	ogg	7641	0.8
+121	snd_hatch	sfx	ogg	6521	0.5
+122	snd_pop	sfx	ogg	4995	0.2
+123	snd_powerup	sfx	ogg	13675	0.9
+124	snd_spring	sfx	ogg	6721	0.7
+125	snd_sprout	sfx	ogg	6931	0.5
+126	snd_superspring	sfx	ogg	9349	1.1
+127	snd_yoshi	sfx	ogg	6877	0.6

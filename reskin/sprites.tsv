@@ -1,0 +1,933 @@
+index	sprite	category	w	h	frames	new_identity	art_source
+0	spr_mario_big_walk	player	16	32	4	vance_big_walk	DRAW (base body from pack + per-form overlay)
+1	spr_mario_big_jump	player	16	32	1	vance_big_jump	DRAW (base body from pack + per-form overlay)
+2	spr_mario_big_run	player	32	32	4	vance_big_run	DRAW (base body from pack + per-form overlay)
+3	spr_mario_big_runjump	player	32	32	1	vance_big_runjump	DRAW (base body from pack + per-form overlay)
+4	spr_mario_big_skid	player	16	32	1	vance_big_skid	DRAW (base body from pack + per-form overlay)
+5	spr_mario_big_climb	player	16	32	2	vance_big_climb	DRAW (base body from pack + per-form overlay)
+6	spr_mario_big_swim	player	32	32	2	vance_big_swim	DRAW (base body from pack + per-form overlay)
+7	spr_mario_big_hold	player	16	32	4	vance_big_hold	DRAW (base body from pack + per-form overlay)
+8	spr_mario_big_carry	player	16	32	4	vance_big_carry	DRAW (base body from pack + per-form overlay)
+9	spr_mario_big_duck	player	16	32	1	vance_big_duck	DRAW (base body from pack + per-form overlay)
+10	spr_mario_big_goal	player	32	32	1	vance_big_goal	DRAW (base body from pack + per-form overlay)
+11	spr_mario_big_warp	player	16	32	4	vance_big_warp	DRAW (base body from pack + per-form overlay)
+12	spr_mario_big_slide	player	16	32	1	vance_big_slide	DRAW (base body from pack + per-form overlay)
+13	spr_mario_big_kick	player	32	32	1	vance_big_kick	DRAW (base body from pack + per-form overlay)
+14	spr_mario_big_ride	player	16	32	1	vance_big_ride	DRAW (base body from pack + per-form overlay)
+15	spr_mario_fire_walk	player	16	32	4	vance_fire_walk	DRAW (base body from pack + per-form overlay)
+16	spr_mario_fire_jump	player	16	32	1	vance_fire_jump	DRAW (base body from pack + per-form overlay)
+17	spr_mario_fire_run	player	32	32	4	vance_fire_run	DRAW (base body from pack + per-form overlay)
+18	spr_mario_fire_runjump	player	32	32	1	vance_fire_runjump	DRAW (base body from pack + per-form overlay)
+19	spr_mario_fire_skid	player	16	32	1	vance_fire_skid	DRAW (base body from pack + per-form overlay)
+20	spr_mario_fire_climb	player	16	32	2	vance_fire_climb	DRAW (base body from pack + per-form overlay)
+21	spr_mario_fire_swim	player	32	32	2	vance_fire_swim	DRAW (base body from pack + per-form overlay)
+22	spr_mario_fire_hold	player	16	32	4	vance_fire_hold	DRAW (base body from pack + per-form overlay)
+23	spr_mario_fire_carry	player	16	32	4	vance_fire_carry	DRAW (base body from pack + per-form overlay)
+24	spr_mario_fire_duck	player	16	32	1	vance_fire_duck	DRAW (base body from pack + per-form overlay)
+25	spr_mario_fire_goal	player	32	32	1	vance_fire_goal	DRAW (base body from pack + per-form overlay)
+26	spr_mario_fire_warp	player	16	32	4	vance_fire_warp	DRAW (base body from pack + per-form overlay)
+27	spr_mario_fire_shoot	player	16	32	2	vance_fire_shoot	DRAW (base body from pack + per-form overlay)
+28	spr_mario_fire_slide	player	16	32	1	vance_fire_slide	DRAW (base body from pack + per-form overlay)
+29	spr_mario_fire_kick	player	32	32	1	vance_fire_kick	DRAW (base body from pack + per-form overlay)
+30	spr_mario_fire_ride	player	16	32	1	vance_fire_ride	DRAW (base body from pack + per-form overlay)
+31	spr_mario_hammer_walk	player	16	32	4	vance_hammer_walk	DRAW (base body from pack + per-form overlay)
+32	spr_mario_hammer_jump	player	16	32	1	vance_hammer_jump	DRAW (base body from pack + per-form overlay)
+33	spr_mario_hammer_run	player	32	32	4	vance_hammer_run	DRAW (base body from pack + per-form overlay)
+34	spr_mario_hammer_runjump	player	32	32	1	vance_hammer_runjump	DRAW (base body from pack + per-form overlay)
+35	spr_mario_hammer_skid	player	16	32	1	vance_hammer_skid	DRAW (base body from pack + per-form overlay)
+36	spr_mario_hammer_climb	player	16	32	2	vance_hammer_climb	DRAW (base body from pack + per-form overlay)
+37	spr_mario_hammer_swim	player	32	32	2	vance_hammer_swim	DRAW (base body from pack + per-form overlay)
+38	spr_mario_hammer_hold	player	16	32	4	vance_hammer_hold	DRAW (base body from pack + per-form overlay)
+39	spr_mario_hammer_carry	player	16	32	4	vance_hammer_carry	DRAW (base body from pack + per-form overlay)
+40	spr_mario_hammer_duck	player	16	32	1	vance_hammer_duck	DRAW (base body from pack + per-form overlay)
+41	spr_mario_hammer_goal	player	32	32	1	vance_hammer_goal	DRAW (base body from pack + per-form overlay)
+42	spr_mario_hammer_warp	player	16	32	4	vance_hammer_warp	DRAW (base body from pack + per-form overlay)
+43	spr_mario_hammer_shoot	player	16	32	2	vance_hammer_shoot	DRAW (base body from pack + per-form overlay)
+44	spr_mario_hammer_slide	player	16	32	1	vance_hammer_slide	DRAW (base body from pack + per-form overlay)
+45	spr_mario_hammer_kick	player	32	32	1	vance_hammer_kick	DRAW (base body from pack + per-form overlay)
+46	spr_mario_hammer_ride	player	17	32	1	vance_hammer_ride	DRAW (base body from pack + per-form overlay)
+47	spr_mario_leaf_walk	player	32	32	4	vance_moth_walk	DRAW (base body from pack + per-form overlay)
+48	spr_mario_leaf_jump	player	32	33	4	vance_moth_jump	DRAW (base body from pack + per-form overlay)
+49	spr_mario_leaf_run	player	32	32	4	vance_moth_run	DRAW (base body from pack + per-form overlay)
+50	spr_mario_leaf_runjump	player	32	33	4	vance_moth_runjump	DRAW (base body from pack + per-form overlay)
+51	spr_mario_leaf_skid	player	16	32	1	vance_moth_skid	DRAW (base body from pack + per-form overlay)
+52	spr_mario_leaf_climb	player	16	32	2	vance_moth_climb	DRAW (base body from pack + per-form overlay)
+53	spr_mario_leaf_swim	player	32	32	2	vance_moth_swim	DRAW (base body from pack + per-form overlay)
+54	spr_mario_leaf_hold	player	32	32	4	vance_moth_hold	DRAW (base body from pack + per-form overlay)
+55	spr_mario_leaf_carry	player	32	32	4	vance_moth_carry	DRAW (base body from pack + per-form overlay)
+56	spr_mario_leaf_duck	player	32	32	1	vance_moth_duck	DRAW (base body from pack + per-form overlay)
+57	spr_mario_leaf_goal	player	32	32	1	vance_moth_goal	DRAW (base body from pack + per-form overlay)
+58	spr_mario_leaf_warp	player	32	32	4	vance_moth_warp	DRAW (base body from pack + per-form overlay)
+59	spr_mario_leaf_slide	player	16	32	1	vance_moth_slide	DRAW (base body from pack + per-form overlay)
+60	spr_mario_leaf_kick	player	32	32	1	vance_moth_kick	DRAW (base body from pack + per-form overlay)
+61	spr_mario_leaf_ride	player	32	32	1	vance_moth_ride	DRAW (base body from pack + per-form overlay)
+62	spr_mario_leaf_spin	player	32	32	5	vance_moth_spin	DRAW (base body from pack + per-form overlay)
+63	spr_mario_tanooki_walk	player	32	32	4	vance_statue_coat_walk	DRAW (base body from pack + per-form overlay)
+64	spr_mario_tanooki_jump	player	32	33	4	vance_statue_coat_jump	DRAW (base body from pack + per-form overlay)
+65	spr_mario_tanooki_run	player	32	32	4	vance_statue_coat_run	DRAW (base body from pack + per-form overlay)
+66	spr_mario_tanooki_runjump	player	32	33	4	vance_statue_coat_runjump	DRAW (base body from pack + per-form overlay)
+67	spr_mario_tanooki_skid	player	16	32	1	vance_statue_coat_skid	DRAW (base body from pack + per-form overlay)
+68	spr_mario_tanooki_climb	player	16	32	2	vance_statue_coat_climb	DRAW (base body from pack + per-form overlay)
+69	spr_mario_tanooki_swim	player	32	32	2	vance_statue_coat_swim	DRAW (base body from pack + per-form overlay)
+70	spr_mario_tanooki_hold	player	32	32	4	vance_statue_coat_hold	DRAW (base body from pack + per-form overlay)
+71	spr_mario_tanooki_carry	player	32	32	4	vance_statue_coat_carry	DRAW (base body from pack + per-form overlay)
+72	spr_mario_tanooki_duck	player	32	32	1	vance_statue_coat_duck	DRAW (base body from pack + per-form overlay)
+73	spr_mario_tanooki_goal	player	32	32	1	vance_statue_coat_goal	DRAW (base body from pack + per-form overlay)
+74	spr_mario_tanooki_warp	player	32	32	4	vance_statue_coat_warp	DRAW (base body from pack + per-form overlay)
+75	spr_mario_tanooki_slide	player	16	32	1	vance_statue_coat_slide	DRAW (base body from pack + per-form overlay)
+76	spr_mario_tanooki_kick	player	32	32	1	vance_statue_coat_kick	DRAW (base body from pack + per-form overlay)
+77	spr_mario_tanooki_ride	player	32	32	1	vance_statue_coat_ride	DRAW (base body from pack + per-form overlay)
+78	spr_mario_tanooki_spin	player	32	32	5	vance_statue_coat_spin	DRAW (base body from pack + per-form overlay)
+79	spr_statue	player	16	32	1	statue	DRAW (base body from pack + per-form overlay)
+80	spr_mario_frog_walk	player	32	32	4	vance_deep_walk	DRAW (base body from pack + per-form overlay)
+81	spr_mario_frog_jump	player	16	32	1	vance_deep_jump	DRAW (base body from pack + per-form overlay)
+82	spr_mario_frog_climb	player	16	32	2	vance_deep_climb	DRAW (base body from pack + per-form overlay)
+83	spr_mario_frog_swim	player	32	32	4	vance_deep_swim	DRAW (base body from pack + per-form overlay)
+84	spr_mario_frog_swim2	player	16	32	4	vance_deep_swim2	DRAW (base body from pack + per-form overlay)
+85	spr_mario_frog_swim3	player	16	32	4	vance_deep_swim3	DRAW (base body from pack + per-form overlay)
+86	spr_mario_frog_hold	player	16	32	4	vance_deep_hold	DRAW (base body from pack + per-form overlay)
+87	spr_mario_frog_carry	player	16	32	4	vance_deep_carry	DRAW (base body from pack + per-form overlay)
+88	spr_mario_frog_goal	player	32	32	1	vance_deep_goal	DRAW (base body from pack + per-form overlay)
+89	spr_mario_frog_warp	player	16	32	4	vance_deep_warp	DRAW (base body from pack + per-form overlay)
+90	spr_mario_frog_slide	player	16	32	1	vance_deep_slide	DRAW (base body from pack + per-form overlay)
+91	spr_mario_frog_kick	player	32	32	1	vance_deep_kick	DRAW (base body from pack + per-form overlay)
+92	spr_mario_frog_ride	player	16	32	1	vance_deep_ride	DRAW (base body from pack + per-form overlay)
+93	spr_mario_bomb_walk	player	16	32	4	vance_bomb_walk	DRAW (base body from pack + per-form overlay)
+94	spr_mario_bomb_jump	player	16	32	1	vance_bomb_jump	DRAW (base body from pack + per-form overlay)
+95	spr_mario_bomb_run	player	32	32	4	vance_bomb_run	DRAW (base body from pack + per-form overlay)
+96	spr_mario_bomb_runjump	player	32	32	1	vance_bomb_runjump	DRAW (base body from pack + per-form overlay)
+97	spr_mario_bomb_skid	player	16	32	1	vance_bomb_skid	DRAW (base body from pack + per-form overlay)
+98	spr_mario_bomb_climb	player	16	32	2	vance_bomb_climb	DRAW (base body from pack + per-form overlay)
+99	spr_mario_bomb_swim	player	32	32	2	vance_bomb_swim	DRAW (base body from pack + per-form overlay)
+100	spr_mario_bomb_hold	player	16	32	4	vance_bomb_hold	DRAW (base body from pack + per-form overlay)
+101	spr_mario_bomb_carry	player	16	32	4	vance_bomb_carry	DRAW (base body from pack + per-form overlay)
+102	spr_mario_bomb_duck	player	16	32	1	vance_bomb_duck	DRAW (base body from pack + per-form overlay)
+103	spr_mario_bomb_goal	player	32	32	1	vance_bomb_goal	DRAW (base body from pack + per-form overlay)
+104	spr_mario_bomb_warp	player	16	32	4	vance_bomb_warp	DRAW (base body from pack + per-form overlay)
+105	spr_mario_bomb_shoot	player	16	32	2	vance_bomb_shoot	DRAW (base body from pack + per-form overlay)
+106	spr_mario_bomb_slide	player	16	32	1	vance_bomb_slide	DRAW (base body from pack + per-form overlay)
+107	spr_mario_bomb_kick	player	32	32	1	vance_bomb_kick	DRAW (base body from pack + per-form overlay)
+108	spr_mario_bomb_ride	player	16	32	1	vance_bomb_ride	DRAW (base body from pack + per-form overlay)
+109	spr_mario_ice_walk	player	16	32	4	vance_ice_walk	DRAW (base body from pack + per-form overlay)
+110	spr_mario_ice_jump	player	16	32	1	vance_ice_jump	DRAW (base body from pack + per-form overlay)
+111	spr_mario_ice_run	player	32	32	4	vance_ice_run	DRAW (base body from pack + per-form overlay)
+112	spr_mario_ice_runjump	player	32	32	1	vance_ice_runjump	DRAW (base body from pack + per-form overlay)
+113	spr_mario_ice_skid	player	16	32	1	vance_ice_skid	DRAW (base body from pack + per-form overlay)
+114	spr_mario_ice_climb	player	16	32	2	vance_ice_climb	DRAW (base body from pack + per-form overlay)
+115	spr_mario_ice_swim	player	32	32	2	vance_ice_swim	DRAW (base body from pack + per-form overlay)
+116	spr_mario_ice_hold	player	16	32	4	vance_ice_hold	DRAW (base body from pack + per-form overlay)
+117	spr_mario_ice_carry	player	16	32	4	vance_ice_carry	DRAW (base body from pack + per-form overlay)
+118	spr_mario_ice_duck	player	16	32	1	vance_ice_duck	DRAW (base body from pack + per-form overlay)
+119	spr_mario_ice_goal	player	32	32	1	vance_ice_goal	DRAW (base body from pack + per-form overlay)
+120	spr_mario_ice_warp	player	16	32	4	vance_ice_warp	DRAW (base body from pack + per-form overlay)
+121	spr_mario_ice_shoot	player	16	32	2	vance_ice_shoot	DRAW (base body from pack + per-form overlay)
+122	spr_mario_ice_slide	player	16	32	1	vance_ice_slide	DRAW (base body from pack + per-form overlay)
+123	spr_mario_ice_kick	player	32	32	1	vance_ice_kick	DRAW (base body from pack + per-form overlay)
+124	spr_mario_ice_ride	player	16	32	1	vance_ice_ride	DRAW (base body from pack + per-form overlay)
+125	spr_mario_super_walk	player	16	32	4	vance_super_walk	DRAW (base body from pack + per-form overlay)
+126	spr_mario_super_jump	player	16	32	1	vance_super_jump	DRAW (base body from pack + per-form overlay)
+127	spr_mario_super_run	player	32	32	4	vance_super_run	DRAW (base body from pack + per-form overlay)
+128	spr_mario_super_runjump	player	32	32	1	vance_super_runjump	DRAW (base body from pack + per-form overlay)
+129	spr_mario_super_skid	player	16	32	1	vance_super_skid	DRAW (base body from pack + per-form overlay)
+130	spr_mario_super_climb	player	16	32	2	vance_super_climb	DRAW (base body from pack + per-form overlay)
+131	spr_mario_super_swim	player	32	32	2	vance_super_swim	DRAW (base body from pack + per-form overlay)
+132	spr_mario_super_hold	player	16	32	4	vance_super_hold	DRAW (base body from pack + per-form overlay)
+133	spr_mario_super_carry	player	16	32	4	vance_super_carry	DRAW (base body from pack + per-form overlay)
+134	spr_mario_super_duck	player	16	32	1	vance_super_duck	DRAW (base body from pack + per-form overlay)
+135	spr_mario_super_goal	player	32	32	1	vance_super_goal	DRAW (base body from pack + per-form overlay)
+136	spr_mario_super_warp	player	16	32	4	vance_super_warp	DRAW (base body from pack + per-form overlay)
+137	spr_mario_super_shoot	player	16	32	2	vance_super_shoot	DRAW (base body from pack + per-form overlay)
+138	spr_mario_super_slide	player	16	32	1	vance_super_slide	DRAW (base body from pack + per-form overlay)
+139	spr_mario_super_kick	player	32	32	1	vance_super_kick	DRAW (base body from pack + per-form overlay)
+140	spr_mario_super_ride	player	16	32	1	vance_super_ride	DRAW (base body from pack + per-form overlay)
+141	spr_mario_carrot_walk	player	16	32	4	vance_charm_walk	DRAW (base body from pack + per-form overlay)
+142	spr_mario_carrot_jump	player	16	32	2	vance_charm_jump	DRAW (base body from pack + per-form overlay)
+143	spr_mario_carrot_run	player	32	32	4	vance_charm_run	DRAW (base body from pack + per-form overlay)
+144	spr_mario_carrot_runjump	player	32	32	2	vance_charm_runjump	DRAW (base body from pack + per-form overlay)
+145	spr_mario_carrot_skid	player	16	33	1	vance_charm_skid	DRAW (base body from pack + per-form overlay)
+146	spr_mario_carrot_climb	player	16	32	2	vance_charm_climb	DRAW (base body from pack + per-form overlay)
+147	spr_mario_carrot_swim	player	32	32	2	vance_charm_swim	DRAW (base body from pack + per-form overlay)
+148	spr_mario_carrot_hold	player	16	32	4	vance_charm_hold	DRAW (base body from pack + per-form overlay)
+149	spr_mario_carrot_carry	player	16	32	4	vance_charm_carry	DRAW (base body from pack + per-form overlay)
+150	spr_mario_carrot_duck	player	16	32	1	vance_charm_duck	DRAW (base body from pack + per-form overlay)
+151	spr_mario_carrot_goal	player	32	32	1	vance_charm_goal	DRAW (base body from pack + per-form overlay)
+152	spr_mario_carrot_warp	player	16	33	4	vance_charm_warp	DRAW (base body from pack + per-form overlay)
+153	spr_mario_carrot_slide	player	16	32	1	vance_charm_slide	DRAW (base body from pack + per-form overlay)
+154	spr_mario_carrot_kick	player	32	32	1	vance_charm_kick	DRAW (base body from pack + per-form overlay)
+155	spr_mario_carrot_ride	player	16	32	1	vance_charm_ride	DRAW (base body from pack + per-form overlay)
+156	spr_mario_ninja_walk	player	16	32	4	vance_thief_walk	DRAW (base body from pack + per-form overlay)
+157	spr_mario_ninja_jump	player	16	32	1	vance_thief_jump	DRAW (base body from pack + per-form overlay)
+158	spr_mario_ninja_run	player	32	32	4	vance_thief_run	DRAW (base body from pack + per-form overlay)
+159	spr_mario_ninja_runjump	player	32	32	1	vance_thief_runjump	DRAW (base body from pack + per-form overlay)
+160	spr_mario_ninja_skid	player	16	32	1	vance_thief_skid	DRAW (base body from pack + per-form overlay)
+161	spr_mario_ninja_climb	player	16	32	2	vance_thief_climb	DRAW (base body from pack + per-form overlay)
+162	spr_mario_ninja_swim	player	32	32	2	vance_thief_swim	DRAW (base body from pack + per-form overlay)
+163	spr_mario_ninja_hold	player	16	32	4	vance_thief_hold	DRAW (base body from pack + per-form overlay)
+164	spr_mario_ninja_carry	player	16	32	4	vance_thief_carry	DRAW (base body from pack + per-form overlay)
+165	spr_mario_ninja_duck	player	16	32	1	vance_thief_duck	DRAW (base body from pack + per-form overlay)
+166	spr_mario_ninja_goal	player	32	32	1	vance_thief_goal	DRAW (base body from pack + per-form overlay)
+167	spr_mario_ninja_warp	player	16	32	4	vance_thief_warp	DRAW (base body from pack + per-form overlay)
+168	spr_mario_ninja_shoot	player	16	32	2	vance_thief_shoot	DRAW (base body from pack + per-form overlay)
+169	spr_mario_ninja_slide	player	16	32	1	vance_thief_slide	DRAW (base body from pack + per-form overlay)
+170	spr_mario_ninja_kick	player	32	32	1	vance_thief_kick	DRAW (base body from pack + per-form overlay)
+171	spr_mario_ninja_ride	player	16	32	1	vance_thief_ride	DRAW (base body from pack + per-form overlay)
+172	spr_mario_ninja_wallclimb	player	16	32	4	vance_thief_wallclimb	DRAW (base body from pack + per-form overlay)
+173	spr_mario_bee_walk	player	32	32	4	vance_bee_walk	DRAW (base body from pack + per-form overlay)
+174	spr_mario_bee_jump	player	32	32	2	vance_bee_jump	DRAW (base body from pack + per-form overlay)
+175	spr_mario_bee_run	player	32	32	4	vance_bee_run	DRAW (base body from pack + per-form overlay)
+176	spr_mario_bee_runjump	player	32	33	1	vance_bee_runjump	DRAW (base body from pack + per-form overlay)
+177	spr_mario_bee_skid	player	17	32	1	vance_bee_skid	DRAW (base body from pack + per-form overlay)
+178	spr_mario_bee_climb	player	16	32	2	vance_bee_climb	DRAW (base body from pack + per-form overlay)
+179	spr_mario_bee_swim	player	32	32	2	vance_bee_swim	DRAW (base body from pack + per-form overlay)
+180	spr_mario_bee_hold	player	32	32	4	vance_bee_hold	DRAW (base body from pack + per-form overlay)
+181	spr_mario_bee_carry	player	32	32	4	vance_bee_carry	DRAW (base body from pack + per-form overlay)
+182	spr_mario_bee_duck	player	32	32	1	vance_bee_duck	DRAW (base body from pack + per-form overlay)
+183	spr_mario_bee_goal	player	32	32	1	vance_bee_goal	DRAW (base body from pack + per-form overlay)
+184	spr_mario_bee_warp	player	32	32	4	vance_bee_warp	DRAW (base body from pack + per-form overlay)
+185	spr_mario_bee_slide	player	16	32	1	vance_bee_slide	DRAW (base body from pack + per-form overlay)
+186	spr_mario_bee_kick	player	32	32	1	vance_bee_kick	DRAW (base body from pack + per-form overlay)
+187	spr_mario_bee_ride	player	32	32	1	vance_bee_ride	DRAW (base body from pack + per-form overlay)
+188	spr_mario_shell_walk	player	24	32	4	vance_shell_walk	DRAW (base body from pack + per-form overlay)
+189	spr_mario_shell_jump	player	24	32	1	vance_shell_jump	DRAW (base body from pack + per-form overlay)
+190	spr_mario_shell_run	player	32	32	4	vance_shell_run	DRAW (base body from pack + per-form overlay)
+191	spr_mario_shell_runjump	player	32	32	1	vance_shell_runjump	DRAW (base body from pack + per-form overlay)
+192	spr_mario_shell_skid	player	16	32	1	vance_shell_skid	DRAW (base body from pack + per-form overlay)
+193	spr_mario_shell_climb	player	16	32	2	vance_shell_climb	DRAW (base body from pack + per-form overlay)
+194	spr_mario_shell_swim	player	32	32	2	vance_shell_swim	DRAW (base body from pack + per-form overlay)
+195	spr_mario_shell_hold	player	24	32	4	vance_shell_hold	DRAW (base body from pack + per-form overlay)
+196	spr_mario_shell_carry	player	24	32	4	vance_shell_carry	DRAW (base body from pack + per-form overlay)
+197	spr_mario_shell_duck	player	16	32	1	vance_shell_duck	DRAW (base body from pack + per-form overlay)
+198	spr_mario_shell_goal	player	32	32	1	vance_shell_goal	DRAW (base body from pack + per-form overlay)
+199	spr_mario_shell_warp	player	32	32	4	vance_shell_warp	DRAW (base body from pack + per-form overlay)
+200	spr_mario_shell_slide	player	16	32	1	vance_shell_slide	DRAW (base body from pack + per-form overlay)
+201	spr_mario_shell_kick	player	32	32	1	vance_shell_kick	DRAW (base body from pack + per-form overlay)
+202	spr_mario_shell_ride	player	24	32	1	vance_shell_ride	DRAW (base body from pack + per-form overlay)
+203	spr_mario_shell_ducking	player	17	32	2	vance_shell_ducking	DRAW (base body from pack + per-form overlay)
+204	spr_inshell	player	16	16	4	inshell	DRAW (base body from pack + per-form overlay)
+205	spr_mario_penguin_walk	player	32	32	4	vance_frost_walk	DRAW (base body from pack + per-form overlay)
+206	spr_mario_penguin_jump	player	32	33	1	vance_frost_jump	DRAW (base body from pack + per-form overlay)
+207	spr_mario_penguin_run	player	32	32	4	vance_frost_run	DRAW (base body from pack + per-form overlay)
+208	spr_mario_penguin_runjump	player	32	32	1	vance_frost_runjump	DRAW (base body from pack + per-form overlay)
+209	spr_mario_penguin_skid	player	16	32	1	vance_frost_skid	DRAW (base body from pack + per-form overlay)
+210	spr_mario_penguin_climb	player	16	32	2	vance_frost_climb	DRAW (base body from pack + per-form overlay)
+211	spr_mario_penguin_swim	player	32	32	4	vance_frost_swim	DRAW (base body from pack + per-form overlay)
+212	spr_mario_penguin_swim2	player	16	32	4	vance_frost_swim2	DRAW (base body from pack + per-form overlay)
+213	spr_mario_penguin_swim3	player	16	32	4	vance_frost_swim3	DRAW (base body from pack + per-form overlay)
+214	spr_mario_penguin_hold	player	32	32	4	vance_frost_hold	DRAW (base body from pack + per-form overlay)
+215	spr_mario_penguin_carry	player	32	32	4	vance_frost_carry	DRAW (base body from pack + per-form overlay)
+216	spr_mario_penguin_duck	player	16	32	1	vance_frost_duck	DRAW (base body from pack + per-form overlay)
+217	spr_mario_penguin_goal	player	32	32	1	vance_frost_goal	DRAW (base body from pack + per-form overlay)
+218	spr_mario_penguin_warp	player	32	32	4	vance_frost_warp	DRAW (base body from pack + per-form overlay)
+219	spr_mario_penguin_shoot	player	16	32	2	vance_frost_shoot	DRAW (base body from pack + per-form overlay)
+220	spr_mario_penguin_shoot2	player	32	32	2	vance_frost_shoot2	DRAW (base body from pack + per-form overlay)
+221	spr_mario_penguin_slide	player	18	32	1	vance_frost_slide	DRAW (base body from pack + per-form overlay)
+222	spr_mario_penguin_kick	player	32	32	1	vance_frost_kick	DRAW (base body from pack + per-form overlay)
+223	spr_mario_penguin_ride	player	32	32	1	vance_frost_ride	DRAW (base body from pack + per-form overlay)
+224	spr_mario_propeller_walk	player	16	34	4	vance_propeller_walk	DRAW (base body from pack + per-form overlay)
+225	spr_mario_propeller_jump	player	16	34	1	vance_propeller_jump	DRAW (base body from pack + per-form overlay)
+226	spr_mario_propeller_run	player	32	34	4	vance_propeller_run	DRAW (base body from pack + per-form overlay)
+227	spr_mario_propeller_runjump	player	32	34	1	vance_propeller_runjump	DRAW (base body from pack + per-form overlay)
+228	spr_mario_propeller_skid	player	16	34	1	vance_propeller_skid	DRAW (base body from pack + per-form overlay)
+229	spr_mario_propeller_climb	player	16	32	2	vance_propeller_climb	DRAW (base body from pack + per-form overlay)
+230	spr_mario_propeller_swim	player	32	34	2	vance_propeller_swim	DRAW (base body from pack + per-form overlay)
+231	spr_mario_propeller_hold	player	16	34	4	vance_propeller_hold	DRAW (base body from pack + per-form overlay)
+232	spr_mario_propeller_carry	player	16	34	4	vance_propeller_carry	DRAW (base body from pack + per-form overlay)
+233	spr_mario_propeller_duck	player	16	32	1	vance_propeller_duck	DRAW (base body from pack + per-form overlay)
+234	spr_mario_propeller_goal	player	32	34	1	vance_propeller_goal	DRAW (base body from pack + per-form overlay)
+235	spr_mario_propeller_warp	player	16	34	4	vance_propeller_warp	DRAW (base body from pack + per-form overlay)
+236	spr_mario_propeller_slide	player	16	34	1	vance_propeller_slide	DRAW (base body from pack + per-form overlay)
+237	spr_mario_propeller_kick	player	32	34	1	vance_propeller_kick	DRAW (base body from pack + per-form overlay)
+238	spr_mario_propeller_ride	player	16	34	1	vance_propeller_ride	DRAW (base body from pack + per-form overlay)
+239	spr_mario_propeller_fly	player	32	34	4	vance_propeller_fly	DRAW (base body from pack + per-form overlay)
+240	spr_mario_boomerang_walk	player	16	32	4	vance_eyemerang_walk	DRAW (base body from pack + per-form overlay)
+241	spr_mario_boomerang_jump	player	16	32	1	vance_eyemerang_jump	DRAW (base body from pack + per-form overlay)
+242	spr_mario_boomerang_run	player	32	32	4	vance_eyemerang_run	DRAW (base body from pack + per-form overlay)
+243	spr_mario_boomerang_runjump	player	32	32	1	vance_eyemerang_runjump	DRAW (base body from pack + per-form overlay)
+244	spr_mario_boomerang_skid	player	16	32	1	vance_eyemerang_skid	DRAW (base body from pack + per-form overlay)
+245	spr_mario_boomerang_climb	player	16	32	2	vance_eyemerang_climb	DRAW (base body from pack + per-form overlay)
+246	spr_mario_boomerang_swim	player	32	32	2	vance_eyemerang_swim	DRAW (base body from pack + per-form overlay)
+247	spr_mario_boomerang_hold	player	16	32	4	vance_eyemerang_hold	DRAW (base body from pack + per-form overlay)
+248	spr_mario_boomerang_carry	player	16	32	4	vance_eyemerang_carry	DRAW (base body from pack + per-form overlay)
+249	spr_mario_boomerang_duck	player	16	32	1	vance_eyemerang_duck	DRAW (base body from pack + per-form overlay)
+250	spr_mario_boomerang_goal	player	32	32	1	vance_eyemerang_goal	DRAW (base body from pack + per-form overlay)
+251	spr_mario_boomerang_warp	player	16	32	4	vance_eyemerang_warp	DRAW (base body from pack + per-form overlay)
+252	spr_mario_boomerang_shoot	player	16	32	2	vance_eyemerang_shoot	DRAW (base body from pack + per-form overlay)
+253	spr_mario_boomerang_slide	player	16	32	1	vance_eyemerang_slide	DRAW (base body from pack + per-form overlay)
+254	spr_mario_boomerang_kick	player	32	32	1	vance_eyemerang_kick	DRAW (base body from pack + per-form overlay)
+255	spr_mario_boomerang_ride	player	17	32	1	vance_eyemerang_ride	DRAW (base body from pack + per-form overlay)
+256	spr_mario_walljump_walk	player	16	32	4	vance_walljump_walk	DRAW (base body from pack + per-form overlay)
+257	spr_mario_walljump_jump	player	16	32	1	vance_walljump_jump	DRAW (base body from pack + per-form overlay)
+258	spr_mario_walljump_run	player	32	32	4	vance_walljump_run	DRAW (base body from pack + per-form overlay)
+259	spr_mario_walljump_runjump	player	32	32	1	vance_walljump_runjump	DRAW (base body from pack + per-form overlay)
+260	spr_mario_walljump_skid	player	16	32	1	vance_walljump_skid	DRAW (base body from pack + per-form overlay)
+261	spr_mario_walljump_climb	player	16	32	2	vance_walljump_climb	DRAW (base body from pack + per-form overlay)
+262	spr_mario_walljump_swim	player	32	32	2	vance_walljump_swim	DRAW (base body from pack + per-form overlay)
+263	spr_mario_walljump_hold	player	16	32	4	vance_walljump_hold	DRAW (base body from pack + per-form overlay)
+264	spr_mario_walljump_carry	player	16	32	4	vance_walljump_carry	DRAW (base body from pack + per-form overlay)
+265	spr_mario_walljump_duck	player	16	32	1	vance_walljump_duck	DRAW (base body from pack + per-form overlay)
+266	spr_mario_walljump_goal	player	32	32	1	vance_walljump_goal	DRAW (base body from pack + per-form overlay)
+267	spr_mario_walljump_warp	player	16	32	4	vance_walljump_warp	DRAW (base body from pack + per-form overlay)
+268	spr_mario_walljump_slide	player	16	32	1	vance_walljump_slide	DRAW (base body from pack + per-form overlay)
+269	spr_mario_walljump_kick	player	32	32	1	vance_walljump_kick	DRAW (base body from pack + per-form overlay)
+270	spr_mario_walljump_ride	player	16	32	1	vance_walljump_ride	DRAW (base body from pack + per-form overlay)
+271	spr_mario_squirrel_walk	player	32	32	4	vance_kite_walk	DRAW (base body from pack + per-form overlay)
+272	spr_mario_squirrel_jump	player	32	32	1	vance_kite_jump	DRAW (base body from pack + per-form overlay)
+273	spr_mario_squirrel_run	player	32	32	4	vance_kite_run	DRAW (base body from pack + per-form overlay)
+274	spr_mario_squirrel_runjump	player	32	32	1	vance_kite_runjump	DRAW (base body from pack + per-form overlay)
+275	spr_mario_squirrel_skid	player	16	32	1	vance_kite_skid	DRAW (base body from pack + per-form overlay)
+276	spr_mario_squirrel_climb	player	16	32	2	vance_kite_climb	DRAW (base body from pack + per-form overlay)
+277	spr_mario_squirrel_swim	player	32	32	2	vance_kite_swim	DRAW (base body from pack + per-form overlay)
+278	spr_mario_squirrel_hold	player	32	32	4	vance_kite_hold	DRAW (base body from pack + per-form overlay)
+279	spr_mario_squirrel_carry	player	32	32	4	vance_kite_carry	DRAW (base body from pack + per-form overlay)
+280	spr_mario_squirrel_duck	player	32	32	1	vance_kite_duck	DRAW (base body from pack + per-form overlay)
+281	spr_mario_squirrel_goal	player	32	32	1	vance_kite_goal	DRAW (base body from pack + per-form overlay)
+282	spr_mario_squirrel_warp	player	32	32	4	vance_kite_warp	DRAW (base body from pack + per-form overlay)
+283	spr_mario_squirrel_slide	player	32	32	1	vance_kite_slide	DRAW (base body from pack + per-form overlay)
+284	spr_mario_squirrel_kick	player	32	32	1	vance_kite_kick	DRAW (base body from pack + per-form overlay)
+285	spr_mario_squirrel_ride	player	32	32	1	vance_kite_ride	DRAW (base body from pack + per-form overlay)
+286	spr_mario_squirrel_float	player	32	32	2	vance_kite_float	DRAW (base body from pack + per-form overlay)
+287	spr_mario_cloud_walk	player	18	32	4	vance_cloud_walk	DRAW (base body from pack + per-form overlay)
+288	spr_mario_cloud_jump	player	18	32	1	vance_cloud_jump	DRAW (base body from pack + per-form overlay)
+289	spr_mario_cloud_run	player	32	32	4	vance_cloud_run	DRAW (base body from pack + per-form overlay)
+290	spr_mario_cloud_runjump	player	32	32	1	vance_cloud_runjump	DRAW (base body from pack + per-form overlay)
+291	spr_mario_cloud_skid	player	16	32	1	vance_cloud_skid	DRAW (base body from pack + per-form overlay)
+292	spr_mario_cloud_climb	player	16	32	2	vance_cloud_climb	DRAW (base body from pack + per-form overlay)
+293	spr_mario_cloud_swim	player	32	32	2	vance_cloud_swim	DRAW (base body from pack + per-form overlay)
+294	spr_mario_cloud_hold	player	16	32	4	vance_cloud_hold	DRAW (base body from pack + per-form overlay)
+295	spr_mario_cloud_carry	player	18	32	4	vance_cloud_carry	DRAW (base body from pack + per-form overlay)
+296	spr_mario_cloud_duck	player	16	32	1	vance_cloud_duck	DRAW (base body from pack + per-form overlay)
+297	spr_mario_cloud_goal	player	32	32	1	vance_cloud_goal	DRAW (base body from pack + per-form overlay)
+298	spr_mario_cloud_warp	player	16	32	4	vance_cloud_warp	DRAW (base body from pack + per-form overlay)
+299	spr_mario_cloud_slide	player	18	32	1	vance_cloud_slide	DRAW (base body from pack + per-form overlay)
+300	spr_mario_cloud_kick	player	32	32	1	vance_cloud_kick	DRAW (base body from pack + per-form overlay)
+301	spr_mario_cloud_ride	player	18	32	1	vance_cloud_ride	DRAW (base body from pack + per-form overlay)
+302	spr_mario_rock_walk	player	16	32	4	vance_rock_walk	DRAW (base body from pack + per-form overlay)
+303	spr_mario_rock_jump	player	16	32	1	vance_rock_jump	DRAW (base body from pack + per-form overlay)
+304	spr_mario_rock_run	player	32	32	4	vance_rock_run	DRAW (base body from pack + per-form overlay)
+305	spr_mario_rock_runjump	player	32	32	1	vance_rock_runjump	DRAW (base body from pack + per-form overlay)
+306	spr_mario_rock_skid	player	16	32	1	vance_rock_skid	DRAW (base body from pack + per-form overlay)
+307	spr_mario_rock_climb	player	16	32	2	vance_rock_climb	DRAW (base body from pack + per-form overlay)
+308	spr_mario_rock_swim	player	32	32	2	vance_rock_swim	DRAW (base body from pack + per-form overlay)
+309	spr_mario_rock_hold	player	16	32	4	vance_rock_hold	DRAW (base body from pack + per-form overlay)
+310	spr_mario_rock_carry	player	16	32	4	vance_rock_carry	DRAW (base body from pack + per-form overlay)
+311	spr_mario_rock_duck	player	16	32	1	vance_rock_duck	DRAW (base body from pack + per-form overlay)
+312	spr_mario_rock_goal	player	32	32	1	vance_rock_goal	DRAW (base body from pack + per-form overlay)
+313	spr_mario_rock_warp	player	16	32	4	vance_rock_warp	DRAW (base body from pack + per-form overlay)
+314	spr_mario_rock_slide	player	16	32	1	vance_rock_slide	DRAW (base body from pack + per-form overlay)
+315	spr_mario_rock_kick	player	32	32	1	vance_rock_kick	DRAW (base body from pack + per-form overlay)
+316	spr_mario_rock_ride	player	16	32	1	vance_rock_ride	DRAW (base body from pack + per-form overlay)
+317	spr_mario_rock_roll	player	44	44	7	vance_rock_roll	DRAW (base body from pack + per-form overlay)
+318	spr_mario_pyre_walk	player	16	32	4	vance_pyre_walk	DRAW (base body from pack + per-form overlay)
+319	spr_mario_pyre_jump	player	16	32	1	vance_pyre_jump	DRAW (base body from pack + per-form overlay)
+320	spr_mario_pyre_run	player	32	32	4	vance_pyre_run	DRAW (base body from pack + per-form overlay)
+321	spr_mario_pyre_runjump	player	32	32	1	vance_pyre_runjump	DRAW (base body from pack + per-form overlay)
+322	spr_mario_pyre_skid	player	16	32	1	vance_pyre_skid	DRAW (base body from pack + per-form overlay)
+323	spr_mario_pyre_climb	player	16	32	2	vance_pyre_climb	DRAW (base body from pack + per-form overlay)
+324	spr_mario_pyre_swim	player	32	32	2	vance_pyre_swim	DRAW (base body from pack + per-form overlay)
+325	spr_mario_pyre_hold	player	16	32	4	vance_pyre_hold	DRAW (base body from pack + per-form overlay)
+326	spr_mario_pyre_carry	player	16	32	4	vance_pyre_carry	DRAW (base body from pack + per-form overlay)
+327	spr_mario_pyre_duck	player	16	32	1	vance_pyre_duck	DRAW (base body from pack + per-form overlay)
+328	spr_mario_pyre_goal	player	32	32	1	vance_pyre_goal	DRAW (base body from pack + per-form overlay)
+329	spr_mario_pyre_warp	player	16	32	4	vance_pyre_warp	DRAW (base body from pack + per-form overlay)
+330	spr_mario_pyre_shoot	player	16	32	2	vance_pyre_shoot	DRAW (base body from pack + per-form overlay)
+331	spr_mario_pyre_slide	player	16	32	1	vance_pyre_slide	DRAW (base body from pack + per-form overlay)
+332	spr_mario_pyre_kick	player	32	32	1	vance_pyre_kick	DRAW (base body from pack + per-form overlay)
+333	spr_mario_pyre_ride	player	16	32	1	vance_pyre_ride	DRAW (base body from pack + per-form overlay)
+334	spr_mario_swooper_walk	player	32	32	4	vance_bat_walk	DRAW (base body from pack + per-form overlay)
+335	spr_mario_swooper_jump	player	32	32	1	vance_bat_jump	DRAW (base body from pack + per-form overlay)
+336	spr_mario_swooper_run	player	32	32	4	vance_bat_run	DRAW (base body from pack + per-form overlay)
+337	spr_mario_swooper_runjump	player	32	32	1	vance_bat_runjump	DRAW (base body from pack + per-form overlay)
+338	spr_mario_swooper_skid	player	16	32	1	vance_bat_skid	DRAW (base body from pack + per-form overlay)
+339	spr_mario_swooper_climb	player	16	32	2	vance_bat_climb	DRAW (base body from pack + per-form overlay)
+340	spr_mario_swooper_swim	player	32	32	2	vance_bat_swim	DRAW (base body from pack + per-form overlay)
+341	spr_mario_swooper_hold	player	32	32	4	vance_bat_hold	DRAW (base body from pack + per-form overlay)
+342	spr_mario_swooper_carry	player	32	32	4	vance_bat_carry	DRAW (base body from pack + per-form overlay)
+343	spr_mario_swooper_duck	player	32	32	1	vance_bat_duck	DRAW (base body from pack + per-form overlay)
+344	spr_mario_swooper_goal	player	32	32	1	vance_bat_goal	DRAW (base body from pack + per-form overlay)
+345	spr_mario_swooper_warp	player	32	32	4	vance_bat_warp	DRAW (base body from pack + per-form overlay)
+346	spr_mario_swooper_slide	player	32	32	1	vance_bat_slide	DRAW (base body from pack + per-form overlay)
+347	spr_mario_swooper_kick	player	32	32	1	vance_bat_kick	DRAW (base body from pack + per-form overlay)
+348	spr_mario_swooper_ride	player	32	32	1	vance_bat_ride	DRAW (base body from pack + per-form overlay)
+349	spr_mario_swooper_flap	player	32	32	2	vance_bat_flap	DRAW (base body from pack + per-form overlay)
+350	spr_mario_karate_walk	player	32	32	4	vance_boxing_walk	DRAW (base body from pack + per-form overlay)
+351	spr_mario_karate_jump	player	32	32	1	vance_boxing_jump	DRAW (base body from pack + per-form overlay)
+352	spr_mario_karate_run	player	32	32	4	vance_boxing_run	DRAW (base body from pack + per-form overlay)
+353	spr_mario_karate_runjump	player	32	32	1	vance_boxing_runjump	DRAW (base body from pack + per-form overlay)
+354	spr_mario_karate_skid	player	18	32	1	vance_boxing_skid	DRAW (base body from pack + per-form overlay)
+355	spr_mario_karate_climb	player	16	32	2	vance_boxing_climb	DRAW (base body from pack + per-form overlay)
+356	spr_mario_karate_swim	player	32	32	2	vance_boxing_swim	DRAW (base body from pack + per-form overlay)
+357	spr_mario_karate_hold	player	32	32	4	vance_boxing_hold	DRAW (base body from pack + per-form overlay)
+358	spr_mario_karate_carry	player	32	32	4	vance_boxing_carry	DRAW (base body from pack + per-form overlay)
+359	spr_mario_karate_duck	player	32	32	1	vance_boxing_duck	DRAW (base body from pack + per-form overlay)
+360	spr_mario_karate_goal	player	32	32	1	vance_boxing_goal	DRAW (base body from pack + per-form overlay)
+361	spr_mario_karate_warp	player	32	32	4	vance_boxing_warp	DRAW (base body from pack + per-form overlay)
+362	spr_mario_karate_slide	player	32	32	1	vance_boxing_slide	DRAW (base body from pack + per-form overlay)
+363	spr_mario_karate_kick	player	32	32	1	vance_boxing_kick	DRAW (base body from pack + per-form overlay)
+364	spr_mario_karate_ride	player	32	32	1	vance_boxing_ride	DRAW (base body from pack + per-form overlay)
+365	spr_mario_karate_melee	player	32	32	6	vance_boxing_melee	DRAW (base body from pack + per-form overlay)
+366	spr_mario_crown_walk	player	32	32	2	vance_widow_walk	DRAW (base body from pack + per-form overlay)
+367	spr_mario_crown_jump	player	32	32	1	vance_widow_jump	DRAW (base body from pack + per-form overlay)
+368	spr_mario_crown_run	player	32	32	4	vance_widow_run	DRAW (base body from pack + per-form overlay)
+369	spr_mario_crown_runjump	player	32	32	1	vance_widow_runjump	DRAW (base body from pack + per-form overlay)
+370	spr_mario_crown_skid	player	32	32	1	vance_widow_skid	DRAW (base body from pack + per-form overlay)
+371	spr_mario_crown_climb	player	32	34	2	vance_widow_climb	DRAW (base body from pack + per-form overlay)
+372	spr_mario_crown_swim	player	32	32	2	vance_widow_swim	DRAW (base body from pack + per-form overlay)
+373	spr_mario_crown_hold	player	32	32	2	vance_widow_hold	DRAW (base body from pack + per-form overlay)
+374	spr_mario_crown_carry	player	32	32	2	vance_widow_carry	DRAW (base body from pack + per-form overlay)
+375	spr_mario_crown_duck	player	32	32	1	vance_widow_duck	DRAW (base body from pack + per-form overlay)
+376	spr_mario_crown_goal	player	36	33	1	vance_widow_goal	DRAW (base body from pack + per-form overlay)
+377	spr_mario_crown_warp	player	32	32	4	vance_widow_warp	DRAW (base body from pack + per-form overlay)
+378	spr_mario_crown_slide	player	32	32	1	vance_widow_slide	DRAW (base body from pack + per-form overlay)
+379	spr_mario_crown_kick	player	32	32	1	vance_widow_kick	DRAW (base body from pack + per-form overlay)
+380	spr_mario_crown_ride	player	32	32	1	vance_widow_ride	DRAW (base body from pack + per-form overlay)
+381	spr_mario_crown_fall	player	32	34	2	vance_widow_fall	DRAW (base body from pack + per-form overlay)
+382	spr_mario_crown_float	player	32	35	4	vance_widow_float	DRAW (base body from pack + per-form overlay)
+383	spr_mario_dead	player	16	16	1	vance_dead	DRAW (base body from pack + per-form overlay)
+384	spr_mario_pull	player	16	32	25	vance_pull	DRAW (base body from pack + per-form overlay)
+385	spr_smallmask	mask	10	16	1	smallmask	KEEP (collision shape, never drawn)
+386	spr_bigmask	mask	10	27	1	bigmask	KEEP (collision shape, never drawn)
+387	spr_qblock	block	16	16	4	mystery_block	PACK?
+388	spr_qblock_empty	block	16	16	1	mystery_block_empty	PACK?
+389	spr_qblock_triple	block	48	16	2	mystery_block_triple	PACK?
+390	spr_qblock_spiked	block	32	32	4	mystery_block_spiked	PACK?
+391	spr_qblock_winged	block	38	26	4	mystery_block_winged	PACK?
+392	spr_qblock_large	block	32	32	2	mystery_block_large	PACK?
+393	spr_flowerblock	block	16	16	1	sigilblock	PACK?
+394	spr_hammerblock	block	16	16	1	hammerblock	PACK?
+395	spr_boomerangblock	block	16	16	1	eyemerangblock	PACK?
+396	spr_leafblock	block	16	16	1	mothblock	PACK?
+397	spr_starblock	block	16	16	1	starblock	PACK?
+398	spr_bombblock	block	16	16	1	bombblock	PACK?
+399	spr_shellblock	block	16	16	1	shellblock	PACK?
+400	spr_switchblock	block	16	16	1	switchblock	PACK?
+401	spr_kuriboblock	block	16	16	1	ghoulblock	PACK?
+402	spr_femaleblock	block	16	16	1	veil_block	PACK?
+403	spr_brick	block	16	16	4	brick	PACK?
+404	spr_bluebrick	block	16	16	4	bluebrick	PACK?
+405	spr_bluebrick_th	block	16	16	4	bluebrick_th	PACK?
+406	spr_redbrick	block	16	16	4	redbrick	PACK?
+407	spr_redbrick_th	block	16	16	4	redbrick_th	PACK?
+408	spr_greenbrick	block	16	16	4	greenbrick	PACK?
+409	spr_greenbrick_th	block	16	16	4	greenbrick_th	PACK?
+410	spr_bombbrick	block	16	16	4	bombbrick	PACK?
+411	spr_bombbrick_th	block	16	16	4	bombbrick_th	PACK?
+412	spr_flipblock	block	16	16	4	flipblock	PACK?
+413	spr_noteblock	block	16	16	4	bell_block	PACK?
+414	spr_noteblock_yellow	block	16	16	4	bell_block_yellow	PACK?
+415	spr_noteblock_warp	block	16	16	4	bell_block_warp	PACK?
+416	spr_messageblock	block	16	16	1	messageblock	PACK?
+417	spr_block_pow	block	16	16	4	block_bam	PACK?
+418	spr_viewblock	block	16	16	36	viewblock	PACK?
+419	spr_viewblock_em	block	16	16	1	viewblock_em	PACK?
+420	spr_onoffblock	block	16	16	2	onoffblock	PACK?
+421	spr_onoffplatform	block	16	16	1	onoffplatform	PACK?
+422	spr_block_bump	block	16	16	1	block_bump	PACK?
+423	spr_shard	block	8	8	1	shard	PACK?
+424	spr_shard_th	block	8	8	6	shard_th	PACK?
+425	spr_shard_g	block	8	8	1	shard_g	PACK?
+426	spr_shard_y	block	8	8	1	shard_y	PACK?
+427	spr_shard_m	block	8	8	1	shard_m	PACK?
+428	spr_shard_rock	block	16	16	1	shard_rock	PACK?
+429	spr_beanstalk	block	16	16	2	beanstalk	PACK?
+430	spr_vine	block	16	16	4	vine	PACK?
+431	spr_goomba	enemy	16	16	2	ghoul	PACK?
+432	spr_goomba_sq	enemy	16	16	1	ghoul_sq	PACK?
+433	spr_paragoomba	enemy	32	32	2	wing_ghoul	PACK?
+434	spr_paragoomba2	enemy	32	32	4	wing_ghoul2	PACK?
+435	spr_bubblegoomba	enemy	32	32	2	bubbleghoul	PACK?
+436	spr_roundgoomba	enemy	16	16	2	lurker	PACK?
+437	spr_roundgoomba_hold	enemy	16	16	2	lurker_hold	PACK?
+438	spr_roundgoomba_parachute	enemy	32	32	4	lurker_parachute	PACK?
+439	spr_kuribohead	enemy	16	8	7	ghoulhead	PACK?
+440	spr_koopa	enemy	16	32	2	snail	DRAW
+441	spr_shell	enemy	16	16	4	shell	DRAW
+442	spr_shell_down	enemy	16	16	4	shell_down	PACK?
+443	spr_koopa_red	enemy	16	32	2	snail_red	DRAW
+444	spr_shell_red	enemy	16	16	4	shell_red	DRAW
+445	spr_shell_red_down	enemy	16	16	4	shell_red_down	PACK?
+446	spr_koopa_hyper	enemy	16	32	2	snail_hyper	DRAW
+447	spr_shell_hyper	enemy	16	16	4	shell_hyper	DRAW
+448	spr_shell_hyper_down	enemy	16	16	4	shell_hyper_down	PACK?
+449	spr_parakoopa	enemy	16	32	4	wingsnail	PACK?
+450	spr_parakoopa_red	enemy	16	32	4	wingsnail_red	PACK?
+451	spr_parakoopa_hyper	enemy	16	32	4	wingsnail_hyper	PACK?
+452	spr_rex	enemy	32	32	2	imp	PACK?
+453	spr_rex2	enemy	16	16	2	imp2	PACK?
+454	spr_rex_sq	enemy	16	16	1	imp_sq	PACK?
+455	spr_spike	enemy	16	16	2	spike	PACK?
+456	spr_spike_throw	enemy	16	16	3	spike_throw	PACK?
+457	spr_spikeball	enemy	16	16	2	spikeball	PACK?
+458	spr_hoopster	enemy	16	16	2	tick	PACK?
+459	spr_ninji_red	enemy	16	16	2	fiend_red	PACK?
+460	spr_wiggler	enemy	16	24	4	crawler	DRAW
+461	spr_wiggler_body	enemy	13	17	4	crawler_body	DRAW
+462	spr_wiggler_flower	enemy	8	9	1	crawler_sigil	DRAW
+463	spr_wiggler_mad	enemy	16	16	4	crawler_mad	DRAW
+464	spr_wiggler_madbody	enemy	13	17	4	crawler_madbody	DRAW
+465	spr_buzzybeetle	enemy	16	16	2	iron_beetle	PACK?
+466	spr_shell_buzzy	enemy	16	16	4	shell_iron_beetle	PACK?
+467	spr_shell_buzzy_down	enemy	16	16	4	shell_iron_beetle_down	PACK?
+468	spr_spiney	enemy	16	16	2	briar	DRAW
+469	spr_spiney_dead	enemy	16	16	4	briar_dead	DRAW
+470	spr_piranhaplant	enemy	16	32	2	tendril	DRAW
+471	spr_piranhaplant_side	enemy	32	16	2	tendril_side	DRAW
+472	spr_piranhaplant_red	enemy	16	32	2	tendril_red	DRAW
+473	spr_piranhaplant_side_red	enemy	32	16	2	tendril_side_red	DRAW
+474	spr_piranhaplant_short	enemy	16	25	2	tendril_short	DRAW
+475	spr_jumppiranha	enemy	16	21	4	jumptendril	DRAW
+476	spr_jumppiranha_red	enemy	16	21	4	jumptendril_red	DRAW
+477	spr_firepiranha	enemy	18	32	8	firetendril	PACK?
+478	spr_firepiranha_side	enemy	32	18	8	firetendril_side	PACK?
+479	spr_firepiranha_red	enemy	18	32	8	firetendril_red	PACK?
+480	spr_firepiranga_side_red	enemy	32	18	8	fire_tendril_side_red	PACK?
+481	spr_walkpiranha	enemy	16	32	2	walktendril	DRAW
+482	spr_walkpiranha2	enemy	16	32	2	walktendril2	DRAW
+483	spr_swooper	enemy	16	16	1	bat	PACK?
+484	spr_swooper_fly	enemy	16	16	2	bat_fly	PACK?
+485	spr_busterbeetle	enemy	16	16	2	heaver_beetle	PACK?
+486	spr_busterbeetle_throw	enemy	16	16	1	heaver_beetle_throw	PACK?
+487	spr_nokobon	enemy	16	16	2	bombug	PACK?
+488	spr_nokobon_bomb	enemy	16	16	4	bombug_bomb	PACK?
+489	spr_spiketop	enemy	16	16	2	spikebug	PACK?
+490	spr_spiketop_turn	enemy	16	16	1	spikebug_turn	PACK?
+491	spr_blargg	enemy	46	32	2	magmaw	DRAW
+492	spr_blargg_eye	enemy	17	16	2	magmaw_eye	PACK?
+493	spr_urchin	enemy	32	32	4	urchin	PACK?
+494	spr_cheepcheep	enemy	16	16	2	gulper	DRAW
+495	spr_greencheep	enemy	16	16	2	greengulper	DRAW
+496	spr_spikedcheep	enemy	16	16	2	spikedgulper	PACK?
+497	spr_torpedolaunch	enemy	32	32	1	torpedolaunch	DRAW
+498	spr_torpedoglove	enemy	32	32	2	torpedoglove	DRAW
+499	spr_torpedoted	enemy	32	16	2	torpedo	DRAW
+500	spr_ripvanfish_sleep	enemy	16	16	2	sleeper_eel_sleep	DRAW
+501	spr_ripvanfish	enemy	16	16	2	sleeper_eel	DRAW
+502	spr_porchupuffer	enemy	32	32	2	puffer	DRAW
+503	spr_lavalotus	enemy	32	32	2	lava_bloom	PACK?
+504	spr_lavalotus_spit	enemy	32	32	1	lava_bloom_spit	PACK?
+505	spr_lavalotusball	enemy	8	8	2	lava_bloomball	PACK?
+506	spr_fishbone	enemy	24	16	3	bonefish	PACK?
+507	spr_blooper	enemy	16	16	2	squid	PACK?
+508	spr_nipper	enemy	16	16	2	biter	DRAW
+509	spr_nipper_jump	enemy	16	16	2	biter_jump	DRAW
+510	spr_montymole_dirt	enemy	16	16	2	grave_mole_dirt	PACK?
+511	spr_montymole_dirt2	enemy	16	16	2	grave_mole_dirt2	PACK?
+512	spr_montymole_jump	enemy	16	16	2	grave_mole_jump	PACK?
+513	spr_montymole	enemy	16	16	2	grave_mole	PACK?
+514	spr_lakitu	enemy	16	32	2	nimbus	DRAW
+515	spr_lakitu_throw	enemy	16	32	4	nimbus_throw	DRAW
+516	spr_lakitu_egg	enemy	16	16	2	nimbus_egg	DRAW
+517	spr_lakitu_ball	enemy	16	16	2	nimbus_ball	PACK?
+518	spr_vulcanolotus	enemy	32	16	28	volcano_bloom	DRAW
+519	spr_lotusball	enemy	8	8	2	bloomball	PACK?
+520	spr_dinotorch	enemy	16	16	2	torch_newt	PACK?
+521	spr_dinotorch_blow	enemy	16	16	2	torch_newt_blow	PACK?
+522	spr_dinotorch_sq	enemy	16	16	1	torch_newt_sq	PACK?
+523	spr_dinoflame_start	enemy	16	48	6	newt_flame_start	PACK?
+524	spr_dinoflame	enemy	16	48	2	newt_flame	PACK?
+525	spr_dinoflame_stleft	enemy	48	16	6	newt_flame_stleft	PACK?
+526	spr_dinoflame_left	enemy	48	16	2	newt_flame_left	PACK?
+527	spr_goomba_brick	enemy	16	19	6	ghoul_brick	PACK?
+528	spr_microgoomba	enemy	8	8	1	microghoul	PACK?
+529	spr_firesnake	enemy	16	16	2	firesnake	PACK?
+530	spr_firesnake_part	enemy	16	16	2	firesnake_part	PACK?
+531	spr_angrysun	enemy	32	32	1	mad_moon	DRAW
+532	spr_pokey	enemy	16	16	2	totem	PACK?
+533	spr_boo	enemy	16	16	2	eye	PACK?
+534	spr_bigboo	enemy	64	64	2	bigeye	PACK?
+535	spr_stretchboo	enemy	16	16	6	stretcheye	PACK?
+536	spr_blockboo	enemy	16	16	3	blockeye	PACK?
+537	spr_eerie	enemy	16	16	2	shade	PACK?
+538	spr_drybones	enemy	16	32	2	skeleton	PACK?
+539	spr_drybones_crumble	enemy	32	32	2	skeleton_crumble	PACK?
+540	spr_bonybeetle	enemy	16	16	2	bone_beetle	PACK?
+541	spr_bonybeetle_hide	enemy	16	16	2	bone_beetle_hide	PACK?
+542	spr_bonybeetle_crumble	enemy	32	16	2	bone_beetle_crumble	PACK?
+543	spr_podoboo	enemy	16	16	3	cinder	DRAW
+544	spr_thwomp	enemy	32	32	2	idol	DRAW
+545	spr_thwimp	enemy	16	16	1	idolet	DRAW
+546	spr_netkoopa	enemy	16	32	2	netsnail	DRAW
+547	spr_netkoopa2	enemy	16	32	2	netsnail2	DRAW
+548	spr_netkoopaturn	enemy	16	32	2	netsnailturn	DRAW
+549	spr_netkoopa_red	enemy	16	32	2	netsnail_red	DRAW
+550	spr_netkoopa_hyper	enemy	16	32	2	netsnail_hyper	DRAW
+551	spr_spark	enemy	16	16	3	spark	DRAW
+552	spr_giantspark	enemy	32	32	3	giantspark	DRAW
+553	spr_phanto	enemy	16	16	1	mask	DRAW
+554	spr_rotodisc	enemy	16	16	3	orbiter	DRAW
+555	spr_grinder	enemy	32	32	2	grinder	PACK?
+556	spr_ballnchain	enemy	32	32	2	ballnchain	PACK?
+557	spr_magikoopa	enemy	24	32	2	warlock	DRAW
+558	spr_magic	enemy	16	16	4	magic	DRAW
+559	spr_podoboo_bounce	enemy	16	16	2	cinder_bounce	DRAW
+560	spr_giantspike	enemy	48	400	1	giantspike	PACK?
+561	spr_bowserstatue	enemy	24	24	1	dagonstatue	DRAW
+562	spr_bowserstatue_fire	enemy	16	8	2	dagonstatue_fire	PACK?
+563	spr_bowserstatue_gold	enemy	24	32	2	dagonstatue_gold	DRAW
+564	spr_mechakoopa	enemy	26	24	4	clocksnail	DRAW
+565	spr_mechakoopa_hold	enemy	26	16	1	clocksnail_hold	DRAW
+566	spr_bobomb	enemy	16	16	2	keg	PACK?
+567	spr_bobomb_hold	enemy	16	16	6	keg_hold	PACK?
+568	spr_bobomb_parachute	enemy	32	32	4	keg_parachute	PACK?
+569	spr_bulletbill	enemy	16	16	4	slug	PACK?
+570	spr_bulletbill_side	enemy	16	16	1	slug_side	PACK?
+571	spr_bulletbill_diagonal	enemy	16	16	4	slug_diagonal	PACK?
+572	spr_banzaibill	enemy	64	64	1	giant_slug	PACK?
+573	spr_diacannon	enemy	16	16	4	diacannon	PACK?
+574	spr_cannonball	enemy	16	16	1	cannonball	PACK?
+575	spr_largeball	enemy	32	32	1	largeball	PACK?
+576	spr_sidecannon	enemy	32	32	2	sidecannon	PACK?
+577	spr_quadcannon	enemy	32	32	2	quadcannon	PACK?
+578	spr_engine_start	enemy	32	16	3	engine_start	PACK?
+579	spr_engine	enemy	48	16	2	engine	DRAW
+580	spr_engine2_start	enemy	32	16	3	engine2_start	PACK?
+581	spr_engine2	enemy	48	16	2	engine2	DRAW
+582	spr_vengine_start	enemy	16	32	3	vengine_start	PACK?
+583	spr_vengine	enemy	16	48	2	vengine	DRAW
+584	spr_vengine2_start	enemy	16	32	3	vengine2_start	PACK?
+585	spr_vengine2	enemy	16	48	2	vengine2	DRAW
+586	spr_cannonbomb	enemy	16	16	2	cannonbomb	PACK?
+587	spr_cannonbomb2	enemy	16	16	3	cannonbomb2	PACK?
+588	spr_rockywrench	enemy	16	20	3	hatch_mole	PACK?
+589	spr_rockywrench_dead	enemy	16	32	2	hatch_mole_dead	PACK?
+590	spr_wrench	enemy	8	8	6	wrench	DRAW
+591	spr_shyguy	enemy	16	16	2	cultist	PACK?
+592	spr_shyguy_b	enemy	16	16	2	cultist_b	PACK?
+593	spr_snifit	enemy	16	16	2	zealot	PACK?
+594	spr_snifit_b	enemy	16	16	2	zealot_b	PACK?
+595	spr_snifitball	enemy	8	8	1	zealotball	PACK?
+596	spr_shyguybig	enemy	32	32	2	cultistbig	PACK?
+597	spr_shyguybig_b	enemy	32	32	2	cultistbig_b	PACK?
+598	spr_bombguy	enemy	16	16	2	bomber	PACK?
+599	spr_ninji	enemy	16	16	2	fiend	PACK?
+600	spr_tweeter	enemy	16	16	2	raven	DRAW
+601	spr_snifit_g	enemy	16	16	2	zealot_g	PACK?
+602	spr_redhoopster	enemy	16	16	2	redtick	PACK?
+603	spr_flurry	enemy	16	16	2	chill	DRAW
+604	spr_pokey_green	enemy	16	16	2	totem_green	PACK?
+605	spr_panser_red	enemy	16	16	3	censer_red	DRAW
+606	spr_panser_green	enemy	16	16	3	censer_green	DRAW
+607	spr_panser_blue	enemy	16	16	3	censer_blue	DRAW
+608	spr_panserfire	enemy	16	16	3	censerfire	PACK?
+609	spr_porcupo	enemy	16	16	2	quill	DRAW
+610	spr_bossdoor	boss	16	64	4	bossdoor	PACK?
+611	spr_endboss	boss	16	16	1	endboss	DRAW
+612	spr_boomboom	boss	32	32	6	brawler	DRAW
+613	spr_boomboom_hurt	boss	32	32	2	brawler_hurt	DRAW
+614	spr_boomboom_misc	boss	34	32	3	brawler_misc	DRAW
+615	spr_larry	boss	32	32	2	abbot_crowe	DRAW
+616	spr_larry_attack	boss	36	32	8	abbot_crowe_attack	DRAW
+617	spr_larry_shell	boss	22	16	6	abbot_crowe_shell	DRAW
+618	spr_larry_jump	boss	16	20	8	abbot_crowe_jump	DRAW
+619	spr_morton	boss	48	32	2	deacon_voss	DRAW
+620	spr_morton_attack	boss	40	36	8	deacon_voss_attack	DRAW
+621	spr_morton_shell	boss	22	16	6	deacon_voss_shell	DRAW
+622	spr_morton_jump	boss	16	20	8	deacon_voss_jump	DRAW
+623	spr_wendy	boss	32	32	2	sister_wren	DRAW
+624	spr_wendy_attack	boss	36	32	8	sister_wren_attack	DRAW
+625	spr_wendy_shell	boss	22	16	6	sister_wren_shell	DRAW
+626	spr_wendy_jump	boss	16	20	8	sister_wren_jump	DRAW
+627	spr_iggy	boss	32	32	2	father_nyx	DRAW
+628	spr_iggy_attack	boss	36	32	8	father_nyx_attack	DRAW
+629	spr_iggy_shell	boss	22	16	6	father_nyx_shell	DRAW
+630	spr_iggy_jump	boss	16	20	8	father_nyx_jump	DRAW
+631	spr_roy	boss	48	32	2	don_rook	DRAW
+632	spr_roy_attack	boss	40	36	8	don_rook_attack	DRAW
+633	spr_roy_shell	boss	22	16	6	don_rook_shell	DRAW
+634	spr_roy_jump	boss	16	20	8	don_rook_jump	DRAW
+635	spr_lemmy	boss	32	32	2	mother_ash	PACK?
+636	spr_lemmy_attack	boss	36	32	8	mother_ash_attack	PACK?
+637	spr_ludwig	boss	48	32	2	the_hierophant	DRAW
+638	spr_ludwig_attack	boss	40	36	8	the_hierophant_attack	DRAW
+639	spr_magiccircles	boss	8	16	3	magiccircles	DRAW
+640	spr_magicring	boss	16	16	2	magicring	DRAW
+641	spr_magicball	boss	18	18	4	magicball	PACK?
+642	spr_birdo	boss	18	36	2	harpy	DRAW
+643	spr_birdo_shoot	boss	18	36	2	harpy_shoot	DRAW
+644	spr_birdo_hurt	boss	20	33	2	harpy_hurt	DRAW
+645	spr_birdo_egg	boss	16	12	1	harpy_egg	DRAW
+646	spr_mouser	boss	24	32	3	ratkin	DRAW
+647	spr_mouser_hurt	boss	24	32	2	ratkin_hurt	DRAW
+648	spr_reznor	boss	32	32	3	drake	DRAW
+649	spr_reznor_platform	boss	32	16	1	drake_platform	PACK?
+650	spr_reznor_wheel	boss	88	89	1	drake_wheel	DRAW
+651	spr_reznor_fire	boss	16	16	4	drake_fire	PACK?
+652	spr_bowser	boss	32	48	6	dagon	DRAW
+653	spr_bowserfire	boss	24	15	3	dagonfire	PACK?
+654	spr_axe	boss	20	19	1	axe	PACK?
+655	spr_bridge	boss	16	16	1	bridge	PACK?
+656	spr_hammerbro	enemy	16	32	2	hammergoon	PACK?
+657	spr_hammerbro_throw	enemy	24	28	1	hammergoon_throw	PACK?
+658	spr_hammer	enemy	16	16	8	hammer	PACK?
+659	spr_firebro	enemy	16	32	2	firegoon	PACK?
+660	spr_firebro_spit	enemy	16	32	1	firegoon_spit	PACK?
+661	spr_boomerangbro	enemy	16	32	2	sickle_goon	DRAW
+662	spr_boomerangbro_throw	enemy	25	28	1	sickle_goon_throw	DRAW
+663	spr_boomerang	enemy	16	16	4	eyemerang	PACK?
+664	spr_sledgebro	enemy	24	32	2	sledgegoon	DRAW
+665	spr_sledgebro_throw	enemy	32	39	1	sledgegoon_throw	DRAW
+666	spr_chainchomp	enemy	16	16	2	chain_maw	PACK?
+667	spr_chain	enemy	16	16	1	chain	PACK?
+668	spr_sumobro	enemy	25	32	4	big_goon	DRAW
+669	spr_sumobro_stomp	enemy	28	32	4	big_goon_stomp	DRAW
+670	spr_lightning	enemy	16	16	1	lightning	DRAW
+671	spr_sumoflame	enemy	16	32	20	big_goonflame	PACK?
+672	spr_chargingchuck	enemy	26	32	2	charging_brute	DRAW
+673	spr_chargingchuck_jump	enemy	28	32	1	charging_brute_jump	DRAW
+674	spr_chargingchuck_hurt	enemy	24	32	6	charging_brute_hurt	DRAW
+675	spr_chargingchuck_paused	enemy	24	32	2	charging_brute_paused	DRAW
+676	spr_firechomp	enemy	16	16	3	fire_maw	PACK?
+677	spr_firechomp_flash	enemy	16	16	3	fire_maw_flash	PACK?
+678	spr_firechomp_fire	enemy	8	16	2	fire_maw_fire	PACK?
+679	spr_flyingbro	enemy	32	32	1	flying_goon	DRAW
+680	spr_flyingbro_platform	enemy	54	26	2	flying_goon_platform	PACK?
+681	spr_watertop	animated tile / hazard	16	16	4	watertop	PACK?
+682	spr_watertop_b	animated tile / hazard	16	16	4	watertop_b	PACK?
+683	spr_wfalltop	animated tile / hazard	16	16	4	wfalltop	DRAW
+684	spr_wfall	animated tile / hazard	16	16	4	wfall	DRAW
+685	spr_muncher	animated tile / hazard	16	16	4	gnasher	DRAW
+686	spr_muncher_b	animated tile / hazard	16	16	4	gnasher_b	DRAW
+687	spr_jelectro	animated tile / hazard	16	16	6	jelly	PACK?
+688	spr_lava	animated tile / hazard	16	16	3	lava	PACK?
+689	spr_lava_r	animated tile / hazard	32	32	3	lava_r	PACK?
+690	spr_lava_l	animated tile / hazard	32	32	3	lava_l	PACK?
+691	spr_lava_sr	animated tile / hazard	16	32	3	lava_sr	PACK?
+692	spr_lava_sl	animated tile / hazard	16	32	3	lava_sl	PACK?
+693	spr_toadhouse	animated tile / hazard	96	112	3	safe_house	DRAW
+694	spr_hatch	mount	16	16	6	hatch	DRAW
+695	spr_hatch_r	mount	16	16	6	hatch_r	DRAW
+696	spr_hatch_y	mount	16	16	6	hatch_y	DRAW
+697	spr_hatch_b	mount	16	16	6	hatch_b	DRAW
+698	spr_eggbits	mount	8	8	4	eggbits	DRAW
+699	spr_yoshi_walk	mount	32	32	2	hound_walk	DRAW
+700	spr_yoshi_walk_r	mount	32	32	2	hound_walk_r	DRAW
+701	spr_yoshi_walk_y	mount	32	32	2	hound_walk_y	DRAW
+702	spr_yoshi_walk_b	mount	32	32	2	hound_walk_b	DRAW
+703	spr_yoshi_jump	mount	32	32	2	hound_jump	DRAW
+704	spr_yoshi_jump_r	mount	32	32	2	hound_jump_r	DRAW
+705	spr_yoshi_jump_y	mount	32	32	2	hound_jump_y	DRAW
+706	spr_yoshi_jump_b	mount	32	32	2	hound_jump_b	DRAW
+707	spr_yoshi_hold	mount	32	32	2	hound_hold	DRAW
+708	spr_yoshi_hold_r	mount	32	32	2	hound_hold_r	DRAW
+709	spr_yoshi_hold_y	mount	32	32	2	hound_hold_y	DRAW
+710	spr_yoshi_hold_b	mount	32	32	2	hound_hold_b	DRAW
+711	spr_yoshi_lick	mount	40	32	2	hound_lick	DRAW
+712	spr_yoshi_lick_r	mount	40	32	2	hound_lick_r	DRAW
+713	spr_yoshi_lick_y	mount	40	32	2	hound_lick_y	DRAW
+714	spr_yoshi_lick_b	mount	40	32	2	hound_lick_b	DRAW
+715	spr_tongue	mount	8	6	2	tongue	DRAW
+716	spr_yoshifire	mount	16	16	2	houndfire	PACK?
+717	spr_wing	mount	16	16	2	wing	PACK?
+718	spr_kuriboshoe	mount	16	16	2	ghoul_eyet	PACK?
+719	spr_baburushoe	mount	16	16	2	bubble_eyet	PACK?
+720	spr_dossunshoe	mount	16	16	2	idol_eyet	PACK?
+721	spr_jugemushoe	mount	23	20	2	nimbus_eyet	PACK?
+722	spr_mushroom	power-up	16	16	1	elixir	PACK?
+723	spr_fireflower	power-up	16	16	4	firesigil	PACK?
+724	spr_hammersuit	power-up	16	16	1	hammercoat	PACK?
+725	spr_leaf	power-up	16	16	3	moth	PACK?
+726	spr_tanookisuit	power-up	16	16	1	statue_coat	DRAW
+727	spr_frogsuit	power-up	16	16	1	deep_coat	DRAW
+728	spr_bombshroom	power-up	16	21	1	bombelixir	PACK?
+729	spr_iceflower	power-up	16	16	4	icesigil	DRAW
+730	spr_superflower	power-up	16	16	1	supersigil	PACK?
+731	spr_carrot	power-up	16	16	1	charm	PACK?
+732	spr_ninjasuit	power-up	16	16	1	thief_coat	DRAW
+733	spr_beeshroom	power-up	16	16	1	beeelixir	PACK?
+734	spr_blueshell	power-up	16	16	1	blueshell	DRAW
+735	spr_penguinsuit	power-up	16	16	1	frost_coat	DRAW
+736	spr_propellershroom	power-up	16	21	4	propellerelixir	PACK?
+737	spr_boomerangflower	power-up	16	16	1	eyemerangsigil	PACK?
+738	spr_walljumpshroom	power-up	16	16	1	walljumpelixir	PACK?
+739	spr_acorn	power-up	16	18	1	kite	PACK?
+740	spr_cloudflower	power-up	16	16	1	cloudsigil	PACK?
+741	spr_rockshroom	power-up	16	16	1	rockelixir	PACK?
+742	spr_pyreflower	power-up	16	16	1	pyresigil	DRAW
+743	spr_swoopersuit	power-up	16	16	1	batcoat	PACK?
+744	spr_karatesuit	power-up	16	16	1	boxing_coat	DRAW
+745	spr_supercrown	power-up	16	16	1	widow_veil	DRAW
+746	spr_1up	power-up	16	16	1	1up	PACK?
+747	spr_poison	power-up	16	16	1	poison	DRAW
+748	spr_star	power-up	16	16	4	star	PACK?
+749	spr_platform	platform / gizmo	48	16	1	platform	PACK?
+750	spr_donut	platform / gizmo	16	16	1	plank	DRAW
+751	spr_donut_red	platform / gizmo	16	16	1	plank_red	DRAW
+752	spr_platformspin	platform / gizmo	56	56	6	platformspin	PACK?
+753	spr_platformtimed	platform / gizmo	32	16	1	platformtimed	PACK?
+754	spr_arrowplatform	platform / gizmo	32	16	5	arrowplatform	PACK?
+755	spr_movingpipe	platform / gizmo	32	16	2	movingpipe	DRAW
+756	spr_parabeetle	platform / gizmo	16	16	2	wingbeetle	PACK?
+757	spr_blocktrain	platform / gizmo	128	16	1	blocktrain	PACK?
+758	spr_bouncer	platform / gizmo	40	32	8	bouncer	DRAW
+759	spr_conveyor	platform / gizmo	16	16	4	conveyor	PACK?
+760	spr_conveyor_left	platform / gizmo	16	16	4	conveyor_left	PACK?
+761	spr_conveyor_right	platform / gizmo	16	16	4	conveyor_right	PACK?
+762	spr_movingrope	platform / gizmo	16	16	3	movingrope	PACK?
+763	spr_movingsaw	platform / gizmo	16	48	1	movingsaw	PACK?
+764	spr_skullraft	platform / gizmo	16	16	2	skullraft	PACK?
+765	spr_coin	platform / gizmo	16	16	4	coin	PACK?
+766	spr_pcoin	platform / gizmo	16	16	4	x-coin	PACK?
+767	spr_bubblecoin	platform / gizmo	32	32	4	bubblecoin	PACK?
+768	spr_bubbleitem	platform / gizmo	32	32	2	bubbleitem	PACK?
+769	spr_icecoin	platform / gizmo	16	16	1	icecoin	PACK?
+770	spr_icemuncher	platform / gizmo	16	16	1	icegnasher	DRAW
+771	spr_spring	platform / gizmo	16	16	4	spring	PACK?
+772	spr_spring_hidden	platform / gizmo	16	16	4	spring_hidden	PACK?
+773	spr_spring_timed	platform / gizmo	16	16	4	spring_timed	PACK?
+774	spr_spring_super	platform / gizmo	16	16	4	spring_super	PACK?
+775	spr_propellerblock	platform / gizmo	16	21	4	propellerblock	PACK?
+776	spr_3upmoon	platform / gizmo	16	16	1	3upmoon	PACK?
+777	spr_pswitch	platform / gizmo	16	16	4	x-switch	PACK?
+778	spr_pswitch_press	platform / gizmo	16	16	2	x-switch_press	PACK?
+779	spr_eswitch	platform / gizmo	16	16	2	eswitch	PACK?
+780	spr_eswitch_red	platform / gizmo	16	16	2	eswitch_red	PACK?
+781	spr_poutline	platform / gizmo	16	16	4	poutline	DRAW
+782	spr_pplatform	platform / gizmo	16	16	1	x-platform	PACK?
+783	spr_quicksand	platform / gizmo	16	16	4	quicksand	DRAW
+784	spr_quicksand2	platform / gizmo	16	16	4	quicksand2	DRAW
+785	spr_walltriangle_r	platform / gizmo	16	16	1	walltriangle_r	DRAW
+786	spr_walltriangle_ir	platform / gizmo	16	16	1	walltriangle_ir	DRAW
+787	spr_walltriangle_l	platform / gizmo	16	16	1	walltriangle_l	DRAW
+788	spr_walltriangle_il	platform / gizmo	16	16	1	walltriangle_il	DRAW
+789	spr_flippers_top	platform / gizmo	64	32	4	flippers_top	DRAW
+790	spr_flippers_bottom	platform / gizmo	64	32	4	flippers_bottom	DRAW
+791	spr_flippers_left	platform / gizmo	32	64	4	flippers_left	PACK?
+792	spr_flippers_right	platform / gizmo	32	64	4	flippers_right	PACK?
+793	spr_fallingspike	platform / gizmo	18	16	4	fallingspike	PACK?
+794	spr_grass	platform / gizmo	16	8	7	grass	DRAW
+795	spr_veggie	platform / gizmo	16	16	1	veggie	DRAW
+796	spr_veggiebig	platform / gizmo	32	32	1	veggiebig	DRAW
+797	spr_grassbomb	platform / gizmo	16	17	4	grassbomb	PACK?
+798	spr_smb2shell	platform / gizmo	16	16	4	smb2shell	DRAW
+799	spr_pow	platform / gizmo	16	16	4	bam	DRAW
+800	spr_powsquish	platform / gizmo	42	20	4	bamsquish	DRAW
+801	spr_mblock	platform / gizmo	16	16	1	mblock	PACK?
+802	spr_pullmush	platform / gizmo	16	16	1	pullmush	DRAW
+803	spr_digsand	platform / gizmo	16	16	4	digsand	DRAW
+804	spr_npc	npc / door	40	40	19	npc	DRAW
+805	spr_key	npc / door	16	16	1	key	PACK?
+806	spr_door	npc / door	16	32	6	door	PACK?
+807	spr_door_hidden	npc / door	16	32	6	door_hidden	PACK?
+808	spr_door_inside	npc / door	16	32	1	door_inside	PACK?
+809	spr_door_lock	npc / door	8	13	1	door_lock	PACK?
+810	spr_door_bosslock	npc / door	10	10	1	door_bosslock	PACK?
+811	spr_door_boards	npc / door	16	32	1	door_boards	PACK?
+812	spr_healthcircle	hud / font	37	37	4	healthcircle	DRAW
+813	spr_healthcircle_lock	hud / font	37	37	1	healthcircle_lock	DRAW
+814	spr_healthcircle_daredevil	hud / font	37	37	2	healthcircle_daredevil	DRAW
+815	spr_pause	hud / font	164	64	1	pause	DRAW
+816	spr_messagebox	hud / font	298	100	1	messagebox	DRAW
+817	spr_mariohud	hud / font	24	8	1	vancehud	DRAW
+818	spr_coinhud	hud / font	14	8	1	coinhud	PACK?
+819	spr_pmeter	hud / font	64	8	8	pmeter	DRAW
+820	spr_messagefont	hud / font	8	16	94	messagefont	PACK?
+821	spr_spritefont	hud / font	8	8	94	spritefont	PACK?
+822	spr_numbers	hud / font	8	8	10	numbers	PACK?
+823	spr_numbersgold	hud / font	8	8	10	numbersgold	PACK?
+824	spr_mariostart	hud / font	96	15	1	vancestart	PACK?
+825	spr_gameover	hud / font	76	16	1	gameover	DRAW
+826	spr_dialogue_box	hud / font	338	100	1	dialogue_box	DRAW
+827	spr_dialogue_portrait	hud / font	32	32	40	dialogue_portrait	DRAW
+828	spr_square	mask	16	16	1	square	KEEP (collision shape, never drawn)
+829	spr_square_b	mask	16	16	1	square_b	KEEP (collision shape, never drawn)
+830	spr_square_c	mask	16	16	1	square_c	KEEP (collision shape, never drawn)
+831	spr_square_d	mask	16	16	1	square_d	KEEP (collision shape, never drawn)
+832	spr_square_e	mask	16	16	1	square_e	KEEP (collision shape, never drawn)
+833	spr_square_f	mask	16	16	1	square_f	KEEP (collision shape, never drawn)
+834	spr_enemymask	mask	16	16	1	enemymask	KEEP (collision shape, never drawn)
+835	spr_enemymaskbig	mask	32	32	1	enemymaskbig	KEEP (collision shape, never drawn)
+836	spr_enemymasktall	mask	16	32	1	enemymasktall	KEEP (collision shape, never drawn)
+837	spr_enemymasklong	mask	32	16	1	enemymasklong	KEEP (collision shape, never drawn)
+838	spr_slope_r	mask	32	16	1	slope_r	KEEP (collision shape, never drawn)
+839	spr_slope_l	mask	32	16	1	slope_l	KEEP (collision shape, never drawn)
+840	spr_slope_sr	mask	16	16	1	slope_sr	KEEP (collision shape, never drawn)
+841	spr_slope_sl	mask	16	16	1	slope_sl	KEEP (collision shape, never drawn)
+842	spr_islope_r	mask	32	16	1	islope_r	KEEP (collision shape, never drawn)
+843	spr_islope_l	mask	32	16	1	islope_l	KEEP (collision shape, never drawn)
+844	spr_islope_sr	mask	16	16	1	islope_sr	KEEP (collision shape, never drawn)
+845	spr_islope_sl	mask	16	16	1	islope_sl	KEEP (collision shape, never drawn)
+846	spr_mask48x16	mask	48	16	1	mask48x16	KEEP (collision shape, never drawn)
+847	spr_mask16x32	mask	16	32	1	mask16x32	KEEP (collision shape, never drawn)
+848	spr_mask32x16	mask	32	16	1	mask32x16	KEEP (collision shape, never drawn)
+849	spr_mask32x32	mask	32	32	1	mask32x32	KEEP (collision shape, never drawn)
+850	spr_mask64x64	mask	64	64	1	mask64x64	KEEP (collision shape, never drawn)
+851	spr_linemask	mask	16	16	1	linemask	KEEP (collision shape, never drawn)
+852	spr_stopblock	mask	16	112	1	stopblock	KEEP (collision shape, never drawn)
+853	spr_24mask	mask	24	13	1	24mask	KEEP (collision shape, never drawn)
+854	spr_squaremask	mask	18	18	1	squaremask	KEEP (collision shape, never drawn)
+855	spr_sparkmask	mask	16	16	1	sparkmask	KEEP (collision shape, never drawn)
+856	spr_spinmask	mask	56	8	1	spinmask	KEEP (collision shape, never drawn)
+857	spr_stompmask	mask	80	32	1	stompmask	KEEP (collision shape, never drawn)
+858	spr_fireball	projectile	16	16	4	fireball	PACK?
+859	spr_hammer2	projectile	8	16	4	hammer2	PACK?
+860	spr_minibomb	projectile	8	11	2	minibomb	PACK?
+861	spr_iceball	projectile	16	16	4	iceball	PACK?
+862	spr_superball	projectile	8	8	1	superball	PACK?
+863	spr_shuriken	projectile	8	8	1	shuriken	DRAW
+864	spr_boomerang_b	projectile	16	16	4	eyemerang_b	PACK?
+865	spr_cloud	projectile	48	16	3	cloud	PACK?
+866	spr_pyreball	projectile	16	16	4	pyreball	PACK?
+867	spr_frozenenemy	projectile	16	16	1	frozenenemy	DRAW
+868	spr_frozenenemy_big	projectile	32	32	1	frozenenemy_big	DRAW
+869	spr_frozenenemy_tall	projectile	16	32	1	frozenenemy_tall	DRAW
+870	spr_frozenenemy_wide	projectile	32	16	1	frozenenemy_wide	DRAW
+871	spr_100pts	effect	16	8	1	100pts	PACK?
+872	spr_200pts	effect	16	8	1	200pts	PACK?
+873	spr_400pts	effect	16	8	1	400pts	PACK?
+874	spr_800pts	effect	16	8	1	800pts	PACK?
+875	spr_1000pts	effect	16	8	1	1000pts	PACK?
+876	spr_2000pts	effect	16	8	1	2000pts	PACK?
+877	spr_4000pts	effect	16	8	1	4000pts	PACK?
+878	spr_1uppts	effect	17	8	1	1uppts	PACK?
+879	spr_3uppts	effect	17	8	1	3uppts	PACK?
+880	spr_smoke	effect	16	16	9	smoke	PACK?
+881	spr_skidsmoke	effect	8	8	4	skidsmoke	PACK?
+882	spr_statuesmoke	effect	16	16	6	statuesmoke	PACK?
+883	spr_castlesmoke	effect	28	28	4	castlesmoke	PACK?
+884	spr_spinstar	effect	16	16	1	spinstar	PACK?
+885	spr_sparkles	effect	16	32	7	sparkles	DRAW
+886	spr_bubble	effect	4	4	1	bubble	PACK?
+887	spr_bubble2	effect	8	8	4	bubble2	PACK?
+888	spr_spinthump	effect	18	18	2	spinthump	DRAW
+889	spr_shellbump	effect	21	20	4	shellbump	DRAW
+890	spr_splash	effect	16	16	7	splash	DRAW
+891	spr_lavasplash	effect	42	16	6	lavasplash	PACK?
+892	spr_rain	effect	5	5	1	rain	PACK?
+893	spr_snow	effect	8	8	2	snow	PACK?
+894	spr_warptop	level marker	32	16	1	warptop	DRAW
+895	spr_warpsides	level marker	16	32	1	warpsides	DRAW
+896	spr_checkpoint	level marker	16	48	1	checkpoint	PACK?
+897	spr_flag_bowser	level marker	16	16	4	flag_dagon	PACK?
+898	spr_flag_mario	level marker	16	16	4	flag_vance	PACK?
+899	spr_flagpole	level marker	16	160	2	flagpole	PACK?
+900	spr_flag	level marker	16	16	4	flag	PACK?
+901	spr_incastle	level marker	96	80	1	incastle	DRAW
+902	spr_explosion	level marker	64	64	4	explosion	PACK?
+903	spr_editor_top_icons	editor ui	16	16	15	editor_top_icons	GENERATE (thumbnails of the new sprites)
+904	spr_editor_control_icons	editor ui	16	16	8	editor_control_icons	GENERATE (thumbnails of the new sprites)
+905	spr_editor_item_icons	editor ui	16	16	100	editor_item_icons	GENERATE (thumbnails of the new sprites)
+906	spr_editor_block_icons	editor ui	16	16	38	editor_block_icons	GENERATE (thumbnails of the new sprites)
+907	spr_editor_enemy_icons	editor ui	16	16	161	editor_enemy_icons	GENERATE (thumbnails of the new sprites)
+908	spr_editor_warp_icons	editor ui	16	16	13	editor_warp_icons	GENERATE (thumbnails of the new sprites)
+909	spr_editor_modifier_icons	editor ui	16	16	55	editor_modifier_icons	GENERATE (thumbnails of the new sprites)
+910	spr_editor_music_icons	editor ui	16	16	41	editor_music_icons	GENERATE (thumbnails of the new sprites)
+911	spr_editor_background_icons	editor ui	16	16	30	editor_background_icons	GENERATE (thumbnails of the new sprites)
+912	spr_cursor	editor ui	16	15	1	cursor	PACK?
+913	spr_editor_top	editor ui	364	28	1	editor_top	DRAW
+914	spr_button	editor ui	22	22	3	button	PACK?
+915	spr_button_m	editor ui	42	22	3	button_m	PACK?
+916	spr_button_l	editor ui	83	22	3	button_l	PACK?
+917	spr_editor_window	editor ui	364	172	6	editor_window	DRAW
+918	spr_editor_window_top	editor ui	334	22	7	editor_window_top	DRAW
+919	spr_editor_option	editor ui	290	22	1	editor_option	DRAW
+920	spr_editor_tilemenu	editor ui	358	142	1	editor_tilemenu	DRAW
+921	spr_editor_messagebox	editor ui	292	94	1	editor_messagebox	DRAW
+922	spr_box_level_name	editor ui	270	22	1	box_level_name	DRAW
+923	spr_box_level_filter	editor ui	188	22	1	box_level_filter	DRAW
+924	spr_check_x	editor ui	16	16	2	check_x	PACK?
+925	spr_challenge_arrow	editor ui	9	14	1	challenge_arrow	PACK?
+926	spr_up	editor ui	16	16	1	up	PACK?
+927	spr_down	editor ui	16	16	1	down	PACK?
+928	spr_left	editor ui	16	16	1	left	PACK?
+929	spr_right	editor ui	16	16	1	right	PACK?
+930	spr_endmarker	editor ui	16	16	1	endmarker	DRAW
+931	spr_speedmarker	editor ui	16	16	1	speedmarker	DRAW

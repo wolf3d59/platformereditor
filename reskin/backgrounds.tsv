@@ -1,0 +1,48 @@
+index	background	kind	w	h
+0	bg_classic	level backdrop	512	432
+1	bg_starrynight_0	level backdrop	512	384
+2	bg_starrynight_1	level backdrop	512	384
+3	bg_starrynight_2	level backdrop	512	384
+4	bg_clouds	level backdrop	512	512
+5	bg_underground	level backdrop	64	64
+6	bg_cave_blue	level backdrop	64	64
+7	bg_underwater	level backdrop	512	432
+8	bg_desert	level backdrop	512	432
+9	bg_desertbricks	level backdrop	64	64
+10	bg_snow	level backdrop	512	384
+11	bg_castlegarden	level backdrop	512	400
+12	bg_mountain	level backdrop	512	400
+13	bg_hills	level backdrop	512	400
+14	bg_skyhills	level backdrop	512	384
+15	bg_snowhills	level backdrop	512	384
+16	bg_ice_0	level backdrop	128	128
+17	bg_ice_1	level backdrop	128	128
+18	bg_ice_2	level backdrop	128	128
+19	bg_ice_3	level backdrop	128	128
+20	bg_ice_4	level backdrop	128	128
+21	bg_ice_5	level backdrop	128	128
+22	bg_metal	level backdrop	32	32
+23	bg_pipes	level backdrop	512	432
+24	bg_waterfall_0	level backdrop	512	384
+25	bg_waterfall_1	level backdrop	512	384
+26	bg_waterfall_2	level backdrop	512	384
+27	bg_waterfall_3	level backdrop	512	384
+28	bg_forest_0	level backdrop	512	368
+29	bg_forest_1	level backdrop	512	368
+30	bg_forest_2	level backdrop	512	368
+31	bg_bonus	level backdrop	64	64
+32	bg_dungeon	level backdrop	512	432
+33	bg_volcano	level backdrop	512	416
+34	bg_castle	level backdrop	512	433
+35	bg_fort	level backdrop	512	432
+36	bg_ghost	level backdrop	512	512
+37	bg_airship	level backdrop	256	224
+38	bg_stormy	level backdrop	512	232
+39	bg_cave_entrance	level backdrop	512	327
+40	bg_toadhouse	level backdrop	256	288
+41	bg_minigame	level backdrop	288	144
+42	bg_logo	logo / title art	384	128
+43	bg_anniversary	logo / title art	227	200
+44	bg_title	logo / title art	192	96
+45	bg_grid	editor grid	400	232
+46	bg_tiles	tileset (51x32 tiles of 16px, collision shape per slot is fixed)	816	512

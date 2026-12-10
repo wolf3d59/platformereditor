@@ -94,7 +94,7 @@ void gl_main()
     float3 _h = _rgb2hsv(_t.rgb);
     float _red = step(min(_h.x, 1.0 - _h.x), 0.0389) * step(0.72, _h.y) * step(0.25, _h.z);
     float3 _g = _hsv2rgb(float3(frac(_h.x + 0.33333), _h.y, _h.z * 0.85));
-    float3 _o = lerp(_t.rgb * float3(0.9, 1.0, 0.9), _g, _red);
+    float3 _o = lerp(_t.rgb * float3(0.55, 1.0, 0.62), _g, _red);   // everything else gets a clear green tint (Player 2 shares Player 1's sprites)
     gl_Color[0] = _v_vColour * float4(_o, _t.a);
 }
 ;
