@@ -6,7 +6,7 @@
 RECORDING.log holds the "pedaot: R" lines printed after pedBlocks('dump'): for each block the game thread entered,
 its address, bytes, and the emulator's decoded record of every instruction.
 
-Blocks that hand over to one another often become one C++ function (a region).  Inside it the eight x86 registers live in local
+Blocks joined by direct jumps become one C++ function (a region).  Inside it the eight x86 registers live in local
 variables, a conditional jump is an `if` and a `goto`, and the common integer instructions are written out directly
 (TEMPLATES below).  Anything else is done by the interpreter's own handler, inlined, with the registers written back
 around it.  The function is entered at whichever of its blocks execution arrives at.
@@ -17,9 +17,6 @@ registers staying in arguments.  A return or an indirect call or jump does the s
 this thread has already entered a region at (see PED_X_FIND in pedblocks.cpp).  Every other way out writes the
 registers back and looks the next address up.
 
-Blocks are grouped along the busiest transfers, calls and their return sites included, so a region usually holds
-a loop together with the small functions it calls; such a call and its return are jumps inside the function.
-
 With VERIFY.log (printed by a verification build after pedBlocks('report')) the output keeps only regions whose
 compared paths all matched the interpreter, and inside them only blocks that at least MIN (default 100) compared
 paths ran through.  See README.md for the method.
@@ -29,7 +26,7 @@ import re, sys, os, collections
 SRC, LOG, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 VERIFY = sys.argv[4] if len(sys.argv) > 4 else None
 MIN = int(sys.argv[5]) if len(sys.argv) > 5 else 100
-MAX_REGION = 48             # blocks in one function
+MAX_REGION = 40             # blocks in one function
 
 # ---------------------------------------------------------------------------------------------- the recording
 class Op:
@@ -101,12 +98,8 @@ if VERIFY:
         len(entries), len(bad_entries), len(keep_blocks), MIN))
 
 # ---------------------------------------------------------------------------------------------- regions
-EXCLUDE = set()
-_ex = os.path.join(os.path.dirname(os.path.abspath(__file__)), "exclude.txt")
-if os.path.exists(_ex): EXCLUDE = set(int(l.split()[0], 16) for l in open(_ex) if l.strip() and not l.startswith("#"))
 def usable(b):
     if any(o.name in OUTSIDE for o in b["ops"]): return False
-    if b["eip"] in EXCLUDE: return False
     return True
 cand = {a: b for a, b in blocks.items() if usable(b) and (keep_blocks is None or a in keep_blocks)}
 
@@ -117,33 +110,18 @@ def successors(b):
     if kind == "flow": return [end]
     return []
 
-# Blocks are grouped greedily along the busiest transfers between them: jumps, fall-throughs, and calls together
-# with their return sites, so that a small function called in a loop ends up in the loop's region and the call and
-# the return are plain jumps.  Two groups are joined only while the result stays within MAX_REGION blocks.
-edges = []
-for a, b in cand.items():
-    kind, target = final_kind(b); end = a + b["len"]; n = b["count"]
-    if kind == "jcc": edges += [(n / 2, a, target), (n / 2, a, end)]
-    elif kind == "jmp": edges.append((n, a, target))
-    elif kind == "flow": edges.append((n, a, end))
-    elif kind == "call": edges += [(n, a, target), (n, a, end)]
-parent = {a: a for a in cand}; size = {a: 1 for a in cand}
+parent = {a: a for a in cand}
 def find(a):
     while parent[a] != a: parent[a] = parent[parent[a]]; a = parent[a]
     return a
-# ... and only within one module (addresses with no gap of a megabyte between them): a region's bytes are checked
-# together, when the first of its blocks is decoded, and another module may not be loaded yet at that moment
-module, last = {}, None
-for a in sorted(cand):
-    if last is None or a - last > 0x100000: mod_id = a
-    module[a] = mod_id; last = a
-for n, a, t in sorted(edges, key=lambda e: (-e[0], e[1], e[2])):
-    if t not in cand or module[a] != module[t]: continue
-    ra, rt = find(a), find(t)
-    if ra != rt and size[ra] + size[rt] <= MAX_REGION: parent[ra] = rt; size[rt] += size[ra]
+for a, b in cand.items():
+    for t in successors(b):
+        if t in cand: parent[find(a)] = find(t)
 groups = collections.defaultdict(list)
 for a in sorted(cand): groups[find(a)].append(a)
-regions = list(groups.values())
+regions = []
+for g in groups.values():
+    for i in range(0, len(g), MAX_REGION): regions.append(g[i:i + MAX_REGION])
 if VERIFY:      # a region with any differing path is dropped whole
     regions = [g for g in regions if not any(a in bad_entries for a in g)]
 regions.sort(key=lambda g: g[0])
@@ -307,6 +285,7 @@ for ri, g in enumerate(regions):
     def leave(target):
         """jump to the start of a block of a region (this one, entered afresh, or another): registers stay in arguments"""
         direct.add(target)
+        if region_of[target] != ri: links.append((ri, region_of[target]))
         return "goto xd_%x;" % target
     def goto(target, chain):
         """go to a block start: inside the region a jump (counted like the interpreter's hand-over when the instruction is a branch)"""
@@ -316,15 +295,6 @@ for ri, g in enumerate(regions):
             return "goto L_%x;" % target
         if chain and target in row_of: return leave(target)
         return "xeip = 0x%xu; goto %s;" % (target, "x_chain" if chain else "x_go")
-    def goto_plain(target):
-        if target in inside: return "PED_CALL_IN(0x%xu, L_%x)" % (target, target)
-        return leave(target)
-    # where a return may come back to without leaving: the return sites of this region's calls to its own blocks
-    sites = sorted(set(a_ + blocks[a_]["len"] for a_ in g if final_kind(blocks[a_])[0] == "call" and final_kind(blocks[a_])[1] in inside and a_ + blocks[a_]["len"] in inside))
-    def ret_dispatch():
-        if not sites: return "goto x_find;"
-        ends["return inside (possible)"] += 0
-        return "PED_RET_IN(switch (xeip) { %s default: goto x_find; })" % " ".join("case 0x%xu: if (--cpu->pedChain <= 0) goto x_out; goto L_%x;" % (r_, r_) for r_ in sites)
     def push_return(end): return "{ U32 s_ = r4 - 4; PED_WR32(s_, 0x%xu); r4 = s_; }" % end
     for a in g:
         b = blocks[a]; kind, target = final_kind(b); end = a + b["len"]; cur = a; two = kind == "jcc"
@@ -360,8 +330,8 @@ for ri, g in enumerate(regions):
         elif kind == "jmp": body.append("        " + goto(target, True))
         elif kind == "call":
             reg_use[4] += c.weight
-            ends["call inside" if target in inside else "call into another region" if target in row_of else "call elsewhere"] += b["count"]
-            body.append("        ip_ = 0x%xu; %s %s" % (addr, push_return(end), goto_plain(target) if target in row_of else "xeip = 0x%xu; goto x_chain;" % target))
+            ends["call into a region" if target in row_of else "call elsewhere"] += b["count"]
+            body.append("        ip_ = 0x%xu; %s %s" % (addr, push_return(end), leave(target) if target in row_of else "xeip = 0x%xu; goto x_chain;" % target))
         elif kind == "ind":
             reg_use[4] += c.weight; n = o.name[7:]
             pre = "ip_ = 0x%xu; " % addr; where = "x_find"; finds = True
@@ -371,7 +341,7 @@ for ri, g in enumerate(regions):
             elif n == "callR32": code = "xeip = %s; %s" % (c.r(o.reg), push_return(end))
             elif n == "jmpE32": code = "xeip = PED_RD32(%s);" % c.ea(o)
             else: code = "xeip = %s;" % c.r(o.reg)
-            body.append("        " + pre + code + " " + (ret_dispatch() if n.startswith("retn32") else "goto %s;" % where))
+            body.append("        " + pre + code + " goto %s;" % where)
         elif kind == "handler": body.append("        xeip = 0x%xu; goto x_go;" % addr)
         else: body.append("        " + goto(end, False))
         table.append((a, b["len"], "".join("\\x" + b["bytes"][i:i + 2] for i in range(0, len(b["bytes"]), 2)), g[0], ri))
@@ -390,7 +360,7 @@ for ri, g in enumerate(regions):
     f.append("    x_chain: %s cpu->eip.u32 = xeip; PED_LOOKUP(n_); if (!n_) { cpu->nextOp = nullptr; return 0; } return (uintptr_t)n_;" % FLUSH)
     f.append("    x_go: %s cpu->eip.u32 = xeip; PED_LOOKUP(n_); if (!n_) { cpu->nextOp = nullptr; return 0; } return (uintptr_t)n_ | 1;" % FLUSH)
     if finds: f.append("    x_find: %s PED_X_FIND();" % SYNC)
-    for d in sorted(direct): f.append("    xd_%x: xeip = 0x%xu; %s PED_X_DIRECT(rgb_%x, %d, %d);" % (d, d, SYNC, regions[region_of[d]][0], entry_of[d], region_of[d]))
+    for d in sorted(direct): f.append("    xd_%x: xeip = 0x%xu; %s PED_X_DIRECT(rgb_%x, %d);" % (d, d, SYNC, regions[region_of[d]][0], entry_of[d]))
     f.append("}")
     f.append("static void rgn_%x(CPU* cpu, DecodedOp* op) {" % g[0])
     f.append("    PED_RGN_ENTER(rgn_%x)" % g[0])
@@ -400,7 +370,7 @@ for ri, g in enumerate(regions):
     for k, a in enumerate(g): f.append("        case 0x%xu: e = %d; break;" % (a, k))
     f.append("        default: PED_INTERPRET();")
     f.append("    }")
-    f.append("    PED_NOTE(re_%x[e], %d)" % (g[0], ri))
+    f.append("    PED_NOTE(re_%x[e])" % g[0])
     f.append("    PED_RUN(rgb_%x, e);" % g[0])
     f.append("}\n")
     bodies += f
@@ -418,12 +388,15 @@ for g in regions: head.append("static const PedEntry re_%x[] = { %s };" % (g[0],
 head.append("")
 out += head + bodies
 
-# each region's bytes are checked on their own (the number in the table says which rows belong together)
-def gfind(i): return i
+# regions that jump straight into one another are only usable together: give them one number for the byte check
+gp = list(range(len(regions)))
+def gfind(i):
+    while gp[i] != i: gp[i] = gp[gp[i]]; i = gp[i]
+    return i
+for a, b in links: gp[gfind(a)] = gfind(b)
 out.append("static const PedBlock pedBlocks[] = {")
 out += ['  { 0x%x, %d, "%s", rgn_%x, %d },' % (a, ln, by, head, gfind(ri)) for a, ln, by, head, ri in table]
 out.append('  { 0, 0, "", nullptr, 0 } };')
-out.append('static_assert(%d <= 4096, "more regions than CPU::pedRegionBits has bits");' % len(regions))
 open(OUT, "w").write("\n".join(out) + "\n")
 
 tot = sum(b["count"] * b["nops"] for b in blocks.values()) or 1

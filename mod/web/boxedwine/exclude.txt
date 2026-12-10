@@ -1,2 +1,0 @@
-# Blocks never to translate: address, then why.  Read by genregions.py.
-7b64be94  Wine library code that reads a value another thread keeps changing; two runs of it cannot be compared, and a failed comparison would drop its whole region

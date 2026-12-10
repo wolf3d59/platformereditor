@@ -118,3 +118,14 @@ sets a flag in local storage and reloads; on start it then passes
 import in `mod/reskin/skin.c` looks for. Tested in headless Chromium with a
 local copy: the game restarts in that copy's look. The "Back to the built-in
 look" link (removes the file and the flag) has not been run in a test.
+
+## Publishing on a static host
+
+`deploy.sh` assembles the page for a host that cannot set response headers
+(GitHub Pages): the patched emulator, Boxedwine's shell and Wine file system,
+`play.html` as `index.html`, and `ped.zip` with `PlatformerEd.exe`, the
+stand-in DLLs and the tutorial level. `coi.js` is what makes that work: it
+registers itself as a service worker that adds the two cross-origin isolation
+headers to every answer, and reloads the page once. Tested from a plain
+`python3 -m http.server` under a `/platformer/` sub-folder: isolated, 60 fps,
+sound flowing.

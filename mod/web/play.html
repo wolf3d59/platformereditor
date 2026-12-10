@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>PlatformerEd</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="coi.js"></script>
 <style>
   body { margin: 0; background: #0b0c14; color: #c9cbe0; font: 14px/1.5 system-ui, sans-serif; text-align: center; }
   h1 { font-size: 18px; letter-spacing: .3em; font-weight: 600; margin: 18px 0 10px; }
@@ -33,7 +34,8 @@
 <p id="help">Click the picture first. Player 1: arrow keys, <kbd>X</kbd> jump, <kbd>Z</kbd> run, <kbd>Enter</kbd> start.
 Player 2 joins with <kbd>2</kbd>: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, <kbd>G</kbd> jump, <kbd>F</kbd> run.<br>
 This is the Windows game running in an emulator in your browser, so it starts slowly and may run slower than the download.
-Emulator: <a href="https://github.com/danoon2/Boxedwine">Boxedwine</a> (GPL v2).</p>
+Emulator: <a href="https://github.com/danoon2/Boxedwine">Boxedwine</a> (GPL v2), with
+<a href="https://github.com/wolf3d59/platformereditor/tree/web-build/mod/web">our changes</a>.</p>
 <p id="own">This page ships with its own art and sound only. If you have <i>Mario Editor v1.4</i>, drop its
 <code>Mario Editor.exe</code> on this page (or <label style="text-decoration: underline; cursor: pointer">choose it<input id="ownfile" type="file" accept=".exe" class="hidden"></label>)
 to play with that game's pictures and sounds. The file stays in your browser.
@@ -101,6 +103,9 @@ to play with that game's pictures and sounds. The file stays in your browser.
     addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f && /\.exe$/i.test(f.name)) { e.preventDefault(); e.stopPropagation(); take(f); } }, true);
   })();
 </script>
-<script async src="boxedwine.js"></script>
+<script>
+  // the emulator itself, once the page may use shared memory (coi.js reloads the page until then)
+  if (window.pedIsolated) { const e = document.createElement('script'); e.src = 'boxedwine.js'; e.async = true; document.body.appendChild(e); }
+</script>
 </body>
 </html>

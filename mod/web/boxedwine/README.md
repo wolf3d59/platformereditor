@@ -302,3 +302,15 @@ differing (before the exclusion list); `pedblocks_gen.h` is that set, 4,846
 blocks in 1,076 regions. A run with the exclusion list is verifying. Speed is
 not established yet: the one timing so far was taken under heavy load from
 another job and showed no gain.
+
+**Result: not kept.** Timed three times each, interleaved with the previous
+build, lowest CPU per frame seen: 15.9 ms at 116-119 sprites, 15.0 at 112-115,
+14.2 at 108-111, against 15.0, 13.9 and 13.3 for the previous build. So regions
+that span calls were about 7% *slower*. The likely reason is coverage: only
+92.7% of the recorded instruction executions ended up translated (98.5%
+before), because a block needs 100 compared paths to be kept and the larger
+regions spread the comparisons more thinly. The generator, the patch and
+`pedblocks_gen.h` are back at the state of "Cheaper memory access inside
+regions", which is the build the public page uses. The call-spanning generator
+is in the history (commit "regions span calls") for another try with a longer
+verification run.
