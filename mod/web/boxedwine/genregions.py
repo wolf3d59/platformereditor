@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Region translator: turn a hot-block recording into C++ for the patched Boxedwine.
 
-    genregions.py BOXEDWINE_SOURCE RECORDING.log OUT.h [VERIFY.log [MIN]]
+    genregions.py BOXEDWINE_SOURCE RECORDING.log[,MORE.log...] OUT.h [VERIFY.log[,MORE.log...] [MIN]]
+
+Several recordings (different levels, the editor) are added together block by block, and so are several
+verification logs, so the hot code of every kind of play can be covered by one region set.
 
 RECORDING.log holds the "pedaot: R" lines printed after pedBlocks('dump'): for each block the game thread entered,
 its address, bytes, and the emulator's decoded record of every instruction.
@@ -40,10 +43,12 @@ class Op:
         self.ea16 = (b2 >> 3) & 1
 
 blocks = {}
-for line in open(LOG, errors="replace"):
+for one_log in LOG.split(","):
+  section = {}
+  for line in open(one_log, errors="replace"):
     m = re.search(r"pedaot: (BEGIN|R)\b\s*(.*)", line)
     if not m: continue
-    if m.group(1) == "BEGIN": blocks = {}; continue
+    if m.group(1) == "BEGIN": section = {}; continue
     parts = [x.split() for x in m.group(2).split("|")]
     h = parts[0]
     if len(h) < 5: continue
@@ -51,7 +56,10 @@ for line in open(LOG, errors="replace"):
              ops=[Op(x[1], [int(v, 16) for v in x[2:]]) for x in parts[1:] if len(x) > 3 and x[0] == "O"])
     if len(b["ops"]) != b["nops"] or len(b["bytes"]) != 2 * b["len"] or sum(o.len for o in b["ops"]) != b["len"]: continue
     if any(o.name == "?" for o in b["ops"]): continue
-    blocks[b["eip"]] = b
+    section[b["eip"]] = b
+  for a, b in section.items():               # the same block in an earlier recording: same bytes, counts added; otherwise the first stands
+    if a not in blocks: blocks[a] = b
+    elif blocks[a]["bytes"] == b["bytes"]: blocks[a]["count"] += b["count"]
 recorded = len(blocks)
 
 # handlers that end a block or leave it some other way than "go on to the next instruction"
@@ -83,15 +91,19 @@ def final_kind(b):
 # ---------------------------------------------------------------------------------------------- what was verified
 keep_blocks = None
 if VERIFY:
-    entries, cover = {}, {}
-    for line in open(VERIFY, errors="replace"):
-        m = re.search(r"pedaot: (VBEGIN|V|C) ?(.*)", line)
-        if not m: continue
-        if m.group(1) == "VBEGIN": entries, cover = {}, {}; continue
-        for item in m.group(2).split():
-            f = item.split(":")
-            if m.group(1) == "V" and len(f) == 5: entries[int(f[0], 16)] = [int(x) for x in f[1:]]
-            if m.group(1) == "C" and len(f) == 2: cover[int(f[0], 16)] = int(f[1])
+    entries, cover = {}, collections.Counter()
+    for one_log in VERIFY.split(","):
+        e1, c1 = {}, {}
+        for line in open(one_log, errors="replace"):
+            m = re.search(r"pedaot: (VBEGIN|V|C) ?(.*)", line)
+            if not m: continue
+            if m.group(1) == "VBEGIN": e1, c1 = {}, {}; continue
+            for item in m.group(2).split():
+                f = item.split(":")
+                if m.group(1) == "V" and len(f) == 5: e1[int(f[0], 16)] = [int(x) for x in f[1:]]
+                if m.group(1) == "C" and len(f) == 2: c1[int(f[0], 16)] = int(f[1])
+        for a, v in e1.items(): entries[a] = [x + y for x, y in zip(entries.get(a, [0, 0, 0, 0]), v)]
+        for a, n in c1.items(): cover[a] += n
     bad_entries = set(a for a, (ok, bad, unv, faults) in entries.items() if bad)
     keep_blocks = set(a for a, n in cover.items() if n >= MIN)
     print("verification log: %d entry points, %d with a differing path; %d blocks on %d+ compared paths" % (
