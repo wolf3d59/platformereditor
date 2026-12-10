@@ -16,8 +16,19 @@
  *   [6] 1 once the page is listening        [7] ring size in bytes
  * Pages 1.. hold the ring, 4080 bytes each.  A command is: opcode, payload
  * length in bytes (a multiple of 4), payload.  Included by d3d9.c.
+ *
+ * After the ring come pages our other DLLs share with the page (they ask for
+ * them through PedShared(), so the page finds everything in one search):
+ *   one gamepad page, written by the page and read by xinput1_3.dll;
+ *   a ring of sound, written by dsound.dll and played by the page.
+ *   [13] index of the gamepad page   [14] index of the first sound page
+ *   [15] sound ring size in bytes    [16] sound bytes written so far
+ *   [17] sample rate, 0 until the game opens the sound device
+ *   [18] channels                    [19] bits per sample, +256 for floating point
  */
 #define CH_PAGES 257
+#define CH_SND_PAGES 64
+#define CH_ALL (CH_PAGES + 1 + CH_SND_PAGES)
 #define CH_PAY 4080
 #define CH_RING ((CH_PAGES - 1) * CH_PAY)
 enum { OP_BACKBUF = 1, OP_RT, OP_PNG, OP_DATA, OP_FREE, OP_TARGET, OP_VIEWPORT, OP_STATE, OP_MATRIX, OP_DRAW, OP_CLEAR, OP_BLIT, OP_PRESENT };
@@ -29,9 +40,12 @@ static struct { int target, back_w, back_h, have_vp, have_st, have_m; D3DVIEWPOR
 
 static void ch_init(void) {
     int i;
-    g_ch = VirtualAlloc(0, CH_PAGES * 4096, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
-    for (i = 0; i < CH_PAGES; i++) { volatile DWORD *q = g_ch + i * 1024; q[2] = i; q[3] = CH_PAGES; q[1] = 0x214e4148; q[0] = 0x43444550; }
-    g_ch[7] = CH_RING;
+    volatile DWORD *c;
+    if (g_ch) return;
+    c = VirtualAlloc(0, CH_ALL * 4096, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+    c[7] = CH_RING; c[13] = CH_PAGES; c[14] = CH_PAGES + 1; c[15] = CH_SND_PAGES * CH_PAY;
+    for (i = 0; i < CH_ALL; i++) { volatile DWORD *q = c + i * 1024; q[2] = i; q[3] = CH_ALL; q[1] = 0x214e4148; q[0] = 0x43444550; }
+    g_ch = c;
 }
 
 static void ch_write(const void *src, DWORD n) {

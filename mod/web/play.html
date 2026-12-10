@@ -66,6 +66,11 @@ Emulator: <a href="https://github.com/danoon2/Boxedwine">Boxedwine</a> (GPL v2).
   document.getElementById('stage').addEventListener('mousedown', () => document.getElementById('canvas').focus());
 </script>
 <script src="boxedwine-shell.js"></script>
+<script>
+  // The emulator's Wine prefers its own dsound.dll to the one beside the game, which is ours and hands the
+  // sound to this page (dsound.c).  Tell it otherwise.  The shell's own "env" address parameter cannot carry this.
+  Object.defineProperty(Config, 'envProp', { get: () => 'WINEDLLOVERRIDES=dsound=n', set() {} });
+</script>
 <script async src="boxedwine.js"></script>
 </body>
 </html>

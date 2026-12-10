@@ -40,6 +40,81 @@
   }
 
 
+  // ---------------------------------------------------------------- sound
+  // The game's stand-in dsound.dll copies the sound it mixes into a second ring (stream.h).  An audio
+  // worklet reads that ring straight from the emulator's memory and plays it.  The game writes by its own
+  // clock, so the worklet keeps a small cushion and skips ahead if it ever falls far behind.
+  let audio = null;
+  const WORKLET = `registerProcessor('ped-ring', class extends AudioWorkletProcessor {
+    constructor(o) { super(); const p = o.processorOptions; Object.assign(this, p);
+      this.u32 = new Uint32Array(p.buf); this.i16 = new Int16Array(p.buf); this.f32 = new Float32Array(p.buf);
+      this.rd = Atomics.load(this.u32, p.written); this.pos = this.rd % p.ring; this.going = false; this.n = 0; this.gaps = 0; this.peak = 0; }
+    process(inputs, outputs) {
+      const out = outputs[0], frames = out[0].length, fb = this.frame, need = frames * fb, PAY = 4080;
+      let have = (Atomics.load(this.u32, this.written) - this.rd) >>> 0;
+      const skip = n => { this.rd = (this.rd + n) >>> 0; this.pos = (this.pos + n) % this.ring; have -= n; };
+      if (have > this.ring) skip(have - this.cushion - (have - this.cushion) % fb);           // lapped: the ring was overwritten
+      else if (have > this.most) skip(have - this.cushion - (have - this.cushion) % fb);      // too far behind: catch up
+      else if (this.going && have > this.cushion + this.slack) skip(fb);                        // drifting behind: drop one sample
+      if (!this.going && have >= this.cushion) this.going = true;
+      if (this.going && have < need) { this.going = false; this.gaps++; }                     // ran dry: wait for the cushion again
+      if (this.going) for (let i = 0; i < frames; i++) {
+        for (let c = 0; c < out.length; c++) {
+          const at = this.pages[(this.pos / PAY) | 0] + 16 + this.pos % PAY + Math.min(c, this.channels - 1) * (fb / this.channels);
+          const v = this.float ? this.f32[at >> 2] : this.i16[at >> 1] / 32768;
+          out[c][i] = v; const m = v < 0 ? -v : v; if (m > this.peak) this.peak = m;
+        }
+        this.pos += fb; if (this.pos >= this.ring) this.pos -= this.ring; this.rd = (this.rd + fb) >>> 0;
+      }
+      if (++this.n % 1500 === 0) { this.port.postMessage({ gaps: this.gaps, peak: this.peak, behind: have / fb }); this.peak = 0; this.gaps = 0; }
+      return true;
+    } });`;
+  function audioStart() {
+    const u = new Uint32Array(heap()), c = pageAt[0] >> 2, rate = u[c + 17], channels = u[c + 18], bits = u[c + 19] & 255, float = u[c + 19] > 255;
+    if (!rate || audio || !window.AudioContext || !(bits === 16 || (float && bits === 32))) return;
+    const ctx = audio = new AudioContext({ sampleRate: rate, latencyHint: 'interactive' }), frame = channels * bits / 8;
+    const ms = n => Math.round(rate * n / 1000) * frame;
+    ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' }))).then(() => {
+      const node = new AudioWorkletNode(ctx, 'ped-ring', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: {
+        buf: heap(), written: c + 16, ring: u[c + 15] - u[c + 15] % frame, pages: pageAt.slice(u[c + 14]), frame, channels, float, cushion: ms(60), slack: ms(25), most: ms(250) } });
+      node.port.onmessage = e => { window.pedSound = e.data; if (DEBUG) console.log('ped: sound peak ' + e.data.peak.toFixed(3) + ', ' + e.data.gaps + ' gaps, ' + Math.round(e.data.behind * 1000 / rate) + ' ms waiting'); };
+      node.connect(ctx.destination); window.pedSoundNode = node;          // (kept in reach for tests that record it)
+      if (ctx.sampleRate !== rate) console.log('ped: the browser plays at ' + ctx.sampleRate + ' Hz, not the game\'s ' + rate + ': sound will be off pitch');
+      console.log('ped: sound attached, ' + rate + ' Hz, ' + channels + ' channels, ' + (float ? 'float' : bits + ' bit') + ', ' + ctx.state);
+    }, e => console.log('ped: sound failed: ' + e));
+    // browsers keep sound off until the visitor does something
+    const wake = () => { if (ctx.state !== 'running') ctx.resume(); };
+    for (const ev of ['keydown', 'mousedown', 'touchstart', 'gamepadconnected']) addEventListener(ev, wake, true);
+  }
+
+  // ---------------------------------------------------------------- gamepads
+  // The browser's gamepads, written the way XInput reports them into the page our xinput1_3.dll reads
+  // (noinput.c).  The first connected pad is pad 1.  Only "standard" layouts are mapped button for button.
+  const XBTN = [0x1000, 0x2000, 0x4000, 0x8000, 0x100, 0x200, 0, 0, 0x20, 0x10, 0x40, 0x80, 1, 2, 4, 8];
+  const padLast = ['', '', '', '']; let padTicks = 0;
+  function pads() {
+    if (!pageAt || !navigator.getGamepads) return;
+    const u = new Uint32Array(heap()), base = (pageAt[u[(pageAt[0] >> 2) + 13]] >> 2) + 4;
+    const list = [...navigator.getGamepads()].filter(g => g && g.connected).slice(0, 4);
+    if (DEBUG && list.length && ++padTicks % 1500 === 0) console.log('ped: the game has asked for gamepads 1-4 this often: ' + [0, 1, 2, 3].map(i => u[base + 20 + i]).join(' '));
+    for (let i = 0; i < 4; i++) {
+      const g = list[i], at = base + i * 5;
+      if (!g) { if (padLast[i]) { u[at] = 0; u[base + 28]++; padLast[i] = ''; console.log('ped: gamepad ' + (i + 1) + ' gone'); } continue; }
+      let b = 0; for (let k = 0; k < 16; k++) if (XBTN[k] && g.buttons[k] && g.buttons[k].pressed) b |= XBTN[k];
+      const trig = k => g.buttons[k] ? Math.round(g.buttons[k].value * 255) : 0;
+      const stick = (k, sign) => { const v = Math.round((g.axes[k] || 0) * sign * 32767); return (v < -32768 ? -32768 : v > 32767 ? 32767 : v) & 0xffff; };
+      const w0 = (b | trig(6) << 16 | trig(7) << 24) >>> 0, w1 = (stick(0, 1) | stick(1, -1) << 16) >>> 0, w2 = (stick(2, 1) | stick(3, -1) << 16) >>> 0;
+      const now = w0 + ',' + w1 + ',' + w2;
+      if (now !== padLast[i]) {
+        if (!padLast[i]) console.log('ped: gamepad ' + (i + 1) + ': ' + g.id + (g.mapping === 'standard' ? '' : ' (not a standard layout; buttons may be mixed up)'));
+        u[at + 2] = w0; u[at + 3] = w1; u[at + 4] = w2; u[at + 1]++; u[at] = 1;
+        if (!padLast[i]) u[base + 28]++;                 // a pad arrived: d3d9.dll tells the game to look again
+        padLast[i] = now;
+      }
+    }
+  }
+  setInterval(() => { if (pageAt) { pads(); if (!audio) audioStart(); } }, 4);
+
   // ---------------------------------------------------------------- profiling aid (pedtest.txt bit 32)
   // The game thread spins with marker values in its registers; find them, then let a worker sample the
   // emulated instruction pointer.  window.pedProf('reset') / pedProf('dump') control it.

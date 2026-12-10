@@ -15,7 +15,8 @@ Direct3D or OpenGL, so the DLLs here stand in for the ones the game needs.
 | `prof.h`, `profile.py` | | Profiling aid: the page samples the emulated instruction pointer; the script tabulates it. |
 | `boxedwine/` | | Optional patch to the emulator itself: call gate and a faster interpreter (own README). |
 | `gdiplus.c` | `gdiplus.dll` | Start-up and shut-down calls only. |
-| `noinput.c` | `xinput1_3.dll`, `dinput8.dll` | "No gamepads connected". |
+| `dsound.c` | `dsound.dll` | The game's sound device. Whatever the game's mixer writes is copied to a second ring in shared memory; the page plays it with an audio worklet. The play position follows the clock, so the game does not depend on the page. |
+| `noinput.c` | `xinput1_3.dll`, `dinput8.dll` | Gamepads. The page copies the browser's gamepads into a shared page laid out as XInput reports them; `XInputGetState` reads it. `d3d9.dll` sends the game a "devices changed" message when a pad comes or goes, because the game only looks for pads then. DirectInput lists no devices. |
 | `gen_stubs.py` | `stubs.h` | Interface tables whose unimplemented methods report their name once. |
 | `build.sh`, `mksite.sh`, `serve.py` | | Build the DLLs, assemble the site folder, serve it locally. |
 
@@ -60,10 +61,16 @@ stderr, which Boxedwine shows in its console box.
   the busiest moment). The game slows down rather than skipping frames.
 - Without the bridge (drawing inside the emulator): 3-11 frames a second in
   that level, and 80 ms a frame just to show a 768x432 window.
-- Boxedwine crashed once in a level with sound on ("memory access out of
-  bounds"), so the page starts it with `sound=false`: there is no sound yet.
-- Not tried: the level editor's mouse work beyond one click, saving levels,
-  gamepads (stubbed out), Player 2 in the browser, Firefox or Safari.
+- Sound: Boxedwine's own sound stays off (`sound=false`; it crashed once). The
+  game's sound goes through `dsound.dll` here instead: no gaps in the test runs,
+  50-60 ms kept in hand. The emulator's Wine prefers its built-in `dsound`, so
+  the page passes `WINEDLLOVERRIDES=dsound=n` (see `play.html`; the shell's own
+  `env` address parameter adds quote marks and cannot be used).
+- Checked in headless Chromium with `test_levels/MOUNT.json`: mounting and
+  riding, Player 2 joining by key and leaving, two gamepads (simulated in the
+  page) moving both players and Start on pad 2 bringing Player 2 in.
+- Not tried: real gamepad hardware, the level editor's mouse work beyond one
+  click, saving levels, Firefox or Safari.
 
 ## Where the time goes, and the engine shortcuts
 

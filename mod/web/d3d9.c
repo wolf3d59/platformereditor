@@ -559,6 +559,11 @@ static HRESULT WINAPI dev_Present(Dev *d, const RECT *src, const RECT *dst, HWND
     if (!g_qf.QuadPart) QueryPerformanceFrequency(&g_qf); else g_work += since(g_left);
     QueryPerformanceCounter(&tb);
     s_frame(d);
+    {   /* The game looks for gamepads once, then again only when Windows says the hardware changed.
+           The page counts pads coming and going (pedgl.js); pass that on as the same message. */
+        static DWORD seen; DWORD n = g_ch[CH_PAGES * 1024 + 4 + 28];
+        if (n != seen) { seen = n; PostMessageA(d->hwnd, 0x0219 /* WM_DEVICECHANGE */, 7 /* DBT_DEVNODES_CHANGED */, 0); logs("d3d9shim: gamepads changed; told the game\n"); }
+    }
     if (g_gate && g_ch[12]) {            /* the page asks the emulator to record or print hot blocks (boxedwine/README.md) */
         f_gate(g_ch[12] == 1 ? 10 : g_ch[12] == 2 ? 11 : 13, 0); g_ch[12] = 0;
     }         /* the page draws, if one is listening */
@@ -741,7 +746,7 @@ static HRESULT WINAPI d3d_CreateDevice(D3D *t, UINT a, DWORD dt, HWND focus, DWO
     d->vt = vt_DEV; d->ref = 1; d->d3d = t; d->hwnd = focus;
     s_wait_for_page();
     if (!g_nofast) fast_install();
-    if (g_verify && g_host) { unsigned a[2]; a[0] = (unsigned)g_ch; a[1] = CH_PAGES * 4096; f_gate(14, a);
+    if (g_verify && g_host) { unsigned a[2]; a[0] = (unsigned)g_ch; a[1] = CH_ALL * 4096; f_gate(14, a);
         logf("d3d9shim: block verification %s\n", f_gate(12, 0) == 1 ? "on" : "not available in this emulator"); }
     if (g_prof && g_host) {
         prof_modules(); prof_maps();
@@ -828,6 +833,12 @@ __declspec(dllexport) HRESULT WINAPI Direct3DCreate9Ex(UINT sdk, IDirect3D9Ex **
 
 /* For our d3dx9_43.dll: make a texture straight from a PNG file in memory.  The PNG
  * is kept as it is; the page decodes it, or surf_px() does if we draw here. */
+/* For our dsound.dll and xinput1_3.dll: the memory they share with the page (stream.h).
+ * 0 the control page, 1 the gamepad page, 2 the first page of the sound ring. */
+__declspec(dllexport) void *WINAPI PedShared(int what) {
+    ch_init();
+    return (BYTE *)g_ch + (what == 1 ? CH_PAGES : what == 2 ? CH_PAGES + 1 : 0) * 4096;
+}
 __declspec(dllexport) int WINAPI PedPngSize(const void *data, UINT size, int *w, int *h) { return png_size(data, size, w, h); }
 __declspec(dllexport) HRESULT WINAPI PedTextureFromPng(Dev *d, const void *data, UINT size, UINT w, UINT h, Tex **out) {
     int iw, ih; Tex *t;

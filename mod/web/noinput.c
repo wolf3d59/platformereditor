@@ -1,10 +1,29 @@
-/* noinput.c - built twice, as xinput1_3.dll and dinput8.dll: "no gamepads here".
+/* noinput.c - built twice, as xinput1_3.dll and dinput8.dll.
  * Wine's real ones rescan for devices as the game polls, which the browser
- * emulator cannot afford.  Keyboard and mouse do not go through these. */
+ * emulator cannot afford, and the emulator has no gamepads to find anyway.
+ * The page does: it copies the browser's gamepads into a page of memory shared
+ * with us (stream.h, pedgl.js), laid out as XInput reports them, and
+ * XInputGetState reads that.  With no web page the memory stays empty: "no
+ * gamepads connected".  Keyboard and mouse do not go through these DLLs. */
 #include <windows.h>
-__declspec(dllexport) DWORD WINAPI XInputGetState(DWORD i, void *s) { return ERROR_DEVICE_NOT_CONNECTED; }
-__declspec(dllexport) DWORD WINAPI XInputSetState(DWORD i, void *v) { return ERROR_DEVICE_NOT_CONNECTED; }
-__declspec(dllexport) DWORD WINAPI XInputGetCapabilities(DWORD i, DWORD f, void *c) { return ERROR_DEVICE_NOT_CONNECTED; }
+__declspec(dllimport) void *WINAPI PedShared(int what);       /* our d3d9.dll */
+/* per pad, after the page's 16-byte label: connected, packet number, then the 12 bytes of an XINPUT_GAMEPAD */
+static volatile DWORD *pad(DWORD i) { static volatile DWORD *p; if (!p) p = (volatile DWORD *)PedShared(1) + 4; return i < 4 && p[i * 5] ? p + i * 5 : 0; }
+__declspec(dllexport) DWORD WINAPI XInputGetState(DWORD i, DWORD *s) {
+    volatile DWORD *p = pad(i);
+    ((volatile DWORD *)PedShared(1))[24 + (i & 3)]++;          /* how often the game asks, for the page's debug line */
+    if (!p) return ERROR_DEVICE_NOT_CONNECTED;
+    s[0] = p[1]; s[1] = p[2]; s[2] = p[3]; s[3] = p[4]; return 0;
+}
+__declspec(dllexport) DWORD WINAPI XInputSetState(DWORD i, void *v) { return pad(i) ? 0 : ERROR_DEVICE_NOT_CONNECTED; }
+__declspec(dllexport) DWORD WINAPI XInputGetCapabilities(DWORD i, DWORD f, BYTE *c) {
+    int k; if (!pad(i)) return ERROR_DEVICE_NOT_CONNECTED;
+    for (k = 0; k < 20; k++) c[k] = 0;
+    c[0] = 1; c[1] = 1;                     /* a gamepad */
+    c[4] = 0xff; c[5] = 0xf3;               /* every button */
+    for (k = 6; k < 16; k++) c[k] = 0xff;   /* triggers and sticks */
+    return 0;
+}
 __declspec(dllexport) void WINAPI XInputEnable(BOOL e) { }
 
 /* A DirectInput object that exists but lists no devices (the game does not check for failure) */
