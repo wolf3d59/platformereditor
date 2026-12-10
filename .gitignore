@@ -9,5 +9,11 @@ reskin/art/.fontcache/
 reskin/music/roll/
 reskin/audio/wav/
 reskin/listen/
-PlatformerEd.exe
 skin.txt
+
+# The original game and anything cut from it stay on this machine only (see README: bring your own v1.4 copy)
+Mario Editor.exe
+Mario Editor.orig.exe
+Manual.pdf
+square/
+PlatformerEd-*.exe

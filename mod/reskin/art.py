@@ -469,6 +469,18 @@ def describe(name, table):
         if re.fullmatch(rx, name[4:]): return d
     return ""
 
+MASK_INKS = ((0, 0, 0), (255, 255, 255), (150, 150, 160), (128, 24, 40), (40, 60, 140), (96, 60, 140))
+def _flat_mask(im):
+    """a collision mask is only a shape: the same outline, filled with one flat colour of ours (the nearest to what
+    it was, so the editor's markers keep their meaning); no pixel of the original's hatching or shading is kept"""
+    px = [p for p in im.getdata() if p[3] > 0]
+    if not px: return Image.new("RGBA", im.size, (0, 0, 0, 0))
+    mean = [sum(p[k] for p in px) / len(px) for k in range(3)]
+    ink = min(MASK_INKS, key=lambda c: sum((c[k] - mean[k]) ** 2 for k in range(3)))
+    out = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    out.putdata([ink + (255,) if p[3] > 0 else (0, 0, 0, 0) for p in im.getdata()])
+    return out
+
 def main():
     exe = sys.argv[1]
     img = unpack(exe); p = find_form(img)
@@ -487,7 +499,7 @@ def main():
     for s in dw.sprites:
         name, (W, H), n = s["name"], s["size"], len(s["frames"]); cat = cats[name]["category"]; short = name[4:]
         frames, status = [], None
-        if cat == "mask": frames, status = [orig(f) for f in s["frames"]], "KEEP"
+        if cat == "mask": frames, status = [_flat_mask(orig(f)) for f in s["frames"]], "GEN"
         elif re.fullmatch(r"editor_\w+_icons", short): icons.append(s); continue
         elif short in ("spritefont", "messagefont", "numbers", "numbersgold"):
             chars = "0123456789" if short.startswith("numbers") else "".join(chr(33 + k) for k in range(94))

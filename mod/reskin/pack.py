@@ -203,6 +203,45 @@ def rename_strings(u, touched, keys=False):
             u[p + 1: p + 1 + len(old)] = new + b"\0" * (len(old) - len(new)); touched.add(p + 1, len(old)); n += 1; p += 1
     print("string constants replaced:", n)
 
+def icon_art(size):
+    """the program's icon: our ghast on the night-blue of the backdrops, in whole-number scale"""
+    fig = Image.open(os.path.join(OUT, "art", "gen", "spr_mario_big_walk_0.png")).convert("RGBA")
+    box = fig.getbbox(); fig = fig.crop(box)
+    k = max(1, min(size // fig.size[0], (size - max(2, size // 8)) // fig.size[1]))
+    if k * fig.size[1] > size: fig = fig.crop((0, 0, fig.size[0], size))          # 16 px: head and shoulders
+    fig = fig.resize((fig.size[0] * k, fig.size[1] * k), Image.NEAREST)
+    im = Image.new("RGBA", (size, size), (22, 28, 58, 255))
+    im.alpha_composite(fig, ((size - fig.size[0]) // 2, max(0, size - fig.size[1] - max(1, size // 16))))
+    return im
+
+def replace_icons(data):
+    """every size of the exe's icon, rewritten in place in the format and byte length it already has"""
+    pe = pefile.PE(data=bytes(data)); n = 0
+    for t in pe.DIRECTORY_ENTRY_RESOURCE.entries:
+        if t.id != pefile.RESOURCE_TYPE["RT_ICON"]: continue
+        for e in t.directory.entries:
+            d = e.directory.entries[0].data.struct; off = pe.get_offset_from_rva(d.OffsetToData); old = bytes(data[off: off + d.Size])
+            if old[:4] == b"\x89PNG":
+                w = struct.unpack_from(">I", old, 16)[0]; buf = io.BytesIO(); icon_art(w).save(buf, "PNG", optimize=True); new = buf.getvalue()
+                assert len(new) <= len(old), "icon PNG grew"; new += b"\0" * (len(old) - len(new))
+            else:
+                hs, w, h2, planes, bpp = struct.unpack_from("<IiiHH", old); im = icon_art(w); rows = []
+                if bpp == 32:
+                    pal = b""; px = im.load()
+                    for y in range(w - 1, -1, -1): rows.append(b"".join(bytes((px[x, y][2], px[x, y][1], px[x, y][0], px[x, y][3])) for x in range(w)))
+                else:
+                    q = im.convert("RGB").quantize(1 << bpp, method=Image.Quantize.MEDIANCUT); pp = q.getpalette()[: 3 << bpp]; pp += [0] * ((3 << bpp) - len(pp))
+                    pal = b"".join(bytes((pp[3 * k + 2], pp[3 * k + 1], pp[3 * k], 0)) for k in range(1 << bpp)); px = q.load()
+                    for y in range(w - 1, -1, -1):
+                        if bpp == 8: r = bytes(px[x, y] for x in range(w))
+                        else: r = bytes((px[x, y] << 4) | (px[x + 1, y] if x + 1 < w else 0) for x in range(0, w, 2))
+                        rows.append(r + b"\0" * (-len(r) % 4))
+                mask = b"\0" * (((w + 31) // 32 * 4) * w)                          # fully opaque
+                new = old[:40] + pal + b"".join(rows) + mask
+                assert len(new) == len(old), ("icon layout", w, bpp, len(new), len(old))
+            data[off: off + d.Size] = new; n += 1
+    print("icon images replaced:", n)
+
 def main(src, dst, keys=False):
     u, relocs, file_off = raw_image(src)
     fo = u.index(b"FORM"); 
@@ -215,6 +254,7 @@ def main(src, dst, keys=False):
     comp = lzma.compress(bytes(u), format=lzma.FORMAT_RAW, filters=[dict(LZ[0], preset=9)])
     print("compressed image: %d bytes (was %d)" % (len(comp), U.C_LEN))
     data = bytearray(open(src, "rb").read())
+    replace_icons(data)
     # UPX unpacks in place: the packed bytes sit at the top of the region they unpack into and the
     # write position must never catch up with the read position.  That only holds for the stream
     # UPX itself made, so the new stream goes into a section of its own (".skin") after the image
