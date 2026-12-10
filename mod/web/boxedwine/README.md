@@ -126,3 +126,30 @@ hottest 1,018 made no measurable difference.
 Not done: nothing here has been tried in Firefox or Safari; the tutorial level
 and the editor have not been recorded, so their blocks run interpreted unless
 they share code with what was recorded.
+
+## Later measurements (10 December)
+
+Timing now uses the CPU time the game thread really consumed per frame (read
+from /proc by the test script), which does not depend on machine load.
+
+- **Tutorial level: 60 fps with room to spare**, about 11 ms of CPU a frame on
+  the patched emulator and 12.3 ms on stock 26R1 (budget 16.7 ms).
+- **Stress level `12345678910`** at about 117 sprites: 24.6 ms with the block
+  set above, 23.5 ms after re-recording with mid-block entry points (loops
+  that jump back into the middle of a block) and the current game-side DLL:
+  5,185 blocks recorded, 5,165 kept, 14.9 million matching comparisons. The 11
+  differing comparisons were all one block in `ch_write` that reads a word the
+  page updates concurrently; it is excluded like any other failing block.
+- Returns and indirect jumps now chain through a per-thread target cache
+  instead of going back to the run loop. This helps the call-heavy
+  micro-benchmark (150 to 130 ns) and makes no measurable difference in the
+  game.
+- A sampling profile of the emulator itself (Chrome's profiler attached to the
+  game's worker thread) at the stress level's busiest point: 40% translated
+  block bodies, 21% branch instructions at block ends, 17% other interpreted
+  code, 7% push/pop helpers, 9% run loop and block lookup, 4% SSE/x87 helpers.
+  Memory access is already inlined into the blocks and is not a visible item.
+
+The game-side DLL must not be rebuilt between recording and use: its blocks
+are matched by their bytes, and a rebuilt DLL silently runs interpreted.
+
