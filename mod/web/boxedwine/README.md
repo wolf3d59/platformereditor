@@ -181,3 +181,16 @@ sprites down. A profile of this build: 67% of the game thread's time in the
 game's own regions, 9% in the game-side DLL's regions (its collision
 shortcuts), 9% in interpreter handlers (a third of that is the call gate
 doing collision work), 6% in SSE/x87 helpers, 3% in Wine library regions.
+
+## 10 December, evening: after sound, gamepads and the mask gate
+
+The stand-in DLLs changed (sound, gamepads, and the whole pixel-mask test moved
+into the call gate as function 5), so the hot code was recorded again and the
+region set rebuilt: 5,027 blocks recorded, 6,603,442 compared paths matched,
+1 differed (a Wine library entry that reads a changing value; dropped), 4,957
+blocks kept in 2,266 regions. The shortcut self-check compared 1,015,083
+answers with the engine's own, none differing.
+
+Stress level, CPU per frame with sound now running: 18.3 ms at 121 sprites,
+16.7 ms at 117, 14.7 ms at 109, 60 frames a second from about 106 down. That is
+the same as before the mask gate: moving that wrapper gained nothing measurable.

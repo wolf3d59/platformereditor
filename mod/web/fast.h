@@ -189,6 +189,10 @@ static void fast_events(void) {
 static unsigned char (THISCALL *orig_mask)(BYTE *spr, int sub, int *box, int x, int y, unsigned xs, unsigned ys, unsigned ang, int *rc);
 static __inline unsigned char fast_mask_(BYTE *spr, int sub, int *box, int x, int y, unsigned xs, unsigned ys, unsigned ang, int *rc) {
     int n, w, h, c0, c1, r0, r1, r, c; BYTE *m;
+    if (g_gate) {                                                /* the emulator answers the common case whole (pedgate.cpp, function 5) */
+        unsigned a[9], v; a[0] = (unsigned)spr; a[1] = sub; a[2] = (unsigned)box; a[3] = x; a[4] = y; a[5] = xs; a[6] = ys; a[7] = ang; a[8] = (unsigned)rc;
+        if ((v = f_gate(5, a)) < 2) return (unsigned char)v;
+    }
     if (xs != 0x3f800000 || ys != 0x3f800000 || (ang & 0x7fffffff) || x < -1000000 || x > 1000000 || y < -1000000 || y > 1000000)
         return orig_mask(spr, sub, box, x, y, xs, ys, ang, rc);
     ((void (THISCALL *)(BYTE *, int))0x85bd10)(spr, sub);        /* the engine's "make sure the masks exist" */

@@ -1024,10 +1024,10 @@ index 72ba096..e3db987 100644
  
 diff --git a/source/kernel/pedgate.cpp b/source/kernel/pedgate.cpp
 new file mode 100644
-index 0000000..8607fc4
+index 0000000..df4bc25
 --- /dev/null
 +++ b/source/kernel/pedgate.cpp
-@@ -0,0 +1,92 @@
+@@ -0,0 +1,115 @@
 +/*
 + * PlatformerEd call gate: lets the emulated game hand a few hot loops to code that runs as real
 + * WebAssembly instead of being interpreted one x86 instruction at a time.
@@ -1071,6 +1071,29 @@ index 0000000..8607fc4
 +        U32 hit = 0;
 +        for (S32 r = r0; r <= r1 && !hit; r++) {
 +            U32 row = mask + (U32)r * w;
++            for (S32 c = c0; c <= c1; c++) if (m->readb(row + c) == 1) { hit = 1; break; }
++        }
++        EAX = hit;
++        break;
++    }
++    case 5: {   // the whole pixel-mask test for a sprite drawn unscaled and unrotated (see fast_mask_); 2 = not that case
++        U32 spr = m->readd(a); S32 sub = (S32)m->readd(a + 4); U32 box = m->readd(a + 8), rc = m->readd(a + 32);
++        S32 x = (S32)m->readd(a + 12), y = (S32)m->readd(a + 16);
++        if (m->readd(a + 20) != 0x3f800000 || m->readd(a + 24) != 0x3f800000 || (m->readd(a + 28) & 0x7fffffff) ||
++            x < -1000000 || x > 1000000 || y < -1000000 || y > 1000000 || m->readb(spr + 0x32) != 1) { EAX = 2; break; }
++        if ((S32)m->readd(spr + 0x18) <= 0) { EAX = 0; break; }
++        S32 n = (S32)m->readd(spr + 0x3c); if (n <= 0) { EAX = 2; break; }
++        sub %= n; if (sub < 0) sub += n;
++        S32 w = (S32)m->readd(spr + 0x1c), h = (S32)m->readd(spr + 0x20), ox = (S32)m->readd(spr + 0x24), oy = (S32)m->readd(spr + 0x28);
++        S32 b0 = (S32)m->readd(box), b1 = (S32)m->readd(box + 4), b2 = (S32)m->readd(box + 8), b3 = (S32)m->readd(box + 12);
++        S32 q0 = (S32)m->readd(rc), q1 = (S32)m->readd(rc + 4), q2 = (S32)m->readd(rc + 8), q3 = (S32)m->readd(rc + 12);
++        S32 c0 = (b0 > q0 ? b0 : q0) - x + ox, c1 = (b2 < q2 ? b2 : q2) - x + ox, r0 = (b1 > q1 ? b1 : q1) - y + oy, r1 = (b3 < q3 ? b3 : q3) - y + oy;
++        if (c1 < -1 || r1 < -1) { EAX = 0; break; }
++        if (c0 < 0) c0 = 0; if (c1 < 0) c1 = 0; if (c1 > w - 1) c1 = w - 1;
++        if (r0 < 0) r0 = 0; if (r1 < 0) r1 = 0; if (r1 > h - 1) r1 = h - 1;
++        U32 mask = m->readd(m->readd(spr + 0x40) + (U32)sub * 8 + 4), hit = 0;
++        for (S32 r = r0; r <= r1 && !hit; r++) {
++            U32 row = mask + (U32)r * (U32)w;
 +            for (S32 c = c0; c <= c1; c++) if (m->readb(row + c) == 1) { hit = 1; break; }
 +        }
 +        EAX = hit;
