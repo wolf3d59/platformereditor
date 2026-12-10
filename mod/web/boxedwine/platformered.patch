@@ -446,10 +446,10 @@ index 0000000..fc8bca1
 +
 diff --git a/source/emulation/cpu/normal/pedblocks.cpp b/source/emulation/cpu/normal/pedblocks.cpp
 new file mode 100644
-index 0000000..87241d1
+index 0000000..37f5976
 --- /dev/null
 +++ b/source/emulation/cpu/normal/pedblocks.cpp
-@@ -0,0 +1,439 @@
+@@ -0,0 +1,442 @@
 +/*
 + * PlatformerEd: translated blocks.
 + *
@@ -576,23 +576,26 @@ index 0000000..87241d1
 +// that are not plain RAM, and accesses that straddle a page, go the general way.  The verification build always
 +// goes the general way, which is where the write journal is.
 +static_assert(sizeof(MMU) == 4, "page table entry layout");
++// The address a fault would be reported at (ip_) is only stored in the processor record on the general path, the
++// only one that can fault.  ES, SS and DS are taken to start at zero: a region is entered only while they do.
++#define PED_SEGS (cpu->seg[ES].address | cpu->seg[SS].address | cpu->seg[DS].address)
 +#ifdef PED_VERIFY
-+#define PED_RD32(a) m->readd(a)
-+#define PED_RD16(a) m->readw(a)
-+#define PED_RD8(a) m->readb(a)
-+#define PED_WR32(a, v) m->writed(a, v)
-+#define PED_WR8(a, v) m->writeb(a, v)
++#define PED_RD32(a) (cpu->eip.u32 = ip_, m->readd(a))
++#define PED_RD16(a) (cpu->eip.u32 = ip_, m->readw(a))
++#define PED_RD8(a) (cpu->eip.u32 = ip_, m->readb(a))
++#define PED_WR32(a, v) (cpu->eip.u32 = ip_, m->writed(a, v))
++#define PED_WR8(a, v) (cpu->eip.u32 = ip_, m->writeb(a, v))
 +#else
-+static inline __attribute__((always_inline)) U32 pedRd32(KMemory* m, const U32* mmu, U32 a) { U32 w = mmu[a >> 12]; if ((w & 1) && (a & 0xfff) < 0xffd) return *(U32*)(uintptr_t)((w & 0xfffff000u) | (a & 0xfff)); return m->readd(a); }
-+static inline __attribute__((always_inline)) U32 pedRd16(KMemory* m, const U32* mmu, U32 a) { U32 w = mmu[a >> 12]; if ((w & 1) && (a & 0xfff) < 0xfff) return *(U16*)(uintptr_t)((w & 0xfffff000u) | (a & 0xfff)); return m->readw(a); }
-+static inline __attribute__((always_inline)) U32 pedRd8(KMemory* m, const U32* mmu, U32 a) { U32 w = mmu[a >> 12]; if (w & 1) return *(U8*)(uintptr_t)((w & 0xfffff000u) | (a & 0xfff)); return m->readb(a); }
-+static inline __attribute__((always_inline)) void pedWr32(KMemory* m, const U32* mmu, U32 a, U32 v) { U32 w = mmu[a >> 12]; if ((w & 2) && (a & 0xfff) < 0xffd) *(U32*)(uintptr_t)((w & 0xfffff000u) | (a & 0xfff)) = v; else m->writed(a, v); }
-+static inline __attribute__((always_inline)) void pedWr8(KMemory* m, const U32* mmu, U32 a, U8 v) { U32 w = mmu[a >> 12]; if (w & 2) *(U8*)(uintptr_t)((w & 0xfffff000u) | (a & 0xfff)) = v; else m->writeb(a, v); }
-+#define PED_RD32(a) pedRd32(m, mmu, a)
-+#define PED_RD16(a) pedRd16(m, mmu, a)
-+#define PED_RD8(a) pedRd8(m, mmu, a)
-+#define PED_WR32(a, v) pedWr32(m, mmu, a, v)
-+#define PED_WR8(a, v) pedWr8(m, mmu, a, v)
++static inline __attribute__((always_inline)) U32 pedRd32(CPU* cpu, KMemory* m, const U32* mmu, U32 a, U32 ip) { U32 w = mmu[a >> 12]; if ((w & 1) && (a & 0xfff) < 0xffd) return *(U32*)(uintptr_t)((w & 0xfffff000u) | (a & 0xfff)); cpu->eip.u32 = ip; return m->readd(a); }
++static inline __attribute__((always_inline)) U32 pedRd16(CPU* cpu, KMemory* m, const U32* mmu, U32 a, U32 ip) { U32 w = mmu[a >> 12]; if ((w & 1) && (a & 0xfff) < 0xfff) return *(U16*)(uintptr_t)((w & 0xfffff000u) | (a & 0xfff)); cpu->eip.u32 = ip; return m->readw(a); }
++static inline __attribute__((always_inline)) U32 pedRd8(CPU* cpu, KMemory* m, const U32* mmu, U32 a, U32 ip) { U32 w = mmu[a >> 12]; if (w & 1) return *(U8*)(uintptr_t)((w & 0xfffff000u) | (a & 0xfff)); cpu->eip.u32 = ip; return m->readb(a); }
++static inline __attribute__((always_inline)) void pedWr32(CPU* cpu, KMemory* m, const U32* mmu, U32 a, U32 v, U32 ip) { U32 w = mmu[a >> 12]; if ((w & 2) && (a & 0xfff) < 0xffd) *(U32*)(uintptr_t)((w & 0xfffff000u) | (a & 0xfff)) = v; else { cpu->eip.u32 = ip; m->writed(a, v); } }
++static inline __attribute__((always_inline)) void pedWr8(CPU* cpu, KMemory* m, const U32* mmu, U32 a, U8 v, U32 ip) { U32 w = mmu[a >> 12]; if (w & 2) *(U8*)(uintptr_t)((w & 0xfffff000u) | (a & 0xfff)) = v; else { cpu->eip.u32 = ip; m->writeb(a, v); } }
++#define PED_RD32(a) pedRd32(cpu, m, mmu, a, ip_)
++#define PED_RD16(a) pedRd16(cpu, m, mmu, a, ip_)
++#define PED_RD8(a) pedRd8(cpu, m, mmu, a, ip_)
++#define PED_WR32(a, v) pedWr32(cpu, m, mmu, a, v, ip_)
++#define PED_WR8(a, v) pedWr8(cpu, m, mmu, a, v, ip_)
 +#endif
 +#define PED_MMU(m) ((const U32*)(m)->pedPageTable())
 +

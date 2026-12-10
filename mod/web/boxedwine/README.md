@@ -251,3 +251,23 @@ functions rose by the same amount and CPU per frame did not change measurably
 machine with another job running). So the cost is in entering a region
 function at all, not in how it is found. The next step is fewer hand-overs:
 regions that span calls.
+
+## Cheaper memory access inside regions
+
+Two things every translated memory access was doing, now gone from the fast
+path:
+
+- Storing the instruction's address in the processor record first, so that a
+  fault would be reported at the right place. The address is now kept in a
+  local and stored only on the general path, the only one that can fault.
+  (Helpers that may fault inside themselves still get it stored beforehand.)
+- Loading the segment base. ES, SS and DS are taken to start at zero: a region
+  is entered only while they do, and after any instruction left to an
+  interpreter handler the region checks again and leaves if one has changed.
+  FS and GS are still read each time.
+
+Verified: 5,736,979 compared paths matched, none differed; 4,950 blocks in
+2,267 regions. Timed back to back with the previous build on a machine with
+another job running: 16.4 ms at 120 sprites, 15.5 at 116, 14.8 at 112, against
+17.4 at 121, 16.2 at 117, 15.1 at 113. About 4-5%, and the first build under
+the 16.7 ms a frame has at the busiest moment.

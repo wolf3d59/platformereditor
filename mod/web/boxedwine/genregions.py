@@ -128,6 +128,8 @@ regions.sort(key=lambda g: g[0])
 
 # ---------------------------------------------------------------------------------------------- code for instructions
 reg_use = collections.Counter()      # how often each register is named, weighted by executions: orders the arguments
+FLAT = (0, 2, 3)        # ES, SS, DS: a region only runs while their bases are zero (checked where it is entered and after any handler)
+def segbase(i): return "0u" if i in FLAT else "cpu->seg[%d].address" % i
 class Ctx:
     """per-region bookkeeping while emitting"""
     weight = 1
@@ -142,10 +144,10 @@ class Ctx:
         if i < 4: return "%s = (%s & 0xffffff00u) | (U8)(%s);" % (self.w(i), self.r(i), v)
         return "%s = (%s & 0xffff00ffu) | ((U32)(U8)(%s) << 8);" % (self.w(i - 4), self.r(i - 4), v)
     def ea(self, o):
-        t = ["cpu->seg[%d].address" % o.base, self.r(o.rm)]
+        t = [segbase(o.base), self.r(o.rm)]
         if o.index != 8: t.append("(%s << %d)" % (self.r(o.index), o.scale))
         if o.disp: t.append("0x%xu" % o.disp)
-        return " + ".join(x for x in t if x != "0u")
+        return " + ".join(x for x in t if x != "0u") or "0u"
 
 FLAG32 = dict(add="FLAGS_ADD32", sub="FLAGS_SUB32", cmp="FLAGS_CMP32", test="FLAGS_TEST32", **{"and": "FLAGS_AND32", "or": "FLAGS_OR32"}, xor="FLAGS_XOR32")
 CALC = dict(add="+", sub="-", cmp="-", test="&", xor="^", **{"and": "&", "or": "|"})
@@ -221,7 +223,7 @@ def tmpl(o, c):
     if n == "movr32r32": return "%s = %s;" % (c.w(o.reg), c.r(o.rm)), False, None
     if n == "movr32": return "%s = %s;" % (c.w(o.reg), imm), False, None
     if n == "leaR32": return "{ U32 a_ = %s; %s = a_; }" % (c.ea(o), c.w(o.reg)), False, None
-    if n == "movEaxOd": return "%s = PED_RD32(cpu->seg[%d].address + 0x%xu);" % (c.w(0), o.base, o.disp), True, None
+    if n == "movEaxOd": return "%s = PED_RD32(%s + 0x%xu);" % (c.w(0), segbase(o.base), o.disp), True, None
     if n == "movGdXzE8": return "%s = PED_RD8(%s);" % (c.w(o.reg), c.ea(o)), True, None
     if n == "movGdXzE16": return "%s = PED_RD16(%s);" % (c.w(o.reg), c.ea(o)), True, None
     if n == "movGdSxE8": return "%s = (U32)(S32)(S8)PED_RD8(%s);" % (c.w(o.reg), c.ea(o)), True, None
@@ -233,10 +235,10 @@ def tmpl(o, c):
     if n in ("pushEd_reg", "push32imm", "pushEd_mem"):
         reg_use[4] += c.weight
         v = c.r(o.reg) if n == "pushEd_reg" else imm if n == "push32imm" else "PED_RD32(%s)" % c.ea(o)
-        return "{ U32 v_ = %s; U32 s_ = r4 - 4; PED_WR32(cpu->seg[SS].address + s_, v_); r4 = s_; }" % v, True, None
+        return "{ U32 v_ = %s; U32 s_ = r4 - 4; PED_WR32(s_, v_); r4 = s_; }" % v, True, None
     if n == "popEd_reg":
         reg_use[4] += c.weight
-        return "{ U32 v_ = PED_RD32(cpu->seg[SS].address + r4); r4 += 4; %s = v_; }" % c.w(o.reg), True, None
+        return "{ U32 v_ = PED_RD32(r4); r4 += 4; %s = v_; }" % c.w(o.reg), True, None
     if n in ("inc32_reg", "dec32_reg"):
         t = "FLAGS_INC32" if n[0] == "i" else "FLAGS_DEC32"
         code = SYNC + " cpu->oldCF = cpu->getCF(); fd = %s; fr = fd %s 1; cpu->dst.u32 = fd; cpu->result.u32 = fr; cpu->lazyFlagType = %s; %s = fr;" % (
@@ -293,7 +295,7 @@ for ri, g in enumerate(regions):
             return "goto L_%x;" % target
         if chain and target in row_of: return leave(target)
         return "xeip = 0x%xu; goto %s;" % (target, "x_chain" if chain else "x_go")
-    def push_return(end): return "{ U32 s_ = r4 - 4; PED_WR32(cpu->seg[SS].address + s_, 0x%xu); r4 = s_; }" % end
+    def push_return(end): return "{ U32 s_ = r4 - 4; PED_WR32(s_, 0x%xu); r4 = s_; }" % end
     for a in g:
         b = blocks[a]; kind, target = final_kind(b); end = a + b["len"]; cur = a; two = kind == "jcc"
         c.weight = b["count"]
@@ -306,7 +308,10 @@ for ri, g in enumerate(regions):
             if t:
                 code, faults, fl = t
                 if fl: lastflags = None if fl == "clobber" else fl
-                if faults or "cpu->getCF()" in code: code = "cpu->eip.u32 = 0x%xu; %s" % (addr, code)
+                # where a fault would be reported: kept in a local, and stored only on the slow path of a memory access;
+                # a helper that may fault inside itself needs it in the processor record beforehand
+                if "common_" in code or "cpu->getCF()" in code: code = "cpu->eip.u32 = 0x%xu; %s" % (addr, code)
+                elif faults: code = "ip_ = 0x%xu; %s" % (addr, code)
                 body.append("        " + code); stats["direct"] += b["count"]
             else:
                 lastflags = None            # the handler may have set or needed flags: nothing is known afterwards
@@ -314,6 +319,7 @@ for ri, g in enumerate(regions):
                 words = ", ".join("0x%xu" % w for w in o.w)
                 code = "%s cpu->eip.u32 = 0x%xu; fb = true; PED_FB(%s, %s) fb = false; %s" % (FLUSH, addr, o.name, words, RELOAD)
                 if o.name in special: code += " if (cpu->pedBail) goto x_bail;"
+                code += " if (PED_SEGS) { xeip = 0x%xu; goto x_go; }" % (addr + o.len)
                 body.append("        " + code); stats["handler"] += b["count"]
             addr += o.len
         o = b["ops"][-1]
@@ -325,12 +331,12 @@ for ri, g in enumerate(regions):
         elif kind == "call":
             reg_use[4] += c.weight
             ends["call into a region" if target in row_of else "call elsewhere"] += b["count"]
-            body.append("        cpu->eip.u32 = 0x%xu; %s %s" % (addr, push_return(end), leave(target) if target in row_of else "xeip = 0x%xu; goto x_chain;" % target))
+            body.append("        ip_ = 0x%xu; %s %s" % (addr, push_return(end), leave(target) if target in row_of else "xeip = 0x%xu; goto x_chain;" % target))
         elif kind == "ind":
             reg_use[4] += c.weight; n = o.name[7:]
-            pre = "cpu->eip.u32 = 0x%xu; " % addr; where = "x_find"; finds = True
-            if n == "retn32": code = "xeip = PED_RD32(cpu->seg[SS].address + r4); r4 += 4;"
-            elif n == "retn32Iw": code = "xeip = PED_RD32(cpu->seg[SS].address + r4); r4 += 4 + 0x%xu;" % o.imm
+            pre = "ip_ = 0x%xu; " % addr; where = "x_find"; finds = True
+            if n == "retn32": code = "xeip = PED_RD32(r4); r4 += 4;"
+            elif n == "retn32Iw": code = "xeip = PED_RD32(r4); r4 += 4 + 0x%xu;" % o.imm
             elif n == "callE32": code = "xeip = PED_RD32(%s); %s" % (c.ea(o), push_return(end))
             elif n == "callR32": code = "xeip = %s; %s" % (c.r(o.reg), push_return(end))
             elif n == "jmpE32": code = "xeip = PED_RD32(%s);" % c.ea(o)
@@ -341,7 +347,7 @@ for ri, g in enumerate(regions):
         table.append((a, b["len"], "".join("\\x" + b["bytes"][i:i + 2] for i in range(0, len(b["bytes"]), 2)), g[0], ri))
     f = []
     f.append("static uintptr_t rgb_%x(PED_PARAMS) {" % g[0])
-    f.append("    KMemory* const m = cpu->memory; const U32* const mmu = PED_MMU(m); U32 xeip = 0, fd = 0, fs = 0, fr = 0, fp = 0; DecodedOp* n_; bool fb = false; (void)mmu;   // fb: inside a handler, which works on the processor record itself")
+    f.append("    KMemory* const m = cpu->memory; const U32* const mmu = PED_MMU(m); U32 xeip = 0, ip_ = 0, fd = 0, fs = 0, fr = 0, fp = 0; DecodedOp* n_; bool fb = false; (void)mmu;   // fb: inside a handler, which works on the processor record itself")
     f.append("    try {")
     f.append("    switch (e) {")
     for k, a in enumerate(g): f.append("        case %d: goto L_%x;" % (k, a))
@@ -358,7 +364,7 @@ for ri, g in enumerate(regions):
     f.append("}")
     f.append("static void rgn_%x(CPU* cpu, DecodedOp* op) {" % g[0])
     f.append("    PED_RGN_ENTER(rgn_%x)" % g[0])
-    f.append("    if (cpu->stackMask != 0xffffffff) PED_INTERPRET();")
+    f.append("    if (cpu->stackMask != 0xffffffff || PED_SEGS) PED_INTERPRET();")
     f.append("    U32 e;")
     f.append("    switch (cpu->eip.u32) {")
     for k, a in enumerate(g): f.append("        case 0x%xu: e = %d; break;" % (a, k))
