@@ -271,3 +271,34 @@ Verified: 5,736,979 compared paths matched, none differed; 4,950 blocks in
 another job running: 16.4 ms at 120 sprites, 15.5 at 116, 14.8 at 112, against
 17.4 at 121, 16.2 at 117, 15.1 at 113. About 4-5%, and the first build under
 the 16.7 ms a frame has at the busiest moment.
+
+## Regions that span calls (in progress)
+
+Blocks are now grouped greedily along the busiest transfers between them, with
+a call's target and its return site counted as transfers, up to 48 blocks a
+region. A small function called in a loop lands in the loop's region, and the
+call and the return become jumps inside one function (a return checks the
+popped address against the region's own return sites first). Of the 11% of
+block ends that were calls into another region, 10 points are now inside.
+
+What it took to get this through verification:
+
+- Byte-check groups are gone. Linking regions that hand over to one another
+  into groups checked together had merged 2,817 blocks from four modules into
+  one group, which failed as a whole and left most code interpreted. Each
+  region's bytes are now checked on their own, a region holds blocks of one
+  module only, and a direct hand-over to another region is taken only once
+  this thread has run that region (a bit per region in `CPU::pedRegionBits`,
+  set by its outer function).
+- The verification build leaves the region at inner calls and returns and
+  comes back in, so every function entry and return site is still a point
+  where a comparison starts.
+- `exclude.txt` lists blocks never to translate. Its one entry is the Wine
+  routine that reads a value another thread keeps changing: its comparison
+  fails by nature, and with larger regions that cost 6% of coverage.
+
+State at this commit: verified with 5,625,532 paths matched and that one
+differing (before the exclusion list); `pedblocks_gen.h` is that set, 4,846
+blocks in 1,076 regions. A run with the exclusion list is verifying. Speed is
+not established yet: the one timing so far was taken under heavy load from
+another job and showed no gain.

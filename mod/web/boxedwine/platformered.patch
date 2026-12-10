@@ -109,10 +109,10 @@ index 229a9f3..395fc4b 100644
   *  Copyright (C) 2012-2025  The BoxedWine Team
   *
 diff --git a/source/emulation/cpu/common/cpu.h b/source/emulation/cpu/common/cpu.h
-index acace77..c9a3729 100644
+index acace77..a7facf0 100644
 --- a/source/emulation/cpu/common/cpu.h
 +++ b/source/emulation/cpu/common/cpu.h
-@@ -299,6 +299,18 @@ public:
+@@ -299,6 +299,19 @@ public:
      U32 getEipAddress();
  
      DecodedOp* nextOp = nullptr;
@@ -122,6 +122,7 @@ index acace77..c9a3729 100644
 +    struct PedTarget { U32 eip; DecodedOp* op; };
 +    PedTarget pedTargets[1024] = {};
 +    const void* pedEntry[4096] = {}; // translated region entry points this thread has gone in by, by address (see PED_X_FIND in pedblocks.cpp)
++    U32 pedRegionBits[128] = {};     // translated regions this thread has run, so their bytes are known to be in place in its process
 +    U32 pedTargetGeneration = 0xffffffff;
 +    DecodedOp* pedFindTarget();
 +    S32 pedChain = 0;
@@ -174,7 +175,7 @@ index 812fdab..015c757 100644
  public:
      virtual U8 fetchByte(U32* eip) = 0;
 diff --git a/source/emulation/cpu/normal/normalCPU.cpp b/source/emulation/cpu/normal/normalCPU.cpp
-index 9c19181..3722a41 100644
+index 9c19181..cc3a00e 100644
 --- a/source/emulation/cpu/normal/normalCPU.cpp
 +++ b/source/emulation/cpu/normal/normalCPU.cpp
 @@ -41,19 +41,7 @@
@@ -208,7 +209,7 @@ index 9c19181..3722a41 100644
  static OpCallback normalOps[NUMBER_OF_OPS];
  static U32 normalOpsInitialized;
  
-@@ -152,6 +143,21 @@ NormalCPU::NormalCPU(KMemory* memory) : CPU(memory) {
+@@ -152,6 +143,22 @@ NormalCPU::NormalCPU(KMemory* memory) : CPU(memory) {
  #endif
  }
  
@@ -217,6 +218,7 @@ index 9c19181..3722a41 100644
 +    if (pedTargetGeneration != generation) {
 +        memset((void*)pedTargets, 0, sizeof(pedTargets));
 +        memset((void*)pedEntry, 0, sizeof(pedEntry));
++        memset((void*)pedRegionBits, 0, sizeof(pedRegionBits));
 +        pedTargetGeneration = generation;
 +    }
 +    DecodedOp* result = getNextOp(JUMP_TARGET);
@@ -230,7 +232,7 @@ index 9c19181..3722a41 100644
  OpCallback NormalCPU::getFunctionForOp(DecodedOp* op) {
      return normalOps[op->inst];
  }
-@@ -199,7 +205,10 @@ DecodedOp* NormalCPU::getOp(U32 startIp, U32 jumpTargetFlags) {
+@@ -199,7 +206,10 @@ DecodedOp* NormalCPU::getOp(U32 startIp, U32 jumpTargetFlags) {
                  address += nextOp->len;
                  nextOp = nextOp->next;
              }
@@ -242,7 +244,7 @@ index 9c19181..3722a41 100644
          }
      }
  #ifdef BOXEDWINE_JIT
-@@ -225,6 +234,10 @@ void NormalCPU::run() {
+@@ -225,6 +235,10 @@ void NormalCPU::run() {
          nextOp = getNextOp();
      }
  #else
@@ -446,10 +448,10 @@ index 0000000..fc8bca1
 +
 diff --git a/source/emulation/cpu/normal/pedblocks.cpp b/source/emulation/cpu/normal/pedblocks.cpp
 new file mode 100644
-index 0000000..37f5976
+index 0000000..6ca2317
 --- /dev/null
 +++ b/source/emulation/cpu/normal/pedblocks.cpp
-@@ -0,0 +1,442 @@
+@@ -0,0 +1,452 @@
 +/*
 + * PlatformerEd: translated blocks.
 + *
@@ -618,16 +620,26 @@ index 0000000..37f5976
 +#define PED_HASH(a) (((a) ^ ((a) >> 12)) & 4095)
 +#define PED_RUN(body, e) do { uintptr_t x_ = body(cpu, e, PED_LOADARGS); DecodedOp* n_ = (DecodedOp*)(x_ & ~(uintptr_t)1); if (!n_) return; if (x_ & 1) PED_X_GO(n_); PED_X_CHAIN(n_); } while (0)
 +#if defined(PED_TAIL) && !defined(PED_VERIFY)
-+#define PED_X_DIRECT(fn, k) do { if (--cpu->pedChain > 0) { [[clang::musttail]] return fn(cpu, k, PED_ARGS); } goto x_out; } while (0)
-+#define PED_NOTE(info) cpu->pedEntry[PED_HASH(cpu->eip.u32)] = &(info);
++// a hand-over to a block of another region is direct only once this thread has run that region (its outer function
++// sets the bit): each region's bytes are checked on their own, where a decoded block is given its region
++#define PED_SEEN(r) ((cpu->pedRegionBits[(r) >> 5] >> ((r) & 31)) & 1)
++#define PED_X_DIRECT(fn, k, r) do { if (!PED_SEEN(r)) goto x_chain; if (--cpu->pedChain > 0) { [[clang::musttail]] return fn(cpu, k, PED_ARGS); } goto x_out; } while (0)
++#define PED_NOTE(info, r) cpu->pedEntry[PED_HASH(cpu->eip.u32)] = &(info); cpu->pedRegionBits[(r) >> 5] |= 1u << ((r) & 31);
++// a call to a block of the same region, and a return to one of the region's own return sites: jumps
++#define PED_CALL_IN(target, label) do { if (--cpu->pedChain <= 0) { xeip = target; goto x_out; } goto label; } while (0);
++#define PED_RET_IN(dispatch) dispatch
 +#define PED_X_FIND() do { const PedEntry* t_ = (const PedEntry*)cpu->pedEntry[PED_HASH(xeip)]; \
 +    if (t_ && t_->eip == xeip && cpu->pedTargetGeneration == pedOpGeneration.load(std::memory_order_relaxed)) { \
 +        if (--cpu->pedChain > 0) { [[clang::musttail]] return t_->fn(cpu, t_->e, PED_ARGS); } goto x_out; } \
 +    goto x_chain; } while (0)
 +#else
 +// the verification build needs the real instruction record at every entry, so it looks every address up
-+#define PED_X_DIRECT(fn, k) goto x_chain
-+#define PED_NOTE(info)
++#define PED_X_DIRECT(fn, k, r) goto x_chain
++#define PED_NOTE(info, r)
++// ... and it compares at region entries, so calls and returns inside a region leave and come back in, which keeps
++// every function entry and return site a point where a comparison starts
++#define PED_CALL_IN(target, label) do { xeip = target; goto x_chain; } while (0);
++#define PED_RET_IN(dispatch) goto x_find;
 +#define PED_X_FIND() goto x_chain
 +#endif
 +
