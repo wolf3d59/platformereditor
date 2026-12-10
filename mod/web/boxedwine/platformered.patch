@@ -1,3 +1,15 @@
+diff --git a/include/kmemory.h b/include/kmemory.h
+index 5b8eff1..db352d4 100644
+--- a/include/kmemory.h
++++ b/include/kmemory.h
+@@ -142,6 +142,7 @@ public:
+     bool mapShared(U32 page) { return (getPageFlags(page) & PAGE_SHARED) != 0; }
+     bool isPageMapped(U32 page) { return (getPageFlags(page) & PAGE_MAPPED) != 0; }
+ 
++    const void* pedPageTable();     // PlatformerEd: the page table (one 32-bit word per page) for translated code
+     DecodedOp* getDecodedOp(U32 address);
+     DecodedOp** getDecodedOpLocation(U32 address);
+ 
 diff --git a/project/emscripten/makefile b/project/emscripten/makefile
 index a38b378..bdcb859 100644
 --- a/project/emscripten/makefile
@@ -97,10 +109,10 @@ index 229a9f3..395fc4b 100644
   *  Copyright (C) 2012-2025  The BoxedWine Team
   *
 diff --git a/source/emulation/cpu/common/cpu.h b/source/emulation/cpu/common/cpu.h
-index acace77..479d0ab 100644
+index acace77..d230763 100644
 --- a/source/emulation/cpu/common/cpu.h
 +++ b/source/emulation/cpu/common/cpu.h
-@@ -299,6 +299,14 @@ public:
+@@ -299,6 +299,17 @@ public:
      U32 getEipAddress();
  
      DecodedOp* nextOp = nullptr;
@@ -111,7 +123,10 @@ index acace77..479d0ab 100644
 +    PedTarget pedTargets[1024] = {};
 +    U32 pedTargetGeneration = 0xffffffff;
 +    DecodedOp* pedFindTarget();
-+    S32 pedChain = 0;   // PlatformerEd: block hand-overs left before returning to the run loop
++    S32 pedChain = 0;
++    U32 pedBail = 0;        // a translated instruction took its fault path (see NEXT_DONE in pedblocks.cpp)
++    U32 pedExitKind = 0;    // verification: the region left in a way the interpreter cannot be stopped at
++    U32 pedEnd = 0;         // marks the end of these fields   // PlatformerEd: block hand-overs left before returning to the run loop
  
      virtual void run()=0;    
      virtual void restart() {}
@@ -158,51 +173,31 @@ index 812fdab..015c757 100644
  public:
      virtual U8 fetchByte(U32* eip) = 0;
 diff --git a/source/emulation/cpu/normal/normalCPU.cpp b/source/emulation/cpu/normal/normalCPU.cpp
-index 9c19181..896be0f 100644
+index 9c19181..2cc147f 100644
 --- a/source/emulation/cpu/normal/normalCPU.cpp
 +++ b/source/emulation/cpu/normal/normalCPU.cpp
-@@ -41,9 +41,31 @@
+@@ -41,19 +41,7 @@
  #endif
  #endif
  
-+// PlatformerEd: with WebAssembly tail calls (-mtail-call) every hand-over to the next instruction is a jump, not
-+// a nested call, so nothing piles up on the stack and a branch can go straight to its target block instead of
-+// returning to the run loop.  pedChain counts hand-overs between blocks so the run loop still gets a turn.
-+#ifdef PED_TAIL
-+#define PED_GO(n) do { DecodedOp* n_ = (n); [[clang::musttail]] return n_->pfn(cpu, n_); } while (0)
-+extern bool pedRecording; void pedHit(CPU* cpu);
-+#define PED_CHAIN(n) do { DecodedOp* c_ = (n); if (pedRecording) pedHit(cpu); if (c_ && --cpu->pedChain > 0) PED_GO(c_); cpu->nextOp = c_; return; } while (0)
-+#define NEXT() do { cpu->eip.u32+=op->len; PED_GO(op->next); } while (0)
-+#define NEXT_DONE() cpu->nextOp = cpu->getNextOp();
-+#define PED_TARGET(n) do { U32 e_ = cpu->eip.u32; CPU::PedTarget& t_ = cpu->pedTargets[(e_ ^ (e_ >> 10)) & 1023]; \
-+    n = (t_.eip == e_ && cpu->pedTargetGeneration == pedOpGeneration.load(std::memory_order_relaxed)) ? t_.op : cpu->pedFindTarget(); } while (0)
-+#define NEXT_DONE_JUMP_OR_CALL() do { DecodedOp* j_; PED_TARGET(j_); PED_CHAIN(j_); } while (0)
-+#define NEXT_BRANCH1() do {                                 \
-+    cpu->eip.u32+=op->len;                                  \
-+    if (!(*(op->data.nextJump))) {                          \
-+        *(op->data.nextJump) = cpu->getNextOp(JUMP_TARGET); \
-+    }                                                       \
-+    PED_CHAIN(*(op->data.nextJump)); } while (0)
-+#define NEXT_BRANCH2() do { cpu->eip.u32+=op->len; if (!op->next) {op->next = cpu->getNextOp(); } PED_CHAIN(op->next); } while (0)
-+#else
- #define NEXT() cpu->eip.u32+=op->len; op->next->pfn(cpu, op->next);
- #define NEXT_DONE() cpu->nextOp = cpu->getNextOp();
+-#define NEXT() cpu->eip.u32+=op->len; op->next->pfn(cpu, op->next);
+-#define NEXT_DONE() cpu->nextOp = cpu->getNextOp();
 -#define NEXT_DONE_JUMP_OR_CALL() cpu->nextOp = cpu->getNextOp(JUMP_TARGET);
-+#define PED_TARGET(n) do { U32 e_ = cpu->eip.u32; CPU::PedTarget& t_ = cpu->pedTargets[(e_ ^ (e_ >> 10)) & 1023]; \
-+    n = (t_.eip == e_ && cpu->pedTargetGeneration == pedOpGeneration.load(std::memory_order_relaxed)) ? t_.op : cpu->pedFindTarget(); } while (0)
-+#define NEXT_DONE_JUMP_OR_CALL() do { DecodedOp* j_; PED_TARGET(j_); cpu->nextOp = j_; } while (0)
- 
- // if jmp back, then return so that we don't blow the stack
- #define NEXT_BRANCH1()                                      \
-@@ -54,6 +76,7 @@
-     cpu->nextOp = *(op->data.nextJump);
- 
- #define NEXT_BRANCH2() cpu->eip.u32+=op->len; if (!op->next) {op->next = cpu->getNextOp(); } cpu->nextOp = op->next;
-+#endif
+-
+-// if jmp back, then return so that we don't blow the stack
+-#define NEXT_BRANCH1()                                      \
+-    cpu->eip.u32+=op->len;                                  \
+-    if (!(*(op->data.nextJump))) {                          \
+-        *(op->data.nextJump) = cpu->getNextOp(JUMP_TARGET);            \
+-    }                                                       \
+-    cpu->nextOp = *(op->data.nextJump);
+-
+-#define NEXT_BRANCH2() cpu->eip.u32+=op->len; if (!op->next) {op->next = cpu->getNextOp(); } cpu->nextOp = op->next;
++#include "ped_dispatch.h"
  
  #include "instructions.h"
  #include "normal_arith.h"
-@@ -77,6 +100,9 @@
+@@ -77,6 +65,9 @@
  
  #include "normal_lock.h"
  
@@ -212,7 +207,7 @@ index 9c19181..896be0f 100644
  static OpCallback normalOps[NUMBER_OF_OPS];
  static U32 normalOpsInitialized;
  
-@@ -152,6 +178,20 @@ NormalCPU::NormalCPU(KMemory* memory) : CPU(memory) {
+@@ -152,6 +143,20 @@ NormalCPU::NormalCPU(KMemory* memory) : CPU(memory) {
  #endif
  }
  
@@ -233,7 +228,7 @@ index 9c19181..896be0f 100644
  OpCallback NormalCPU::getFunctionForOp(DecodedOp* op) {
      return normalOps[op->inst];
  }
-@@ -199,7 +239,10 @@ DecodedOp* NormalCPU::getOp(U32 startIp, U32 jumpTargetFlags) {
+@@ -199,7 +204,10 @@ DecodedOp* NormalCPU::getOp(U32 startIp, U32 jumpTargetFlags) {
                  address += nextOp->len;
                  nextOp = nextOp->next;
              }
@@ -245,7 +240,7 @@ index 9c19181..896be0f 100644
          }
      }
  #ifdef BOXEDWINE_JIT
-@@ -225,6 +268,10 @@ void NormalCPU::run() {
+@@ -225,6 +233,10 @@ void NormalCPU::run() {
          nextOp = getNextOp();
      }
  #else
@@ -403,12 +398,56 @@ index 38bb462..3e16197 100644
  #endif
      NEXT();
  }
+diff --git a/source/emulation/cpu/normal/ped_dispatch.h b/source/emulation/cpu/normal/ped_dispatch.h
+new file mode 100644
+index 0000000..fc8bca1
+--- /dev/null
++++ b/source/emulation/cpu/normal/ped_dispatch.h
+@@ -0,0 +1,38 @@
++// PlatformerEd: how one instruction hands over to the next (shared by the interpreter and translated regions)
++// PlatformerEd: with WebAssembly tail calls (-mtail-call) every hand-over to the next instruction is a jump, not
++// a nested call, so nothing piles up on the stack and a branch can go straight to its target block instead of
++// returning to the run loop.  pedChain counts hand-overs between blocks so the run loop still gets a turn.
++#ifdef PED_TAIL
++#define PED_GO(n) do { DecodedOp* n_ = (n); [[clang::musttail]] return n_->pfn(cpu, n_); } while (0)
++extern bool pedRecording; void pedHit(CPU* cpu);
++#define PED_CHAIN(n) do { DecodedOp* c_ = (n); if (pedRecording) pedHit(cpu); if (c_ && --cpu->pedChain > 0) PED_GO(c_); cpu->nextOp = c_; return; } while (0)
++#define NEXT() do { cpu->eip.u32+=op->len; PED_GO(op->next); } while (0)
++#define NEXT_DONE() cpu->nextOp = cpu->getNextOp();
++#define PED_TARGET(n) do { U32 e_ = cpu->eip.u32; CPU::PedTarget& t_ = cpu->pedTargets[(e_ ^ (e_ >> 10)) & 1023]; \
++    n = (t_.eip == e_ && cpu->pedTargetGeneration == pedOpGeneration.load(std::memory_order_relaxed)) ? t_.op : cpu->pedFindTarget(); } while (0)
++#define NEXT_DONE_JUMP_OR_CALL() do { DecodedOp* j_; PED_TARGET(j_); PED_CHAIN(j_); } while (0)
++#define NEXT_BRANCH1() do {                                 \
++    cpu->eip.u32+=op->len;                                  \
++    if (!(*(op->data.nextJump))) {                          \
++        *(op->data.nextJump) = cpu->getNextOp(JUMP_TARGET); \
++    }                                                       \
++    PED_CHAIN(*(op->data.nextJump)); } while (0)
++#define NEXT_BRANCH2() do { cpu->eip.u32+=op->len; if (!op->next) {op->next = cpu->getNextOp(); } PED_CHAIN(op->next); } while (0)
++#else
++#define NEXT() cpu->eip.u32+=op->len; op->next->pfn(cpu, op->next);
++#define NEXT_DONE() cpu->nextOp = cpu->getNextOp();
++#define PED_TARGET(n) do { U32 e_ = cpu->eip.u32; CPU::PedTarget& t_ = cpu->pedTargets[(e_ ^ (e_ >> 10)) & 1023]; \
++    n = (t_.eip == e_ && cpu->pedTargetGeneration == pedOpGeneration.load(std::memory_order_relaxed)) ? t_.op : cpu->pedFindTarget(); } while (0)
++#define NEXT_DONE_JUMP_OR_CALL() do { DecodedOp* j_; PED_TARGET(j_); cpu->nextOp = j_; } while (0)
++
++// if jmp back, then return so that we don't blow the stack
++#define NEXT_BRANCH1()                                      \
++    cpu->eip.u32+=op->len;                                  \
++    if (!(*(op->data.nextJump))) {                          \
++        *(op->data.nextJump) = cpu->getNextOp(JUMP_TARGET);            \
++    }                                                       \
++    cpu->nextOp = *(op->data.nextJump);
++
++#define NEXT_BRANCH2() cpu->eip.u32+=op->len; if (!op->next) {op->next = cpu->getNextOp(); } cpu->nextOp = op->next;
++#endif
++
 diff --git a/source/emulation/cpu/normal/pedblocks.cpp b/source/emulation/cpu/normal/pedblocks.cpp
 new file mode 100644
-index 0000000..aefec6c
+index 0000000..46efb47
 --- /dev/null
 +++ b/source/emulation/cpu/normal/pedblocks.cpp
-@@ -0,0 +1,317 @@
+@@ -0,0 +1,416 @@
 +/*
 + * PlatformerEd: translated blocks.
 + *
@@ -427,6 +466,7 @@ index 0000000..aefec6c
 +#include "../decoder.h"
 +#include "normalCPU.h"
 +#include "../../softmmu/soft_code_page.h"
++#include "../../softmmu/soft_mmu.h"
 +#include "../common/cpu.h"
 +#include "../common/common_arith.h"
 +#include "../common/common_bit.h"
@@ -452,7 +492,7 @@ index 0000000..aefec6c
 +#define OPCALL __attribute__((always_inline)) static inline
 +#define START_OP(cpu, op)
 +#define NEXT() cpu->eip.u32+=op->len
-+#define NEXT_DONE() cpu->nextOp = nullptr
++#define NEXT_DONE() cpu->pedBail = 1      // the handler changed eip itself (a fault path): the region must stop here
 +#define NEXT_DONE_JUMP_OR_CALL() cpu->nextOp = nullptr
 +#define NEXT_BRANCH1() cpu->nextOp = nullptr
 +#define NEXT_BRANCH2() cpu->nextOp = nullptr
@@ -479,26 +519,94 @@ index 0000000..aefec6c
 +
 +#define PED_WORDS ((sizeof(DecodedOp) + 3) / 4)
 +
-+struct PedBlock { U32 eip; U32 ops; U32 len; const char* bytes; OpCallback fn; };
++#undef NEXT
++#undef NEXT_DONE
++#undef NEXT_DONE_JUMP_OR_CALL
++#undef NEXT_BRANCH1
++#undef NEXT_BRANCH2
++#undef START_OP
++#include "ped_dispatch.h"
 +
-+#define PED_OP(name, ...) { static const U32 r_[] = { __VA_ARGS__ }; pedaot::name(cpu, (DecodedOp*)r_); }
++// A translated region is one function covering several blocks of the game's code joined by direct jumps.
++// pedblocks_gen.h (from mod/web/boxedwine/genregions.py) holds the functions and this table: one row per block,
++// any of which may be the point where execution enters the region.
++struct PedBlock { U32 eip; U32 len; const char* bytes; OpCallback fn; U32 region; };
++
++// an instruction the generator has no code of its own for: the interpreter's handler, inlined, on a constant record
++#define PED_FB(name, ...) { static const U32 r_[] = { __VA_ARGS__ }; pedaot::name(cpu, (DecodedOp*)r_); }
++#define PED_LOOKUP(n) PED_TARGET(n)
++
 +#ifdef PED_VERIFY
-+// Verification build: a block's translated body is kept apart so it can be run after the interpreter has run the
-+// same instructions from the same starting state, and the two outcomes compared (pedVerifyRun below).
-+typedef void (*PedBody)(CPU* cpu);
-+static void pedVerifyRun(CPU* cpu, DecodedOp* op, PedBody body, U32 eip);
-+#define PED_BLOCK_BEGIN(a) static inline void body_##a(CPU* cpu) {
-+#define PED_BLOCK_END(a) } static void blk_##a(CPU* cpu, DecodedOp* op) { pedVerifyRun(cpu, op, body_##a, 0x##a); DecodedOp* last_ = op->pedLast; [[clang::musttail]] return last_->pfn(cpu, last_); }
-+#elif defined(PED_TAIL)
-+#define PED_BLOCK_BEGIN(a) static void blk_##a(CPU* cpu, DecodedOp* op) {
-+#define PED_BLOCK_END(a) DecodedOp* last_ = op->pedLast; [[clang::musttail]] return last_->pfn(cpu, last_); }
-+#else   // no WebAssembly tail calls: the final instruction is an ordinary nested call
-+#define PED_BLOCK_BEGIN(a) static void blk_##a(CPU* cpu, DecodedOp* op) {
-+#define PED_BLOCK_END(a) DecodedOp* last_ = op->pedLast; last_->pfn(cpu, last_); }
++extern bool pedVerifyingNow, pedInterpNow;
++static KThread* pedVThread;
++static bool pedInVerify;
++static U32* pedCoverage;
++static bool pedWantVerify(CPU* cpu);
++static void pedVerifyRegion(CPU* cpu, DecodedOp* op, OpCallback fn);
++#define PED_RGN_ENTER(fn) \
++    if (pedInterpNow && cpu->thread == pedVThread) { [[clang::musttail]] return NormalCPU::getFunctionForOp(op)(cpu, op); } \
++    if (!pedInVerify && cpu->thread == pedVThread && pedWantVerify(cpu)) { pedVerifyRegion(cpu, op, fn); return; }
++#define PED_COV(i) if (pedVerifyingNow) pedCoverage[i]++;
++// leaving the region while it is being compared: stop where the interpreter would
++#define PED_X_CHAIN(n) do { if (pedVerifyingNow && cpu->thread == pedVThread) { cpu->pedChain--; cpu->nextOp = (n); return; } PED_CHAIN(n); } while (0)
++#define PED_X_GO(n) do { DecodedOp* g_ = (n); if (pedVerifyingNow && cpu->thread == pedVThread) { cpu->pedExitKind = 1; cpu->nextOp = g_; return; } if (!g_) { cpu->nextOp = g_; return; } PED_GO(g_); } while (0)
++#else
++#define PED_RGN_ENTER(fn)
++#define PED_COV(i)
++#ifdef PED_TAIL
++#define PED_X_CHAIN(n) PED_CHAIN(n)
++#define PED_X_GO(n) do { DecodedOp* g_ = (n); if (!g_) { cpu->nextOp = g_; return; } PED_GO(g_); } while (0)
++#else
++#define PED_X_CHAIN(n) do { cpu->nextOp = (n); return; } while (0)
++#define PED_X_GO(n) do { cpu->nextOp = (n); return; } while (0)
 +#endif
++#endif
++// a region cannot be used: run the instruction the ordinary way
++#ifdef PED_TAIL
++#define PED_INTERPRET() do { [[clang::musttail]] return NormalCPU::getFunctionForOp(op)(cpu, op); } while (0)
++#else
++#define PED_INTERPRET() do { NormalCPU::getFunctionForOp(op)(cpu, op); return; } while (0)
++#endif
++
++// Guest memory access for translated code: the interpreter's own fast path (KMemory::readd and friends), with the
++// page table base held in a local so that a read is one table load and one data load.  A page-table word has "can
++// read RAM" in bit 0, "can write RAM" in bit 1 and the host page number in its top 20 bits (see soft_mmu.h); pages
++// that are not plain RAM, and accesses that straddle a page, go the general way.  The verification build always
++// goes the general way, which is where the write journal is.
++static_assert(sizeof(MMU) == 4, "page table entry layout");
++#ifdef PED_VERIFY
++#define PED_RD32(a) m->readd(a)
++#define PED_RD16(a) m->readw(a)
++#define PED_RD8(a) m->readb(a)
++#define PED_WR32(a, v) m->writed(a, v)
++#define PED_WR8(a, v) m->writeb(a, v)
++#else
++static inline __attribute__((always_inline)) U32 pedRd32(KMemory* m, const U32* mmu, U32 a) { U32 w = mmu[a >> 12]; if ((w & 1) && (a & 0xfff) < 0xffd) return *(U32*)(uintptr_t)((w & 0xfffff000u) | (a & 0xfff)); return m->readd(a); }
++static inline __attribute__((always_inline)) U32 pedRd16(KMemory* m, const U32* mmu, U32 a) { U32 w = mmu[a >> 12]; if ((w & 1) && (a & 0xfff) < 0xfff) return *(U16*)(uintptr_t)((w & 0xfffff000u) | (a & 0xfff)); return m->readw(a); }
++static inline __attribute__((always_inline)) U32 pedRd8(KMemory* m, const U32* mmu, U32 a) { U32 w = mmu[a >> 12]; if (w & 1) return *(U8*)(uintptr_t)((w & 0xfffff000u) | (a & 0xfff)); return m->readb(a); }
++static inline __attribute__((always_inline)) void pedWr32(KMemory* m, const U32* mmu, U32 a, U32 v) { U32 w = mmu[a >> 12]; if ((w & 2) && (a & 0xfff) < 0xffd) *(U32*)(uintptr_t)((w & 0xfffff000u) | (a & 0xfff)) = v; else m->writed(a, v); }
++static inline __attribute__((always_inline)) void pedWr8(KMemory* m, const U32* mmu, U32 a, U8 v) { U32 w = mmu[a >> 12]; if (w & 2) *(U8*)(uintptr_t)((w & 0xfffff000u) | (a & 0xfff)) = v; else m->writeb(a, v); }
++#define PED_RD32(a) pedRd32(m, mmu, a)
++#define PED_RD16(a) pedRd16(m, mmu, a)
++#define PED_RD8(a) pedRd8(m, mmu, a)
++#define PED_WR32(a, v) pedWr32(m, mmu, a, v)
++#define PED_WR8(a, v) pedWr8(m, mmu, a, v)
++#endif
++#define PED_MMU(m) ((const U32*)(m)->pedPageTable())
++
++// Leaving a region for a block that starts another region of the same piece of code: jump to that function
++// directly instead of looking the address up.  (Only where the hand-over is a tail call; the verification build
++// needs the real instruction record at every entry, so it looks the address up.)
++#if defined(PED_TAIL) && !defined(PED_VERIFY)
++#define PED_X_DIRECT(fn) do { if (--cpu->pedChain > 0) { [[clang::musttail]] return fn(cpu, op); } PED_LOOKUP(n_); cpu->nextOp = n_; return; } while (0)
++#else
++#define PED_X_DIRECT(fn) do { PED_LOOKUP(n_); PED_X_CHAIN(n_); } while (0)
++#endif
++
 +#include "pedblocks_gen.h"
 +
 +static std::unordered_map<U32, const PedBlock*>* pedTable;
++static std::unordered_map<U64, bool>* pedRegionOk;      // (process memory, region) -> every block's bytes are in place
 +
 +// every block as the interpreter cut it (a block also ends where it runs into code decoded earlier), for the recorder
 +static std::unordered_map<U64, U64>* pedShapes;
@@ -506,30 +614,42 @@ index 0000000..aefec6c
 +
 +static std::mutex pedLock;
 +
++static bool pedBytesMatch(CPU* cpu, const PedBlock* b) {
++    for (U32 page = b->eip >> K_PAGE_SHIFT; page <= (b->eip + b->len - 1) >> K_PAGE_SHIFT; page++) if (!cpu->memory->canRead(page)) return false;
++    for (U32 k = 0; k < b->len; k++) if (cpu->memory->readb(b->eip + k) != (U8)b->bytes[k]) return false;
++    return true;
++}
++
 +void pedHookBlock(CPU* cpu, U32 startIp, DecodedOp* op, U32 opCount, U32 eipLen) {
 +    // decoding is serialised per emulated process only, and several processes decode at once: the shared tables need their own lock
 +    std::lock_guard<std::mutex> guard(pedLock);
 +    if (!pedShapes) pedShapes = new std::unordered_map<U64, U64>();
 +    (*pedShapes)[PED_KEY(cpu, startIp)] = ((U64)opCount << 32) | eipLen;
++    const U32 rows = sizeof(pedBlocks) / sizeof(pedBlocks[0]);
 +    if (!pedTable) {
 +        pedTable = new std::unordered_map<U32, const PedBlock*>();
-+        for (U32 i = 0; i < sizeof(pedBlocks) / sizeof(pedBlocks[0]); i++) if (pedBlocks[i].fn) (*pedTable)[pedBlocks[i].eip] = &pedBlocks[i];
++        pedRegionOk = new std::unordered_map<U64, bool>();
++        for (U32 i = 0; i < rows; i++) if (pedBlocks[i].fn) (*pedTable)[pedBlocks[i].eip] = &pedBlocks[i];
 +    }
-+    // A translation may start at the block's first instruction or at any later one (a loop usually jumps back
-+    // into the middle of the block that contains it): try every instruction as a starting point.
-+    DecodedOp* last = op;
-+    for (U32 i = 1; i < opCount; i++) { last = last->next; if (!last) return; }
-+    U32 address = startIp, left = opCount, leftLen = eipLen;
-+    for (DecodedOp* o = op; left >= 2; address += o->len, leftLen -= o->len, left--, o = o->next) {
++    // Any instruction of the block just decoded may be where a region is entered.  The region is used only if the
++    // bytes of every one of its blocks are in place in this process (its code jumps between them freely).
++    U32 address = startIp;
++    DecodedOp* o = op;
++    for (U32 i = 0; i < opCount && o; address += o->len, o = o->next, i++) {
 +        auto it = pedTable->find(address);
 +        if (it == pedTable->end()) continue;
 +        const PedBlock* b = it->second;
-+        if (b->ops != left || b->len != leftLen) continue;
-+        bool same = true;
-+        for (U32 k = 0; k < leftLen && same; k++) same = cpu->memory->readb(address + k) == (U8)b->bytes[k];
-+        if (!same) continue;
-+        o->pedLast = last;
-+        o->pfn = b->fn;
++        U64 key = ((U64)(uintptr_t)cpu->memory << 32) | b->region;
++        auto ok = pedRegionOk->find(key);
++        bool good;
++        if (ok != pedRegionOk->end()) good = ok->second;
++        else {
++            good = true;
++            try { for (U32 k = 0; k < rows && good; k++) if (pedBlocks[k].fn && pedBlocks[k].region == b->region) good = pedBytesMatch(cpu, &pedBlocks[k]); }
++            catch (...) { good = false; }
++            (*pedRegionOk)[key] = good;
++        }
++        if (good) o->pfn = b->fn;
 +    }
 +}
 +
@@ -605,14 +725,14 @@ index 0000000..aefec6c
 +    for (auto& e : v) {
 +        if (n >= 6000 || seen * 1000 > total * 995) break;
 +        seen += e.weight; n++;
-+        if (e.ops < 2 || e.len > 400) continue;
++        if (e.ops < 1 || e.len > 400) continue;      // single instructions too: a lone jump or return is a block like any other
 +        if (!e.op) continue;
 +        try {
 +        std::string line; char t[64];
-+        snprintf(t, sizeof t, "pedaot: B %x %u %u %u ", e.eip, e.ops, e.len, e.count); line = t;
++        snprintf(t, sizeof t, "pedaot: R %x %u %u %u ", e.eip, e.ops, e.len, e.count); line = t;
 +        for (U32 i = 0; i < e.len; i++) { snprintf(t, sizeof t, "%02x", cpu->memory->readb(e.eip + i)); line += t; }
 +        DecodedOp* op = e.op;
-+        for (U32 i = 0; i + 1 < e.ops && op; i++, op = op->next) {
++        for (U32 i = 0; i < e.ops && op; i++, op = op->next) {       // every instruction, the final one included
 +            U32 w[16] = { 0 }; memcpy(w, (void*)op, sizeof(DecodedOp));
 +            DecodedOp* c = (DecodedOp*)w; c->next = nullptr; c->pfn = nullptr; c->pedLast = nullptr;
 +            line += " | O "; line += pedNames[op->inst];
@@ -625,17 +745,16 @@ index 0000000..aefec6c
 +    pedRecording = true;
 +}
 +
-+// ---- verification: run each translated block both ways and compare
++// ---- verification: run a path through a translated region, then the interpreter over the same instructions, and compare
 +#ifdef PED_VERIFY
-+bool pedJournalOn;
-+static KThread* pedVThread;
++bool pedJournalOn, pedVerifyingNow, pedInterpNow;
 +static bool pedTainted;
 +struct PedWrite { U32 address; U8 old; };
 +static std::vector<PedWrite> pedWrites;
 +struct PedStat { U32 runs, ok, bad, unverifiable, faults; };
 +static std::unordered_map<U32, PedStat>* pedStats;
 +static U32 pedBadLogged;
-+static U32 pedSharedBase, pedSharedLen;     // the page reads this memory directly, so a block that writes it cannot be run twice
++static U32 pedSharedBase, pedSharedLen;     // the page reads this memory directly, so code that writes it cannot be run twice
 +void pedVerifyShared(U32 base, U32 len) { pedSharedBase = base; pedSharedLen = len; }
 +
 +void pedJournal(KMemory* m, U32 address, U32 len) {
@@ -648,76 +767,95 @@ index 0000000..aefec6c
 +void pedTaintWrite() {
 +    if (KThread::currentThread() == pedVThread) pedTainted = true;
 +}
-+static void pedStop(CPU* cpu, DecodedOp* op) {}
-+
-+static void pedVerifyRun(CPU* cpu, DecodedOp* op, PedBody body, U32 eip) {
-+    if (cpu->thread != pedVThread) { body(cpu); return; }
-+    PedStat& st = (*pedStats)[eip];
++static bool pedWantVerify(CPU* cpu) {
++    PedStat& st = (*pedStats)[cpu->eip.u32];
 +    st.runs++;
-+    if (st.runs > 300 && (st.runs & 31)) { body(cpu); return; }        // every run at first, then one in 32
++    return st.runs <= 300 || !(st.runs & 31);          // every entry at first, then one in 32
++}
++// the parts of the processor record that are bookkeeping of ours, not state of the emulated machine
++static void pedBlank(U8* snapshot) {
++    memset(snapshot + offsetof(CPU, pedTargets), 0, offsetof(CPU, pedEnd) - offsetof(CPU, pedTargets));
++    // an x87 register is 10 bytes in a 16-byte slot; the other 6 are whatever was lying on the stack when it was copied
++    for (U32 i = 0; i < 9; i++) memset(snapshot + offsetof(CPU, fpu) + offsetof(FPU, regs) + i * sizeof(extFloat80_t) + 10, 0, sizeof(extFloat80_t) - 10);
++}
++static void pedVerifyRegion(CPU* cpu, DecodedOp* op, OpCallback fn) {
++    enum { BUDGET = 48 };        // block ends a compared path may run through
++    U32 entry = cpu->eip.u32;
++    PedStat& st = (*pedStats)[entry];
 +    static U8 before[sizeof(NormalCPU)], after[sizeof(NormalCPU)];
 +    memcpy(before, (void*)cpu, sizeof(NormalCPU));
-+    // 1. the interpreter, on a private copy of the block's decoded records that ends in a stop record (other
-+    //    threads may be running the shared records, so those are left alone)
-+    enum { MAXOPS = 96 };
-+    static U32 copy[(MAXOPS + 1) * PED_WORDS];
-+    U32 count = 0;
-+    for (DecodedOp* o = op; o != op->pedLast; o = o->next) {
-+        // too long, or it calls out of the emulated machine (window system, graphics or our own gate) or reads the
-+        // clock: running that twice is not the same as running it once
-+        if (!o || count == MAXOPS || o->inst == Int99 || o->inst == Int9A || o->inst == Int9B || o->inst == Rdtsc || o->inst == Callback) { st.unverifiable++; body(cpu); return; }
-+        DecodedOp* c = (DecodedOp*)&copy[count * PED_WORDS];
-+        memcpy((void*)c, (void*)o, sizeof(DecodedOp));
-+        c->pfn = NormalCPU::getFunctionForOp(o); c->next = (DecodedOp*)&copy[(count + 1) * PED_WORDS];
-+        count++;
-+    }
-+    DecodedOp* stop = (DecodedOp*)&copy[count * PED_WORDS];
-+    memset((void*)stop, 0, sizeof(DecodedOp)); stop->pfn = pedStop;
-+    pedWrites.clear(); pedTainted = false; pedJournalOn = true;
-+    try { DecodedOp* first = (DecodedOp*)copy; first->pfn(cpu, first); }
-+    catch (...) { pedJournalOn = false; st.faults++; throw; }       // a fault: the interpreter's outcome stands
-+    pedJournalOn = false;
-+    if (pedTainted) { st.unverifiable++; return; }        // wrote memory in a way that cannot be undone: not comparable
++    // 1. the translated region, stopped where it leaves (or after BUDGET block ends)
++    pedInVerify = true;
++    pedWrites.clear(); pedTainted = false; pedJournalOn = true; pedVerifyingNow = true;
++    cpu->pedChain = BUDGET; cpu->pedExitKind = 0; cpu->pedBail = 0;
++    try { fn(cpu, op); }
++    catch (...) { pedVerifyingNow = false; pedJournalOn = false; pedInVerify = false; st.faults++; throw; }       // a fault: its outcome stands
++    pedVerifyingNow = false; pedJournalOn = false;
++    S32 used = BUDGET - cpu->pedChain;
++    if (pedTainted || cpu->pedExitKind || used <= 0) { st.unverifiable++; cpu->pedExitKind = 0; pedInVerify = false; return; }
 +    memcpy(after, (void*)cpu, sizeof(NormalCPU));
-+    std::vector<PedWrite> ref; ref.swap(pedWrites);
++    std::vector<PedWrite> first; first.swap(pedWrites);
 +    std::unordered_map<U32, U8> want;
-+    try {
-+    for (auto& w : ref) want[w.address] = cpu->memory->readb(w.address);
-+    for (size_t i = ref.size(); i-- > 0;) cpu->memory->writeb(ref[i].address, ref[i].old);   // put memory back
-+    } catch (...) { klog_fmt("pedaot: EXC undo threw in block %x", eip); throw; }
++    for (auto& w : first) want[w.address] = cpu->memory->readb(w.address);
++    for (size_t i = first.size(); i-- > 0;) cpu->memory->writeb(first[i].address, first[i].old);   // put memory back
 +    memcpy((void*)cpu, before, sizeof(NormalCPU));
-+    // 2. the translated block from the same start
-+    pedWrites.clear(); pedJournalOn = true;
-+    try { body(cpu); } catch (...) { pedJournalOn = false; st.bad++; klog_fmt("pedaot: EXC translated run threw in block %x at eip %x", eip, cpu->eip.u32); throw; }
-+    pedJournalOn = false;
++    // 2. the interpreter from the same start, for the same number of block ends
++    pedWrites.clear(); pedJournalOn = true; pedInterpNow = true;
++    cpu->pedChain = used;
++    try { NormalCPU::getFunctionForOp(op)(cpu, op); }
++    catch (...) { pedInterpNow = false; pedJournalOn = false; pedInVerify = false; st.bad++; klog_fmt("pedaot: MISMATCH entry %x: only the interpreter faulted", entry); throw; }
++    pedInterpNow = false; pedJournalOn = false;
++    // 3. compare; the interpreter's outcome is the one that stays
++    static U8 now[sizeof(NormalCPU)];
++    memcpy(now, (void*)cpu, sizeof(NormalCPU));
++    pedBlank(now); pedBlank(after);
 +    const char* what = nullptr; U32 where = 0;
-+    if (memcmp(after, (void*)cpu, sizeof(NormalCPU))) {
++    if (memcmp(after, now, sizeof(NormalCPU))) {
 +        what = "processor state at byte";
-+        for (U32 i = 0; i < sizeof(NormalCPU); i++) if (after[i] != ((U8*)cpu)[i]) { where = i; break; }
++        for (U32 i = 0; i < sizeof(NormalCPU); i++) if (after[i] != now[i]) { where = i; break; }
 +    }
-+    if (!what) for (auto& w : pedWrites) if (!want.count(w.address)) { what = "extra write at"; where = w.address; break; }
++    if (!what) for (auto& w : pedWrites) if (!want.count(w.address)) { what = "the interpreter also wrote"; where = w.address; break; }
 +    if (!what) for (auto& kv : want) if (cpu->memory->readb(kv.first) != kv.second) { what = "memory differs at"; where = kv.first; break; }
-+    if (what) { st.bad++; if (pedBadLogged++ < 40) klog_fmt("pedaot: MISMATCH block %x: %s %x", eip, what, where); }
++    if (what) {
++        st.bad++;
++        if (pedBadLogged++ < 60) {
++            klog_fmt("pedaot: MISMATCH entry %x after %d block ends: %s %x", entry, used, what, where);
++            std::string d; char t[64]; U32 shown = 0;
++            for (U32 i = 0; i < sizeof(NormalCPU) && shown < 24; i++) if (after[i] != now[i]) { snprintf(t, sizeof t, " %u:%02x/%02x", i, after[i], now[i]); d += t; shown++; }
++            klog_fmt("pedaot: DETAIL entry %x, differing bytes (offset:translated/interpreter):%s", entry, d.c_str());
++        }
++    }
 +    else st.ok++;
++    pedInVerify = false;
 +}
 +U32 pedVerifyStart(CPU* cpu) {
 +    if (!pedStats) pedStats = new std::unordered_map<U32, PedStat>();
++    if (!pedCoverage) pedCoverage = new U32[sizeof(pedBlocks) / sizeof(pedBlocks[0])]();
 +    pedVThread = cpu->thread;
 +    return 1;
 +}
 +void pedVerifyReport(CPU* cpu) {
 +    if (!pedStats) return;
 +    KThread* t = pedVThread; pedVThread = nullptr;
-+    U32 blocks = 0, clean = 0; U64 ok = 0, bad = 0, unv = 0;
++    U32 entries = 0; U64 ok = 0, bad = 0, unv = 0;
 +    std::string line; char b[96];
 +    klog_fmt("pedaot: VBEGIN");
-+    for (auto& kv : *pedStats) {
-+        PedStat& s = kv.second; blocks++; ok += s.ok; bad += s.bad; unv += s.unverifiable; if (s.ok >= 20 && !s.bad && !s.unverifiable) clean++;
++    for (auto& kv : *pedStats) {            // per entry point: compared and equal, different, not comparable, faulted
++        PedStat& s = kv.second; entries++; ok += s.ok; bad += s.bad; unv += s.unverifiable;
 +        snprintf(b, sizeof b, " %x:%u:%u:%u:%u", kv.first, s.ok, s.bad, s.unverifiable, s.faults); line += b;
 +        if (line.size() > 1500) { klog_fmt("pedaot: V%s", line.c_str()); line.clear(); }
 +    }
 +    if (line.size()) klog_fmt("pedaot: V%s", line.c_str());
-+    klog_fmt("pedaot: VEND %u blocks ran, %u with 20+ matching comparisons and nothing else, %llu comparisons matched, %llu differed, %llu not comparable", blocks, clean, ok, bad, unv);
++    line.clear();
++    U32 covered = 0, rows = sizeof(pedBlocks) / sizeof(pedBlocks[0]);
++    for (U32 i = 0; i < rows; i++) {         // per block: how many compared paths ran through it
++        if (!pedBlocks[i].fn) continue;
++        if (pedCoverage[i]) covered++;
++        snprintf(b, sizeof b, " %x:%u", pedBlocks[i].eip, pedCoverage[i]); line += b;
++        if (line.size() > 1500) { klog_fmt("pedaot: C%s", line.c_str()); line.clear(); }
++    }
++    if (line.size()) klog_fmt("pedaot: C%s", line.c_str());
++    klog_fmt("pedaot: VEND %u entry points, %llu paths matched, %llu differed, %llu not comparable, %u of %u blocks on a compared path", entries, ok, bad, unv, covered, rows - 1);
 +    pedVThread = t;
 +}
 +#else
@@ -727,7 +865,7 @@ index 0000000..aefec6c
 +#endif
 +#endif
 diff --git a/source/kernel/kmemory.cpp b/source/kernel/kmemory.cpp
-index 72ba096..7fe350a 100644
+index 72ba096..e3db987 100644
 --- a/source/kernel/kmemory.cpp
 +++ b/source/kernel/kmemory.cpp
 @@ -327,7 +327,18 @@ void KMemory::execvReset(bool cloneVM) {
@@ -773,7 +911,18 @@ index 72ba096..7fe350a 100644
      performOnMemory(address, len, false, [value] (U8* ram, U32 len) {
          ::memset(ram, value, len);
          return true;
-@@ -611,6 +625,7 @@ void KMemory::logPageFault(KThread* thread, U32 address) {
+@@ -449,6 +463,10 @@ DecodedOp** KMemory::getDecodedOpLocation(U32 address) {
+     return data->opCache.getLocation(address);
+ }
+ 
++const void* KMemory::pedPageTable() {
++    return data->mmu;
++}
++
+ DecodedOp* KMemory::getDecodedOp(U32 address) {
+     return data->opCache.get(address);
+ }
+@@ -611,6 +629,7 @@ void KMemory::logPageFault(KThread* thread, U32 address) {
  }
  
  void KMemory::performOnMemory(U32 address, U32 len, bool readOnly, std::function<bool(U8* ram, U32 len)> callback) {
@@ -781,7 +930,7 @@ index 72ba096..7fe350a 100644
      if (!len) {
          return;
      }
-@@ -690,6 +705,7 @@ void KMemory::unlockMemory(U8* lockedPointer) {
+@@ -690,6 +709,7 @@ void KMemory::unlockMemory(U8* lockedPointer) {
  }
  
  U8* KMemory::lockReadWriteMemory(U32 address, U32 len) {
@@ -789,7 +938,7 @@ index 72ba096..7fe350a 100644
      U32 pageIndex = address >> K_PAGE_SHIFT;
      Page* page = data->getPage(pageIndex);
      U32 offset = address & K_PAGE_MASK;
-@@ -790,7 +806,7 @@ NativeContinuousMemory::~NativeContinuousMemory() {
+@@ -790,7 +810,7 @@ NativeContinuousMemory::~NativeContinuousMemory() {
      Platform::releaseNativeMemory(p, len);
  }
  
@@ -798,7 +947,7 @@ index 72ba096..7fe350a 100644
  #if !defined(UNALIGNED_MEMORY)
      if ((address & 0xFFF) < 0xFF9) {
          int index = address >> 12;
-@@ -803,7 +819,7 @@ U64 KMemory::readq(U32 address) {
+@@ -803,7 +823,7 @@ U64 KMemory::readq(U32 address) {
      return readd(address) | ((U64)readd(address + 4) << 32);
  }
  
@@ -807,7 +956,7 @@ index 72ba096..7fe350a 100644
      if ((address & 0xFFF) < 0xFFD) {
          int index = address >> 12;
  #if !defined(UNALIGNED_MEMORY)
-@@ -818,7 +834,7 @@ U32 KMemory::readd(U32 address) {
+@@ -818,7 +838,7 @@ U32 KMemory::readd(U32 address) {
      }
  }
  
@@ -816,7 +965,7 @@ index 72ba096..7fe350a 100644
      if ((address & 0xFFF) < 0xFFF) {
          int index = address >> 12;
  #if !defined(UNALIGNED_MEMORY)
-@@ -832,7 +848,7 @@ U16 KMemory::readw(U32 address) {
+@@ -832,7 +852,7 @@ U16 KMemory::readw(U32 address) {
      return readb(address) | (readb(address + 1) << 8);
  }
  
@@ -825,7 +974,7 @@ index 72ba096..7fe350a 100644
      int index = address >> 12;
      MMU& mmu = data->mmu[index];
      if (mmu.canReadRam) {
-@@ -841,7 +857,8 @@ U8 KMemory::readb(U32 address) {
+@@ -841,7 +861,8 @@ U8 KMemory::readb(U32 address) {
      return data->mmu[index].getPage()->readb(&data->mmu[index], address);
  }
  
@@ -835,7 +984,7 @@ index 72ba096..7fe350a 100644
  #if !defined(UNALIGNED_MEMORY)
      if ((address & 0xFFF) < 0xFF9) {
          int index = address >> 12;
-@@ -855,7 +872,8 @@ void KMemory::writeq(U32 address, U64 value) {
+@@ -855,7 +876,8 @@ void KMemory::writeq(U32 address, U64 value) {
      writed(address, (U32)value); writed(address + 4, (U32)(value >> 32));
  }
  
@@ -845,7 +994,7 @@ index 72ba096..7fe350a 100644
      if ((address & 0xFFF) < 0xFFD) {
          int index = address >> 12;
  #if !defined(UNALIGNED_MEMORY)
-@@ -873,7 +891,8 @@ void KMemory::writed(U32 address, U32 value) {
+@@ -873,7 +895,8 @@ void KMemory::writed(U32 address, U32 value) {
      }
  }
  
@@ -855,7 +1004,7 @@ index 72ba096..7fe350a 100644
      if ((address & 0xFFF) < 0xFFF) {
          int index = address >> 12;
  #if !defined(UNALIGNED_MEMORY)
-@@ -889,7 +908,8 @@ void KMemory::writew(U32 address, U16 value) {
+@@ -889,7 +912,8 @@ void KMemory::writew(U32 address, U16 value) {
      }
  }
  
@@ -865,7 +1014,7 @@ index 72ba096..7fe350a 100644
      int index = address >> 12;
      MMU& mmu = data->mmu[index];
      if (mmu.canWriteRam) {
-@@ -900,6 +920,7 @@ void KMemory::writeb(U32 address, U8 value) {
+@@ -900,6 +924,7 @@ void KMemory::writeb(U32 address, U8 value) {
  }
  
  U8* KMemory::getRamPtr(U32 address, U32 len, bool write, bool futex) {

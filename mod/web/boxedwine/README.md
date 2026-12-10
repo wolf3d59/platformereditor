@@ -38,54 +38,65 @@ no longer pulls in the C++ library; the patch links with `em++`.
    instructions the condition is now computed directly from the saved operands.
 4. **Memory access in line**, and link-time optimisation.
 
-5. **Translated blocks** (`source/emulation/cpu/normal/pedblocks.cpp`). One
-   C++ function per hot block of the game's x86: the interpreter's own
-   handlers inlined back to back, with each instruction's decoded record as a
-   constant, so register numbers, displacements and immediates are folded into
-   the code and nothing is dispatched inside the block. The block's last
-   instruction (the branch) still goes through the interpreter. A translated
-   block is used only when the bytes at its address match the recording, so a
-   different exe simply runs interpreted. Boxedwine's own team tried the same
-   idea in 2023 (branch `james/aot2`) and did not finish it.
+5. **Translated regions** (`source/emulation/cpu/normal/pedblocks.cpp`, generated code in `pedblocks_gen.h`).
+   Blocks of the game's x86 that are joined by direct jumps become one C++
+   function. Inside it the eight x86 registers are local variables, a
+   conditional jump is an `if` and a `goto` that uses the operands of the
+   compare before it, flag results stay in locals until something needs them
+   in the interpreter's record, and memory is read through the page table
+   directly. The common integer instructions are written out by the generator;
+   SSE and x87 instructions call the interpreter's helper functions; the few
+   remaining forms run the interpreter's own handler with the registers
+   written back around it. A region is entered at whichever of its blocks
+   execution arrives at and leaves through a lookup by address, or by a direct
+   jump when the target starts another region. A region is used only when the
+   bytes of all its blocks are in place, so a different exe runs interpreted.
 
-## Producing and testing the translated blocks
+## Producing and testing the translated regions
 
 Build variants (`make multiThreaded` in `project/emscripten`, after `rm -rf Build`):
 
 | Command | Use |
 |---|---|
-| `make multiThreaded` | normal: tail calls, translated blocks |
-| `make multiThreaded PED= PEDLD=` | for browsers without WebAssembly tail calls |
+| `make multiThreaded` | normal: tail calls, translated regions |
 | `make multiThreaded PED="-mtail-call -DPED_TAIL -DPED_VERIFY"` | test build, see below |
+| `make multiThreaded PED= PEDLD=` | no WebAssembly tail calls (not rebuilt or timed since regions replaced blocks) |
 
-1. **Record.** In a normal build, `pedBlocks('start')` in the page's console,
-   play, then `pedBlocks('dump')`. The emulator prints the blocks the game
-   thread entered most, hottest first, until 99.5% of executed instructions
-   are covered.
-2. **Generate everything.** `genblocks.py RECORDING.log pedblocks_gen.h`, copy
-   it to `source/emulation/cpu/normal/`, build the test variant.
+1. **Record.** Build with an empty `pedblocks_gen.h` (one line: an empty
+   `pedBlocks` table). In the page's console `pedBlocks('start')`, play, then
+   `pedBlocks('dump')`. The emulator prints every block the game thread
+   entered, hottest first, with the decoded record of each instruction.
+2. **Generate everything.** `genregions.py BOXEDWINE_DIR RECORDING.log
+   pedblocks_gen.h`, copy it to `source/emulation/cpu/normal/`, build the
+   test variant.
 3. **Test.** Run the test build with `pedtest.txt` = 512 and play the same
-   material. Every time a translated block is about to run, the emulator first
-   runs the interpreter over a private copy of the same instructions with all
-   memory writes journalled, saves the outcome, puts memory and the processor
-   state back, runs the translated block, and compares: the whole processor
-   state (registers, flags, x87 and SSE), every byte written, and that nothing
-   else was written. The first 300 runs of each block are compared, then one
-   in 32. `pedBlocks('report')` prints the count per block.
-   Not comparable, and counted as such: blocks that call out of the emulated
-   machine (window system, our own gate), read the clock, write memory through
-   bulk or locked paths, or write the command buffer the page reads.
-4. **Keep what passed.** `genblocks.py RECORDING.log pedblocks_gen.h
-   VERIFY.log 100` keeps only blocks compared at least 100 times with every
-   comparison equal and none incomparable. Build the normal variant with that.
+   material. When execution enters a region, the emulator runs the translated
+   code until it leaves (or 48 block ends have passed) with every memory write
+   journalled, saves the outcome, puts memory and the processor back, then runs
+   the interpreter from the same start for the same number of block ends and
+   compares: the whole processor record (registers, flags, x87 and SSE state),
+   every byte written, and that neither wrote anything the other did not. The
+   first 300 entries at each entry point are compared, then one in 32.
+   `pedBlocks('report')` prints the result per entry point and how many
+   compared paths ran through each block.
+   Not comparable, and counted as such: paths that call out of the emulated
+   machine, write memory through bulk or locked paths, write the command
+   buffer the page reads, or leave the region at a point that is not the end
+   of a block for the interpreter.
+4. **Keep what passed.** `genregions.py BOXEDWINE_DIR RECORDING.log
+   pedblocks_gen.h VERIFY.log 100` drops every region with a differing path and
+   every block that fewer than 100 compared paths ran through. Build the
+   normal variant with that.
 
 `pedblocks_gen.h` in this folder is the result for a session from the title
-screen through level `12345678910`: 4,666 blocks recorded, 4,440 ran under
-test, 15.5 million comparisons, none different; 4,428 kept, covering 93% of
-the recorded instruction executions. To check that the test can fail, one
-constant in one block of the game's level code (0x61ede9) was changed on
-purpose and the test repeated: that block was reported 581 times ("memory
-differs") and no other block was.
+screen through level `12345678910`: 5,063 blocks recorded, 6.5 million
+compared paths matched, 2 differed, 4,991 blocks kept in 2,299 regions
+(98.7% of recorded instruction executions). The two differing paths are one
+entry point in the game-side DLL's `Present`, which reads a counter the page
+updates concurrently; its region is dropped like any other failing one.
+Two things the comparison does not cover: what happens when an instruction
+inside a region faults, and the short entry and exit code of a production
+region where it differs from the test build's (direct jumps between regions).
 
 ## Measured
 
@@ -153,3 +164,20 @@ from /proc by the test script), which does not depend on machine load.
 The game-side DLL must not be rebuilt between recording and use: its blocks
 are matched by their bytes, and a rebuilt DLL silently runs interpreted.
 
+
+## Region translator (10 December, later)
+
+CPU time per frame on the stress level, same method as above:
+
+| Emulator | about 120 sprites | about 116 sprites |
+|---|---|---|
+| translated blocks (previous section) | 25.4 ms | 23.0 ms |
+| regions, first version | 23.1 ms | 21.6 ms |
+| regions with deferred flags, direct memory access and direct jumps between regions | 18.2 ms | 17.2 ms |
+| the same with SSE/x87 helpers called directly | 18.2 ms | 16.9 ms |
+
+That is 48-51 fps at the busiest moment and a locked 60 from about 104
+sprites down. A profile of this build: 67% of the game thread's time in the
+game's own regions, 9% in the game-side DLL's regions (its collision
+shortcuts), 9% in interpreter handlers (a third of that is the call gate
+doing collision work), 6% in SSE/x87 helpers, 3% in Wine library regions.
