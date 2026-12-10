@@ -13,9 +13,9 @@ around it.  The function is entered at whichever of its blocks execution arrives
 
 Each region is an outer function with the interpreter's handler signature and an inner one that takes the eight
 registers as arguments.  A jump or call to a block of another region tail-calls that region's inner function, the
-registers staying in arguments; a call also notes where its return address leads, so that the matching return can
-do the same (see PED_X_RET in pedblocks.cpp).  Every other way out writes the registers back and looks the next
-address up.
+registers staying in arguments.  A return or an indirect call or jump does the same when its target is a block
+this thread has already entered a region at (see PED_X_FIND in pedblocks.cpp).  Every other way out writes the
+registers back and looks the next address up.
 
 With VERIFY.log (printed by a verification build after pedBlocks('report')) the output keeps only regions whose
 compared paths all matched the interpreter, and inside them only blocks that at least MIN (default 100) compared
@@ -275,11 +275,11 @@ for g in regions:
 
 region_of = {a: i for i, g in enumerate(regions) for a in g}
 entry_of = {a: k for g in regions for k, a in enumerate(g)}
-links, retinfo = [], {}
+links = []
 bodies = []
 FLUSH, RELOAD = "PED_FLUSH", "PED_RELOAD"
 for ri, g in enumerate(regions):
-    c = Ctx(); inside = set(g); body = []; direct = set()
+    c = Ctx(); inside = set(g); body = []; direct = set(); finds = False
     def leave(target):
         """jump to the start of a block of a region (this one, entered afresh, or another): registers stay in arguments"""
         direct.add(target)
@@ -293,13 +293,7 @@ for ri, g in enumerate(regions):
             return "goto L_%x;" % target
         if chain and target in row_of: return leave(target)
         return "xeip = 0x%xu; goto %s;" % (target, "x_chain" if chain else "x_go")
-    def push_return(end):
-        """a call's return address goes on the stack; if it is the start of a translated block, say so for the return"""
-        code = "{ U32 s_ = r4 - 4; PED_WR32(cpu->seg[SS].address + s_, 0x%xu); r4 = s_; " % end
-        if end in row_of:
-            retinfo[end] = (entry_of[end], regions[region_of[end]][0])
-            code += "PED_RET_PUSH(s_, ri_%x, %s) " % (end, "true" if region_of[end] == ri else "PED_SEEN(%d)" % region_of[end])
-        return code + "}"
+    def push_return(end): return "{ U32 s_ = r4 - 4; PED_WR32(cpu->seg[SS].address + s_, 0x%xu); r4 = s_; }" % end
     for a in g:
         b = blocks[a]; kind, target = final_kind(b); end = a + b["len"]; cur = a; two = kind == "jcc"
         c.weight = b["count"]
@@ -334,9 +328,9 @@ for ri, g in enumerate(regions):
             body.append("        cpu->eip.u32 = 0x%xu; %s %s" % (addr, push_return(end), leave(target) if target in row_of else "xeip = 0x%xu; goto x_chain;" % target))
         elif kind == "ind":
             reg_use[4] += c.weight; n = o.name[7:]
-            pre = "cpu->eip.u32 = 0x%xu; " % addr; where = "x_chain"
-            if n == "retn32": code = "xsp = r4; xeip = PED_RD32(cpu->seg[SS].address + r4); r4 += 4;"; where = "x_ret"
-            elif n == "retn32Iw": code = "xsp = r4; xeip = PED_RD32(cpu->seg[SS].address + r4); r4 += 4 + 0x%xu;" % o.imm; where = "x_ret"
+            pre = "cpu->eip.u32 = 0x%xu; " % addr; where = "x_find"; finds = True
+            if n == "retn32": code = "xeip = PED_RD32(cpu->seg[SS].address + r4); r4 += 4;"
+            elif n == "retn32Iw": code = "xeip = PED_RD32(cpu->seg[SS].address + r4); r4 += 4 + 0x%xu;" % o.imm
             elif n == "callE32": code = "xeip = PED_RD32(%s); %s" % (c.ea(o), push_return(end))
             elif n == "callR32": code = "xeip = %s; %s" % (c.r(o.reg), push_return(end))
             elif n == "jmpE32": code = "xeip = PED_RD32(%s);" % c.ea(o)
@@ -347,7 +341,7 @@ for ri, g in enumerate(regions):
         table.append((a, b["len"], "".join("\\x" + b["bytes"][i:i + 2] for i in range(0, len(b["bytes"]), 2)), g[0], ri))
     f = []
     f.append("static uintptr_t rgb_%x(PED_PARAMS) {" % g[0])
-    f.append("    KMemory* const m = cpu->memory; const U32* const mmu = PED_MMU(m); U32 xeip = 0, xsp = 0, fd = 0, fs = 0, fr = 0, fp = 0; DecodedOp* n_; bool fb = false; (void)mmu; (void)xsp;   // fb: inside a handler, which works on the processor record itself")
+    f.append("    KMemory* const m = cpu->memory; const U32* const mmu = PED_MMU(m); U32 xeip = 0, fd = 0, fs = 0, fr = 0, fp = 0; DecodedOp* n_; bool fb = false; (void)mmu;   // fb: inside a handler, which works on the processor record itself")
     f.append("    try {")
     f.append("    switch (e) {")
     for k, a in enumerate(g): f.append("        case %d: goto L_%x;" % (k, a))
@@ -359,8 +353,7 @@ for ri, g in enumerate(regions):
     f.append("    x_out: %s cpu->eip.u32 = xeip; PED_LOOKUP(n_); cpu->nextOp = n_; return 0;" % FLUSH)
     f.append("    x_chain: %s cpu->eip.u32 = xeip; PED_LOOKUP(n_); if (!n_) { cpu->nextOp = nullptr; return 0; } return (uintptr_t)n_;" % FLUSH)
     f.append("    x_go: %s cpu->eip.u32 = xeip; PED_LOOKUP(n_); if (!n_) { cpu->nextOp = nullptr; return 0; } return (uintptr_t)n_ | 1;" % FLUSH)
-    if any(final_kind(blocks[a])[0] == "ind" and blocks[a]["ops"][-1].name.startswith("normal_retn32") for a in g):
-        f.append("    x_ret: %s PED_X_RET();" % SYNC)
+    if finds: f.append("    x_find: %s PED_X_FIND();" % SYNC)
     for d in sorted(direct): f.append("    xd_%x: xeip = 0x%xu; %s PED_X_DIRECT(rgb_%x, %d);" % (d, d, SYNC, regions[region_of[d]][0], entry_of[d]))
     f.append("}")
     f.append("static void rgn_%x(CPU* cpu, DecodedOp* op) {" % g[0])
@@ -371,6 +364,7 @@ for ri, g in enumerate(regions):
     for k, a in enumerate(g): f.append("        case 0x%xu: e = %d; break;" % (a, k))
     f.append("        default: PED_INTERPRET();")
     f.append("    }")
+    f.append("    PED_NOTE(re_%x[e])" % g[0])
     f.append("    PED_RUN(rgb_%x, e);" % g[0])
     f.append("}\n")
     bodies += f
@@ -384,7 +378,7 @@ head = ["// the registers as arguments, most used first (the first few travel in
         "#define PED_RELOAD " + " ".join("r%d = cpu->reg[%d].u32;" % (i, i) for i in range(8)), ""]
 for g in regions: head.append("static uintptr_t rgb_%x(PED_PARAMS);" % g[0])
 for g in regions: head.append("static void rgn_%x(CPU* cpu, DecodedOp* op);" % g[0])
-for end, (k, first) in sorted(retinfo.items()): head.append("static const PedRetInfo ri_%x = { 0x%xu, %d, rgb_%x };" % (end, end, k, first))
+for g in regions: head.append("static const PedEntry re_%x[] = { %s };" % (g[0], ", ".join("{ 0x%xu, %d, rgb_%x }" % (a, k, g[0]) for k, a in enumerate(g))))
 head.append("")
 out += head + bodies
 
@@ -395,9 +389,8 @@ def gfind(i):
     return i
 for a, b in links: gp[gfind(a)] = gfind(b)
 out.append("static const PedBlock pedBlocks[] = {")
-out += ['  { 0x%x, %d, "%s", rgn_%x, %d, %d },' % (a, ln, by, head, gfind(ri), ri) for a, ln, by, head, ri in table]
-out.append('  { 0, 0, "", nullptr, 0, 0 } };')
-out.append("static_assert(%d <= 4096, \"more regions than CPU::pedRegionBits has bits\");" % len(regions))
+out += ['  { 0x%x, %d, "%s", rgn_%x, %d },' % (a, ln, by, head, gfind(ri)) for a, ln, by, head, ri in table]
+out.append('  { 0, 0, "", nullptr, 0 } };')
 open(OUT, "w").write("\n".join(out) + "\n")
 
 tot = sum(b["count"] * b["nops"] for b in blocks.values()) or 1

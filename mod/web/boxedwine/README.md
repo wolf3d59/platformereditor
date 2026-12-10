@@ -234,3 +234,20 @@ into the regions in place of the calls (11.7% of executed instructions, with
 matched, none differed) but timed the same as the build above, 17.7 ms at 121
 sprites and 16.1 ms at 117, for a megabyte more WebAssembly. The verified build
 timed again in the same sitting: 17.1 ms at 120, 15.8 ms at 116, 15.0 ms at 112.
+
+## Entry-point table instead of the return cache
+
+A profile of the build above showed 17% of the game thread's busy time in the
+regions' outer functions: indirect calls, and returns the cache missed, still
+went through the address lookup. The return cache is replaced by a per-thread
+table of region entry points (`CPU::pedEntry`, 4,096 slots by address hash).
+An outer function notes the block it was entered at; any return or indirect
+call or jump from a region looks its target up there and tail-calls the inner
+function directly. Calls no longer store anything.
+
+Result: outer functions fell from 17% to under 5% of busy time, but the inner
+functions rose by the same amount and CPU per frame did not change measurably
+(17.6 ms at 120 sprites against 17.1-18.6 ms for the previous build, on a
+machine with another job running). So the cost is in entering a region
+function at all, not in how it is found. The next step is fewer hand-overs:
+regions that span calls.

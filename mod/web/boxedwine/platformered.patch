@@ -109,10 +109,10 @@ index 229a9f3..395fc4b 100644
   *  Copyright (C) 2012-2025  The BoxedWine Team
   *
 diff --git a/source/emulation/cpu/common/cpu.h b/source/emulation/cpu/common/cpu.h
-index acace77..4207bb0 100644
+index acace77..c9a3729 100644
 --- a/source/emulation/cpu/common/cpu.h
 +++ b/source/emulation/cpu/common/cpu.h
-@@ -299,6 +299,19 @@ public:
+@@ -299,6 +299,18 @@ public:
      U32 getEipAddress();
  
      DecodedOp* nextOp = nullptr;
@@ -121,8 +121,7 @@ index acace77..4207bb0 100644
 +    // decoded instruction is freed (pedOpGeneration).
 +    struct PedTarget { U32 eip; DecodedOp* op; };
 +    PedTarget pedTargets[1024] = {};
-+    const void* pedRets[256] = {};   // where translated calls expect their returns to land, by stack slot (see PED_X_RET in pedblocks.cpp)
-+    U32 pedRegionBits[128] = {};     // translated regions this thread has seen pass their byte check
++    const void* pedEntry[4096] = {}; // translated region entry points this thread has gone in by, by address (see PED_X_FIND in pedblocks.cpp)
 +    U32 pedTargetGeneration = 0xffffffff;
 +    DecodedOp* pedFindTarget();
 +    S32 pedChain = 0;
@@ -175,7 +174,7 @@ index 812fdab..015c757 100644
  public:
      virtual U8 fetchByte(U32* eip) = 0;
 diff --git a/source/emulation/cpu/normal/normalCPU.cpp b/source/emulation/cpu/normal/normalCPU.cpp
-index 9c19181..4522170 100644
+index 9c19181..3722a41 100644
 --- a/source/emulation/cpu/normal/normalCPU.cpp
 +++ b/source/emulation/cpu/normal/normalCPU.cpp
 @@ -41,19 +41,7 @@
@@ -217,7 +216,7 @@ index 9c19181..4522170 100644
 +    U32 generation = pedOpGeneration.load(std::memory_order_relaxed);
 +    if (pedTargetGeneration != generation) {
 +        memset((void*)pedTargets, 0, sizeof(pedTargets));
-+        memset((void*)pedRets, 0, sizeof(pedRets));
++        memset((void*)pedEntry, 0, sizeof(pedEntry));
 +        pedTargetGeneration = generation;
 +    }
 +    DecodedOp* result = getNextOp(JUMP_TARGET);
@@ -447,10 +446,10 @@ index 0000000..fc8bca1
 +
 diff --git a/source/emulation/cpu/normal/pedblocks.cpp b/source/emulation/cpu/normal/pedblocks.cpp
 new file mode 100644
-index 0000000..4c8432e
+index 0000000..87241d1
 --- /dev/null
 +++ b/source/emulation/cpu/normal/pedblocks.cpp
-@@ -0,0 +1,437 @@
+@@ -0,0 +1,439 @@
 +/*
 + * PlatformerEd: translated blocks.
 + *
@@ -533,7 +532,7 @@ index 0000000..4c8432e
 +// A translated region is one function covering several blocks of the game's code joined by direct jumps.
 +// pedblocks_gen.h (from mod/web/boxedwine/genregions.py) holds the functions and this table: one row per block,
 +// any of which may be the point where execution enters the region.
-+struct PedBlock { U32 eip; U32 len; const char* bytes; OpCallback fn; U32 region; U32 own; };     // region: the group checked together; own: the function's number
++struct PedBlock { U32 eip; U32 len; const char* bytes; OpCallback fn; U32 region; };
 +
 +// an instruction the generator has no code of its own for: the interpreter's handler, inlined, on a constant record
 +#define PED_FB(name, ...) { static const U32 r_[] = { __VA_ARGS__ }; pedaot::name(cpu, (DecodedOp*)r_); }
@@ -605,26 +604,28 @@ index 0000000..4c8432e
 +// returns the next instruction to the outer function (bit 0 set: hand over without counting), which goes on as the
 +// interpreter would.
 +//
-+// Returns: a translated call notes, in a small table indexed by the stack slot holding the return address, which
-+// inner function and block that address is.  A translated return whose slot still names its target goes straight
-+// there; any other return is looked up as before.  The note is only made once this thread has seen the return
-+// address's region pass its byte check (pedRegionBits, set where a decoded block is given its region).
++// Returns and indirect calls and jumps: whenever an outer function is entered, it notes in a per-thread table
++// (CPU::pedEntry, indexed by a hash of the address) which inner function and block that address is.  A region
++// leaving for an address only known at run time looks there first and, if the address is named, tail-calls the
++// inner function like a direct hand-over.  An entry is only ever made by a region that this thread has run at
++// that address, so the code it names has passed its byte check in this process; the table is emptied with the
++// target cache whenever decoded instructions are freed.
 +typedef uintptr_t (*PedBody)(CPU* cpu, U32 e, U32, U32, U32, U32, U32, U32, U32, U32);
-+struct PedRetInfo { U32 eip; U32 e; PedBody fn; };
++struct PedEntry { U32 eip; U32 e; PedBody fn; };
++#define PED_HASH(a) (((a) ^ ((a) >> 12)) & 4095)
 +#define PED_RUN(body, e) do { uintptr_t x_ = body(cpu, e, PED_LOADARGS); DecodedOp* n_ = (DecodedOp*)(x_ & ~(uintptr_t)1); if (!n_) return; if (x_ & 1) PED_X_GO(n_); PED_X_CHAIN(n_); } while (0)
 +#if defined(PED_TAIL) && !defined(PED_VERIFY)
 +#define PED_X_DIRECT(fn, k) do { if (--cpu->pedChain > 0) { [[clang::musttail]] return fn(cpu, k, PED_ARGS); } goto x_out; } while (0)
-+#define PED_RET_PUSH(sp, info, known) cpu->pedRets[((sp) >> 2) & 255] = (known) ? &info : nullptr;
-+#define PED_SEEN(r) ((cpu->pedRegionBits[(r) >> 5] >> ((r) & 31)) & 1)
-+#define PED_X_RET() do { const PedRetInfo* t_ = (const PedRetInfo*)cpu->pedRets[(xsp >> 2) & 255]; \
++#define PED_NOTE(info) cpu->pedEntry[PED_HASH(cpu->eip.u32)] = &(info);
++#define PED_X_FIND() do { const PedEntry* t_ = (const PedEntry*)cpu->pedEntry[PED_HASH(xeip)]; \
 +    if (t_ && t_->eip == xeip && cpu->pedTargetGeneration == pedOpGeneration.load(std::memory_order_relaxed)) { \
 +        if (--cpu->pedChain > 0) { [[clang::musttail]] return t_->fn(cpu, t_->e, PED_ARGS); } goto x_out; } \
 +    goto x_chain; } while (0)
 +#else
 +// the verification build needs the real instruction record at every entry, so it looks every address up
 +#define PED_X_DIRECT(fn, k) goto x_chain
-+#define PED_RET_PUSH(sp, info, known)
-+#define PED_X_RET() goto x_chain
++#define PED_NOTE(info)
++#define PED_X_FIND() goto x_chain
 +#endif
 +
 +#include "pedblocks_gen.h"
@@ -673,7 +674,7 @@ index 0000000..4c8432e
 +            catch (...) { good = false; }
 +            (*pedRegionOk)[key] = good;
 +        }
-+        if (good) { o->pfn = b->fn; cpu->pedRegionBits[(b->own >> 5) & 127] |= 1u << (b->own & 31); }
++        if (good) o->pfn = b->fn;
 +    }
 +}
 +
