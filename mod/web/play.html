@@ -18,6 +18,9 @@
   #output { width: min(96vw, 1152px); height: 9em; background: #000; color: #9a9; border: 1px solid #2a2c44; font: 11px monospace; }
   kbd { border: 1px solid #44476a; border-radius: 3px; padding: 0 4px; }
   a { color: #9fa6ff; }
+  #levels { margin: 12px auto; max-width: 60em; }
+  #levels .level { display: inline-block; margin: 0 8px 2px 0; white-space: nowrap; }
+  #levels .del { color: #b0444f; text-decoration: none; }
   .hidden { display: none; }
 </style>
 </head>
@@ -40,6 +43,10 @@ Emulator: <a href="https://github.com/danoon2/Boxedwine">Boxedwine</a> (GPL v2),
 <code>Mario Editor.exe</code> on this page (or <label style="text-decoration: underline; cursor: pointer">choose it<input id="ownfile" type="file" accept=".exe" class="hidden"></label>)
 to play with that game's pictures, sounds and music. The file stays in your browser.
 <span id="ownstate"></span></p>
+<div id="levels"><b>Your levels</b> (kept in this browser only): <span id="levellist">...</span><br>
+<a href="#" id="levelsall">Export all as .zip</a> · <label style="text-decoration: underline; cursor: pointer">Import levels<input id="levelfiles" type="file" accept=".json,.zip" multiple class="hidden"></label>
+(.json files or a .zip of them; you can also drop them on the page; the game starts again). Click a level's name to download it.
+<span id="levelnote"></span></div>
 <details><summary>Technical log</summary><textarea id="output" readonly></textarea></details>
 
 <!-- controls the Boxedwine start-up script expects to find -->
@@ -108,6 +115,7 @@ to play with that game's pictures, sounds and music. The file stays in your brow
     addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f && /\.exe$/i.test(f.name)) { e.preventDefault(); e.stopPropagation(); take(f); } }, true);
   })();
 </script>
+<script src="levels.js"></script>
 <script>
   // Say what is happening while the picture is still black.  After the downloads the emulator starts Windows and the
   // game decodes all of its sounds before it draws anything, which takes about a minute; the emulator's own status

@@ -154,3 +154,17 @@ Where the files come from:
   inside the emulator, as before.
 
 Not seen called by the game, so untested: pausing and resuming sounds.
+
+## Levels in and out
+
+`levels.js` lists the levels saved in the browser under the game, downloads
+one (`NAME.json`) or all of them (a plain `.zip`), and takes `.json` files or
+such a zip back, by file picker or by dropping them on the page. The editor's
+saves are files in the emulator's file system at
+`/root/home/username/.wine/drive_c/files/Level`, which the browser keeps in
+IndexedDB. The emulator does not notice files that appear while it runs (a
+level written there shows in the game only after a restart), so an import
+writes the files and reloads the page. Tested in headless Chromium: import,
+listed in the page and in the game's menu after the restart, exported
+byte-identical, zip accepted by `unzip -t`, removed, and brought back from the
+zip.
