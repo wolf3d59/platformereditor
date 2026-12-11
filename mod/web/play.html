@@ -38,7 +38,7 @@ Emulator: <a href="https://github.com/danoon2/Boxedwine">Boxedwine</a> (GPL v2),
 <a href="https://github.com/wolf3d59/platformereditor/tree/web-build/mod/web">our changes</a>.</p>
 <p id="own">This page ships with its own art and sound only. If you have <i>Mario Editor v1.4</i>, drop its
 <code>Mario Editor.exe</code> on this page (or <label style="text-decoration: underline; cursor: pointer">choose it<input id="ownfile" type="file" accept=".exe" class="hidden"></label>)
-to play with that game's pictures and sounds. The file stays in your browser.
+to play with that game's pictures, sounds and music. The file stays in your browser.
 <span id="ownstate"></span></p>
 <details><summary>Technical log</summary><textarea id="output" readonly></textarea></details>
 
@@ -66,6 +66,7 @@ to play with that game's pictures and sounds. The file stays in your browser.
   }
   addEventListener('resize', fit);
 </script>
+<script src="ownsound.js"></script>
 <script src="pedgl.js"></script>
 <script>
   document.getElementById('stage').appendChild(window.pedglCanvas); fit();
@@ -87,12 +88,16 @@ to play with that game's pictures and sounds. The file stays in your browser.
     args.push = v => { const n = push(v); if (v === Config.Program && localStorage.getItem(FLAG)) return push('D:\\' + NAME); return n; };
     if (localStorage.getItem(FLAG)) {
       state.innerHTML = '<br>Using the look of your own copy. <a href="#" id="ownoff">Back to the built-in look</a>';
-      document.getElementById('ownoff').onclick = e => { e.preventDefault(); localStorage.removeItem(FLAG); try { FS.unlink(Config.d_drive + '/' + NAME); } catch (x) {} FS.syncfs(false, () => location.reload()); };
+      document.getElementById('ownoff').onclick = e => { e.preventDefault(); localStorage.removeItem(FLAG); try { FS.unlink(Config.d_drive + '/' + NAME); } catch (x) {} window.pedOwn.clear().catch(() => {}).then(() => FS.syncfs(false, () => location.reload())); };
     }
     async function take(file) {
       if (!file || !/\.exe$/i.test(file.name)) return;
       const bytes = new Uint8Array(await file.arrayBuffer());
       if (bytes[0] !== 0x4d || bytes[1] !== 0x5a || bytes.length < 5e6 || bytes.length > 4e7) { state.textContent = ' That does not look like the game\'s exe.'; return; }
+      // its sounds are played by this page, so they are read out of the file now and kept beside it (ownsound.js)
+      state.textContent = ' Reading its sounds...'; await new Promise(r => setTimeout(r, 30));
+      try { const sounds = window.pedOwn.extract(bytes); if (sounds) await window.pedOwn.save(sounds); else await window.pedOwn.clear(); }
+      catch (x) { console.log('ped: could not read the sounds of that file: ' + x); try { await window.pedOwn.clear(); } catch (y) {} }
       try { FS.unlink(Config.d_drive + '/' + NAME); } catch (x) {}
       FS.writeFile(Config.d_drive + '/' + NAME, bytes);
       state.textContent = ' Saving...';

@@ -129,3 +129,28 @@ registers itself as a service worker that adds the two cross-origin isolation
 headers to every answer, and reloads the page once. Tested from a plain
 `python3 -m http.server` under a `/platformer/` sub-folder: isolated, 60 fps,
 sound flowing.
+
+## Sound played by the page
+
+The game no longer makes sound inside the emulator. `gmaudio.h` (in our
+`d3d9.dll`) replaces the engine's built-in sound functions, in the engine's
+own function table, by ones that send requests to the page (`OP_SOUND`) and
+keep enough state to answer "is it playing" and "where is it"; `pedgl.js`
+("sounds") decodes the files itself and plays them with Web Audio, through a
+limiter and with at most 16 effects at once. `dsound.c` parks the game's mixer
+thread. Before this the music decoder and the mixer, both interpreted, took
+about 56% and 14% of a core beside the game.
+
+Where the files come from:
+
+- normally `snd/` (copied from `reskin/audio` by `deploy.sh`, listed in
+  `reskin/audio/index.json` with each sound's number, length and volume);
+- with a visitor's own copy of the original game, that copy: `ownsound.js`
+  unpacks the dropped exe in the page (LZMA, then GameMaker's sound table and
+  recordings), reads each sound's length from its Ogg or WAV headers, and
+  keeps all of it in IndexedDB. Tested with a local copy: 128 sounds, the
+  right lengths, and the title music of that copy playing. A file it cannot
+  read (anything but the v1.4 layout) leaves the game playing its own sound
+  inside the emulator, as before.
+
+Not seen called by the game, so untested: pausing and resuming sounds.

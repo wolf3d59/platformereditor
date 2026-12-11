@@ -25,11 +25,15 @@
   // the visitor is not playing with the look and sound of their own copy, the game is told so through two things in
   // the gamepad page (word 127: "the page plays the sounds"; from word 128: each sound's length in ms) and from then
   // on sends requests instead of sound (OP.SOUND, see gmaudio.h): play, stop, pause, volume, pitch.  The files are
-  // decoded by the browser; the short ones are fetched at once, the music when it is first wanted.
+  // decoded by the browser; the short ones are fetched at once, the music when it is first wanted.  With a visitor's
+  // own copy of the game the list and the files are the ones read out of that copy (ownsound.js) instead.
   const sfx = (function () {
     const S = { settled: false, list: null, plays: 0, late: 0, dupes: 0, lastAt: new Map(), loaded: 0, voices: new Map(), bufs: new Map(), ctx: null, master: null, assetGain: new Map(), assetPitch: new Map() };
     const own = (() => { try { return !!localStorage.getItem('pedOwnLook'); } catch (e) { return false; } })();
-    if (own || !window.AudioContext || /[?&]pagesound=0/.test(location.search)) S.settled = true;
+    if (!window.AudioContext || /[?&]pagesound=0/.test(location.search)) S.settled = true;
+    // a visitor's own copy of the game: its sounds, read out of it when it was dropped on the page (ownsound.js).
+    // If there are none (not a file that could be read), the game plays its own sound inside the emulator as before.
+    else if (own) Promise.resolve(window.pedOwn ? window.pedOwn.list() : null).then(l => { if (l) { S.list = l; S.own = true; } }, () => {}).then(() => { S.settled = true; if (S.list) start(); });
     else fetch('snd/index.json').then(r => r.ok ? r.json() : null).then(j => { S.list = j; }, () => {}).then(() => { S.settled = true; if (S.list) start(); });
     function start() {
       S.ctx = new AudioContext({ latencyHint: 'interactive' }); S.master = S.ctx.createGain();
@@ -43,7 +47,7 @@
     }
     function buffer(i) {
       if (!S.bufs.has(i)) { const e = S.list[i];
-        S.bufs.set(i, fetch('snd/' + e.file).then(r => r.arrayBuffer()).then(b => S.ctx.decodeAudioData(b)).then(b => { S.loaded++; S.bufs.set(i, b); return b; })); }
+        S.bufs.set(i, (S.own ? window.pedOwn.data(i) : fetch('snd/' + e.file).then(r => r.arrayBuffer())).then(b => S.ctx.decodeAudioData(b)).then(b => { S.loaded++; S.bufs.set(i, b); return b; })); }
       return Promise.resolve(S.bufs.get(i));
     }
     S.attach = (u, pad) => {

@@ -12,7 +12,7 @@ emu=${1:?emulator folder}; bw=${2:?Boxedwine web folder}; app=${3:?app folder}; 
 mkdir -p "$out"
 cp "$emu/boxedwine.js" "$emu/boxedwine.wasm" "$out"/
 cp -L "$bw/boxedwine-shell.js" "$bw/boxedwine.zip" "$out"/
-cp "$here/pedgl.js" "$here/coi.js" "$out"/; cp "$here/play.html" "$out/index.html"
+cp "$here/pedgl.js" "$here/coi.js" "$here/ownsound.js" "$out"/; cp "$here/play.html" "$out/index.html"
 # the sounds, for the page to play (pedgl.js, "sounds"): the list and every file it names
 mkdir -p "$out/snd"; cp "$root/reskin/audio/index.json" "$root"/reskin/audio/*.ogg "$root"/reskin/audio/*.wav "$out/snd"/
 python3 - "$root" "$app" "$out/ped.zip" <<'P'
