@@ -65,7 +65,10 @@ to play with that game's pictures, sounds and music. The file stays in your brow
   if (!location.search) history.replaceState(null, '', location.pathname + '?app=ped&p=ped.exe&resolution=384x256&sound=false');
   // fit the picture: the largest whole multiple of 384x216 that the window has room for
   function fit() {
-    const k = Math.max(1, Math.floor(Math.min((innerWidth - 16) / 384, (innerHeight - 150) / 216)));
+    // (on a touch screen the picture takes the whole window, in whole screen pixels where that costs little size)
+    const touch = document.body.classList.contains('touch'), dpr = devicePixelRatio || 1;
+    let k = touch ? Math.min(innerWidth / 384, innerHeight / 216) : Math.max(1, Math.floor(Math.min((innerWidth - 16) / 384, (innerHeight - 150) / 216)));
+    if (touch && Math.floor(k * dpr) / dpr > k * .88) k = Math.floor(k * dpr) / dpr;
     const stage = document.getElementById('stage'), em = document.getElementById('canvas'), gl = document.getElementById('pedgl');
     stage.style.width = 384 * k + 'px'; stage.style.height = 216 * k + 'px';
     em.style.width = 384 * k + 'px'; em.style.height = 256 * k + 'px';
@@ -116,6 +119,7 @@ to play with that game's pictures, sounds and music. The file stays in your brow
   })();
 </script>
 <script src="levels.js"></script>
+<script src="touch.js"></script>
 <script>
   // Say what is happening while the picture is still black.  After the downloads the emulator starts Windows and the
   // game decodes all of its sounds before it draws anything, which takes about a minute; the emulator's own status

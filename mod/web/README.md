@@ -168,3 +168,21 @@ writes the files and reloads the page. Tested in headless Chromium: import,
 listed in the page and in the game's menu after the restart, exported
 byte-identical, zip accepted by `unzip -t`, removed, and brought back from the
 zip.
+
+## Thumb controls on a touch screen (`touch.js`)
+
+On a phone or tablet the page shows a thumb stick (lower left), JUMP and RUN (lower right) and
+PAUSE / FULL / HIDE PAD. They are a gamepad as far as the game can tell: `touch.js` keeps
+`window.pedTouch = { on, bits }` and `pedgl.js` writes those XInput bits into gamepad 1 of the page
+`xinput1_3.dll` reads, beside a real pad if there is one. Nothing is typed at the emulator.
+
+- The stick starts where the thumb lands and its centre follows a long drag, so turning round is a
+  short move back. Left/right come on after 9 px; up/down need a clearly vertical push of 17 px.
+- JUMP and RUN go by where the thumb is, so lying across both holds both and rolling between them
+  never lets go. A press lasts at least 70 ms.
+- Touches outside the two lower corners reach the game as the mouse (menus, the editor).
+- The picture fills the window in whole screen pixels where that costs under 12 % of the size.
+
+Checked in a phone-sized headless Chromium with simulated touches (`drv/touch.js`): title to the
+tutorial by taps only, then running, jumping and run-jumping with the thumb controls. Not yet tried on
+a real phone.

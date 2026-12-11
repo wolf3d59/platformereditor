@@ -168,20 +168,21 @@
   const XBTN = [0x1000, 0x2000, 0x4000, 0x8000, 0x100, 0x200, 0, 0, 0x20, 0x10, 0x40, 0x80, 1, 2, 4, 8];
   const padLast = ['', '', '', '']; let padTicks = 0;
   function pads() {
-    if (!pageAt || !navigator.getGamepads) return;
+    if (!pageAt) return;
     const u = new Uint32Array(heap()), base = (pageAt[u[(pageAt[0] >> 2) + 13]] >> 2) + 4;
-    const list = [...navigator.getGamepads()].filter(g => g && g.connected).slice(0, 4);
+    const list = [...(navigator.getGamepads ? navigator.getGamepads() : [])].filter(g => g && g.connected).slice(0, 4);
     if (DEBUG && list.length && ++padTicks % 1500 === 0) console.log('ped: the game has asked for gamepads 1-4 this often: ' + [0, 1, 2, 3].map(i => u[base + 20 + i]).join(' '));
+    const touch = window.pedTouch && window.pedTouch.on ? window.pedTouch : null;     // the thumb controls (touch.js) are part of pad 1
     for (let i = 0; i < 4; i++) {
-      const g = list[i], at = base + i * 5;
-      if (!g) { if (padLast[i]) { u[at] = 0; u[base + 28]++; padLast[i] = ''; console.log('ped: gamepad ' + (i + 1) + ' gone'); } continue; }
-      let b = 0; for (let k = 0; k < 16; k++) if (XBTN[k] && g.buttons[k] && g.buttons[k].pressed) b |= XBTN[k];
-      const trig = k => g.buttons[k] ? Math.round(g.buttons[k].value * 255) : 0;
-      const stick = (k, sign) => { const v = Math.round((g.axes[k] || 0) * sign * 32767); return (v < -32768 ? -32768 : v > 32767 ? 32767 : v) & 0xffff; };
+      const g = list[i], t = i === 0 ? touch : null, at = base + i * 5;
+      if (!g && !t) { if (padLast[i]) { u[at] = 0; u[base + 28]++; padLast[i] = ''; console.log('ped: gamepad ' + (i + 1) + ' gone'); } continue; }
+      let b = t ? t.bits : 0; if (g) for (let k = 0; k < 16; k++) if (XBTN[k] && g.buttons[k] && g.buttons[k].pressed) b |= XBTN[k];
+      const trig = k => g && g.buttons[k] ? Math.round(g.buttons[k].value * 255) : 0;
+      const stick = (k, sign) => { const v = Math.round((g && g.axes[k] || 0) * sign * 32767); return (v < -32768 ? -32768 : v > 32767 ? 32767 : v) & 0xffff; };
       const w0 = (b | trig(6) << 16 | trig(7) << 24) >>> 0, w1 = (stick(0, 1) | stick(1, -1) << 16) >>> 0, w2 = (stick(2, 1) | stick(3, -1) << 16) >>> 0;
       const now = w0 + ',' + w1 + ',' + w2;
       if (now !== padLast[i]) {
-        if (!padLast[i]) console.log('ped: gamepad ' + (i + 1) + ': ' + g.id + (g.mapping === 'standard' ? '' : ' (not a standard layout; buttons may be mixed up)'));
+        if (!padLast[i]) console.log('ped: gamepad ' + (i + 1) + ': ' + (g ? g.id + (g.mapping === 'standard' ? '' : ' (not a standard layout; buttons may be mixed up)') : 'the thumb controls'));
         u[at + 2] = w0; u[at + 3] = w1; u[at + 4] = w2; u[at + 1]++; u[at] = 1;
         if (!padLast[i]) u[base + 28]++;                 // a pad arrived: d3d9.dll tells the game to look again
         padLast[i] = now;
