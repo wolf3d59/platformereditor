@@ -31,7 +31,7 @@
 #define CH_ALL (CH_PAGES + 1 + CH_SND_PAGES)
 #define CH_PAY 4080
 #define CH_RING ((CH_PAGES - 1) * CH_PAY)
-enum { OP_BACKBUF = 1, OP_RT, OP_PNG, OP_DATA, OP_FREE, OP_TARGET, OP_VIEWPORT, OP_STATE, OP_MATRIX, OP_DRAW, OP_CLEAR, OP_BLIT, OP_PRESENT };
+enum { OP_BACKBUF = 1, OP_RT, OP_PNG, OP_DATA, OP_FREE, OP_TARGET, OP_VIEWPORT, OP_STATE, OP_MATRIX, OP_DRAW, OP_CLEAR, OP_BLIT, OP_PRESENT, OP_SOUND };
 
 static volatile DWORD *g_ch;
 static DWORD g_w, g_pos;        /* bytes written in all; where the next byte goes in the ring */

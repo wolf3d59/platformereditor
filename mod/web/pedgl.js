@@ -10,7 +10,7 @@
   'use strict';
   const MAGIC0 = 0x43444550, MAGIC1 = 0x214e4148;       // "PEDCHAN!"
   const PAY = 4080;                                      // ring bytes per 4 KB page (16-byte label)
-  const OP = { BACKBUF: 1, RT: 2, PNG: 3, DATA: 4, FREE: 5, TARGET: 6, VIEWPORT: 7, STATE: 8, MATRIX: 9, DRAW: 10, CLEAR: 11, BLIT: 12, PRESENT: 13 };
+  const OP = { BACKBUF: 1, RT: 2, PNG: 3, DATA: 4, FREE: 5, TARGET: 6, VIEWPORT: 7, STATE: 8, MATRIX: 9, DRAW: 10, CLEAR: 11, BLIT: 12, PRESENT: 13, SOUND: 14 };
 
   let pageAt = null;        // heap offset of each ring page, by index
   let ring = 0, rd = 0, rdpos = 0;                       // ring size; bytes read in all; read position in the ring
@@ -20,9 +20,79 @@
 
   const heap = () => (typeof wasmMemory !== 'undefined' && wasmMemory) ? wasmMemory.buffer : null;
 
+  // ---------------------------------------------------------------- sounds
+  // The game's sounds, played here.  snd/index.json lists them (number, file, length, volume); if it is there, and
+  // the visitor is not playing with the look and sound of their own copy, the game is told so through two things in
+  // the gamepad page (word 127: "the page plays the sounds"; from word 128: each sound's length in ms) and from then
+  // on sends requests instead of sound (OP.SOUND, see gmaudio.h): play, stop, pause, volume, pitch.  The files are
+  // decoded by the browser; the short ones are fetched at once, the music when it is first wanted.
+  const sfx = (function () {
+    const S = { settled: false, list: null, plays: 0, late: 0, dupes: 0, lastAt: new Map(), loaded: 0, voices: new Map(), bufs: new Map(), ctx: null, master: null, assetGain: new Map(), assetPitch: new Map() };
+    const own = (() => { try { return !!localStorage.getItem('pedOwnLook'); } catch (e) { return false; } })();
+    if (own || !window.AudioContext || /[?&]pagesound=0/.test(location.search)) S.settled = true;
+    else fetch('snd/index.json').then(r => r.ok ? r.json() : null).then(j => { S.list = j; }, () => {}).then(() => { S.settled = true; if (S.list) start(); });
+    function start() {
+      S.ctx = new AudioContext({ latencyHint: 'interactive' }); S.master = S.ctx.createGain();
+      // many effects at once (a screen full of enemies) add up to far more than full scale: a limiter, not clipping
+      const lim = S.ctx.createDynamicsCompressor(); lim.threshold.value = -8; lim.knee.value = 6; lim.ratio.value = 20; lim.attack.value = 0.002; lim.release.value = 0.12;
+      S.master.connect(lim); lim.connect(S.ctx.destination);
+      const wake = () => { if (S.ctx.state !== 'running') S.ctx.resume(); };
+      for (const ev of ['keydown', 'mousedown', 'touchstart', 'gamepadconnected']) addEventListener(ev, wake, true);
+      // the short sounds now, one after another, so that the first jump is not silent
+      (async () => { for (const e of S.list) if (e && e.ms < 9000) await buffer(e.i).catch(() => {}); })();
+    }
+    function buffer(i) {
+      if (!S.bufs.has(i)) { const e = S.list[i];
+        S.bufs.set(i, fetch('snd/' + e.file).then(r => r.arrayBuffer()).then(b => S.ctx.decodeAudioData(b)).then(b => { S.loaded++; S.bufs.set(i, b); return b; })); }
+      return Promise.resolve(S.bufs.get(i));
+    }
+    S.attach = (u, pad) => {
+      if (!S.list) return;
+      for (const e of S.list) if (e && e.i < 256) u[pad + 128 + e.i] = Math.max(1, Math.round(e.ms));
+      u[pad + 127] = 1; console.log('ped: the page plays the game\'s sounds (' + S.list.filter(Boolean).length + ' listed)');
+    };
+    const pick = id => id >= 100000 ? (S.voices.has(id) ? [S.voices.get(id)] : []) : id < 0 ? [...S.voices.values()] : [...S.voices.values()].filter(v => v.asset === id);
+    function begin(v, offset) {                       // (re)start a voice's source at an offset in seconds
+      const src = S.ctx.createBufferSource(); src.buffer = v.buf; src.loop = v.loop; src.playbackRate.value = v.pitch;
+      src.connect(v.gain); src.onended = () => { if (v.src === src && !v.paused) S.voices.delete(v.handle); };
+      v.src = src; v.t0 = S.ctx.currentTime - offset / v.pitch; src.start(0, v.loop ? offset % v.buf.duration : Math.min(offset, v.buf.duration));
+    }
+    const halt = v => { if (v.src) { const s = v.src; v.src = null; try { s.stop(); } catch (e) {} } };
+    S.command = (cmd, id, asset, a, b, c) => {
+      if (!S.ctx) return;
+      const now = S.ctx.currentTime;
+      if (cmd === 1) {                                 // play: handle, sound, loop, gain and pitch in thousandths
+        const e = S.list[asset]; if (!e) return; S.plays++;
+        // the same effect again within a twentieth of a second only makes it louder: one is enough.  And at most 16
+        // effects at a time, as in the game's own mixer: the oldest gives way.
+        if (!a) { const t = performance.now(); if (t - (S.lastAt.get(asset) || -1e9) < 50) { S.dupes++; return; } S.lastAt.set(asset, t);
+          const fx = [...S.voices.values()].filter(v => !v.loop); if (fx.length >= 16) { halt(fx[0]); S.voices.delete(fx[0].handle); } }
+        const v = { handle: id, asset, loop: !!a, pitch: (c || 1000) / 1000, paused: false, src: null, buf: null, gain: S.ctx.createGain(), asked: performance.now() };
+        v.gain.gain.value = (e.gain === undefined ? 1 : e.gain) * b / 1000; v.gain.connect(S.master); S.voices.set(id, v);
+        buffer(asset).then(buf => {
+          if (S.voices.get(id) !== v) return;            // stopped while it was loading
+          const waited = (performance.now() - v.asked) / 1000;
+          if (!v.loop && waited > 0.3) { S.late++; S.voices.delete(id); return; }   // a late effect is worse than none; music just starts late
+          v.buf = buf; if (!v.paused) begin(v, 0);
+        }, () => S.voices.delete(id));
+      } else if (cmd === 2 || cmd === 3) { for (const v of pick(id)) { halt(v); S.voices.delete(v.handle); } }
+      else if (cmd === 4) { for (const v of S.voices.values()) halt(v); S.voices.clear(); }
+      else if (cmd === 5) { for (const v of pick(id)) if (!v.paused) { v.paused = true; v.at = v.src ? (now - v.t0) * v.pitch : 0; halt(v); } }
+      else if (cmd === 6) { for (const v of pick(id)) if (v.paused) { v.paused = false; if (v.buf) begin(v, v.at || 0); } }
+      else if (cmd === 7) { const e = S.list[asset >= 0 && asset < 100000 ? asset : -1];
+        for (const v of pick(id)) { const g = (S.list[v.asset].gain === undefined ? 1 : S.list[v.asset].gain) * a / 1000;
+          v.gain.gain.cancelScheduledValues(now); if (b > 0) { v.gain.gain.setValueAtTime(v.gain.gain.value, now); v.gain.gain.linearRampToValueAtTime(g, now + b / 1000); } else v.gain.gain.setValueAtTime(g, now); } }
+      else if (cmd === 8) { for (const v of pick(id)) { if (v.src) { const at = (now - v.t0) * v.pitch; v.pitch = a / 1000; v.t0 = now - at / v.pitch; v.src.playbackRate.value = v.pitch; } else v.pitch = a / 1000; } }
+      else if (cmd === 9) S.master.gain.setValueAtTime(a / 1000, now);
+      else if (cmd === 10) { for (const v of pick(id)) { if (v.paused) v.at = a / 1000; else if (v.buf) { halt(v); begin(v, a / 1000); } } }
+    };
+    window.pedSfx = S;
+    return S;
+  })();
+
   // ---------------------------------------------------------------- find the ring
   function findRing() {
-    const buf = heap(); if (!buf) return false;
+    const buf = heap(); if (!buf || !sfx.settled) return false;      // (the list of sounds is asked for first: see "sounds")
     const u = new Uint32Array(buf, 0, buf.byteLength >> 2), found = []; let count = 0;
     for (let i = 0, n = u.length - 4; i < n; i++) {
       if (u[i] === MAGIC0 && u[i + 1] === MAGIC1) { found.push(i); count = u[i + 3]; }
@@ -34,6 +104,7 @@
     pageAt = at; ring = u[(at[0] >> 2) + 7];
     rd = u[(at[0] >> 2) + 4]; rdpos = rd % ring;        // nothing is written before we attach, so this is 0
     u[(at[0] >> 2) + 5] = rd;
+    sfx.attach(u, (at[u[(at[0] >> 2) + 13]] >> 2) + 4);  // before the game is told anyone is here
     u[(at[0] >> 2) + 6] = 1;                             // "a page is listening"
     console.log('ped: drawing bridge attached, ' + count + ' pages');
     return true;
@@ -331,6 +402,7 @@
         copyRect(s.tex, w32(1) / s.w, w32(2) / s.h, (w32(1) + w32(3)) / s.w, (w32(2) + w32(4)) / s.h, -1);
         break;
       }
+      case OP.SOUND: sfx.command(w32(0), w32(1) | 0, w32(2) | 0, w32(3) | 0, w32(4) | 0, w32(5) | 0); break;
       case OP.PRESENT: {
         const back = objs.get(0);
         gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height);

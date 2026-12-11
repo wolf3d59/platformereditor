@@ -54,9 +54,16 @@ typedef struct Buf {
 } Buf;
 static Buf *g_stream;               /* the one playing buffer, for the notifier */
 
+/* When the page plays the game's sounds itself (gmaudio.h in our d3d9.dll; word 127 of the gamepad page says so)
+   nothing is ever played through here.  The game's mixer still runs on a thread of its own, woken by the
+   notifications below as the play position moves, to mix silence: so the position stands still and no
+   notification is sent, and that thread sleeps. */
+static int parked(void) { static DWORD *pad; if (!pad) pad = (DWORD *)PedShared(1); return pad && pad[4 + 127]; }
+
 static DWORD play_pos(Buf *b) {
     LARGE_INTEGER now; double frames; DWORD total = b->bytes / b->fmt.f.nBlockAlign;
     if (!b->playing || !total) return 0;
+    if (parked()) return b->seen;
     QueryPerformanceCounter(&now);
     frames = (double)(now.QuadPart - b->t0.QuadPart) / (double)g_qf.QuadPart * (double)b->fmt.f.nSamplesPerSec;
     frames -= (double)(int)(frames / (double)total) * (double)total;
@@ -148,6 +155,7 @@ static DWORD WINAPI notifier(void *unused) {
     for (;;) {
         Buf *b = g_stream; int i;
         Sleep(4);
+        if (parked()) { Sleep(200); continue; }
         if (!b || !b->playing || !b->notes) continue;
         {   DWORD now = play_pos(b), moved = (now + b->bytes - b->seen) % b->bytes;
             for (i = 0; i < b->notes; i++) if ((b->at[i] + b->bytes - b->seen - 1) % b->bytes < moved) SetEvent(b->ev[i]);

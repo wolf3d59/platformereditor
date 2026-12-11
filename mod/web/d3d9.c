@@ -399,6 +399,7 @@ static void matmul(float *o, const float *a, const float *b) {
 static int g_prof;              /* pedtest.txt bit 32: let the page profile the game thread */
 #include "stream.h"
 #include "fast.h"
+#include "gmaudio.h"
 static int g_verify;            /* pedtest.txt bit 512: ask a verification build of the emulator to test its translated blocks */
 static int g_nofast;            /* pedtest.txt bit 64: leave the engine's collision routines alone */
 
@@ -556,6 +557,7 @@ static LARGE_INTEGER g_qf, g_left; static double g_work, g_blit;
 static double since(LARGE_INTEGER a) { LARGE_INTEGER b; QueryPerformanceCounter(&b); return (double)(b.QuadPart - a.QuadPart) * 1000.0 / (double)g_qf.QuadPart; }
 static HRESULT WINAPI dev_Present(Dev *d, const RECT *src, const RECT *dst, HWND over, const void *rgn) {
     HWND w = over ? over : d->hwnd; RECT r; HDC dc; Surf *s = d->back; DWORD now; LARGE_INTEGER tb;
+    if (!g_snd_on) snd_install();            /* sound through the page, once the engine's function table is there (gmaudio.h) */
     if (!g_qf.QuadPart) QueryPerformanceFrequency(&g_qf); else g_work += since(g_left);
     QueryPerformanceCounter(&tb);
     s_frame(d);
