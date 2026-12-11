@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlatformerEd art board</title>
+<meta name="claude:search" content="Art board for the PlatformerEd game reskin. It lists every sprite that still shows placeholder or stand-in art, with a pixel editor to draw each frame over a faint suggested shape, and a second view that names the source pack and licence of every finished sprite and background. Dark page with a pixel grid, a sprite list, palette swatches and a frame strip; a sprite sheet tracker and pixel art drawing tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* layout: sticky editor beside a scrolling sprite list; one dark world so white-outlined sprites read as they do in the game */
+  color-scheme: dark;
+  --bg: #14141f; --panel: #1d1d2c; --well: #0f0f18; --line: #34344a; --text: #e9e7f2; --dim: #a5a2ba;
+  --accent: #f2c94c; --todo: #f2c94c; --standin: #7f9cf0; --done: #7bd3a0; --warn: #e2708a;
+  --display: "Silkscreen", "Courier New", monospace; --body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 var(--body); }
+canvas, img { image-rendering: pixelated; image-rendering: crisp-edges; }
+a { color: var(--standin); }
+button, select, input { font: inherit; color: inherit; }
+button { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+button:hover { border-color: var(--dim); }
+button[aria-pressed="true"], button.on { background: var(--accent); color: #17130a; border-color: var(--accent); }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+header { padding: 18px 20px 0; display: flex; flex-wrap: wrap; gap: 10px 28px; align-items: end; border-bottom: 1px solid var(--line); }
+h1 { font: 700 22px/1.1 var(--display); margin: 0 0 12px; letter-spacing: .5px; text-wrap: balance; }
+h2 { font: 700 15px/1.2 var(--display); margin: 26px 0 10px; color: var(--accent); }
+h3 { font: 700 12px/1.2 var(--display); margin: 18px 0 8px; color: var(--dim); text-transform: uppercase; }
+.counts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.counts b { color: var(--text); font-weight: 700; }
+nav { display: flex; gap: 4px; margin-left: auto; }
+nav a { padding: 8px 14px; border: 1px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; text-decoration: none; color: var(--dim); font: 700 12px var(--display); }
+nav a.on { background: var(--panel); color: var(--text); }
+main { padding: 16px 20px 60px; }
+main[hidden] { display: none; }
+.pill { display: inline-block; font: 700 10px/1 var(--display); padding: 3px 6px; border-radius: 4px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.PLACEHOLDER { color: var(--todo); } .pill.STAND-IN { color: var(--standin); } .pill.DRAWN { color: var(--done); } .pill.PART { color: var(--done); border-style: dashed; }
+
+/* ---- draw view */
+#draw { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 620px); gap: 20px; align-items: start; }
+@media (max-width: 900px) { #draw { grid-template-columns: minmax(0, 1fr); } #editor { order: -1; position: static !important; max-height: none !important; } }
+#editor { position: sticky; top: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px; max-height: calc(100vh - 20px); overflow: auto; }
+#ed-name { font: 700 17px/1.2 var(--display); margin: 0; overflow-wrap: anywhere; }
+#ed-meta { color: var(--dim); font: 12px var(--mono); margin: 4px 0 8px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+#ed-what { margin: 0 0 4px; max-width: 65ch; }
+#ed-how { margin: 0 0 10px; color: var(--dim); font-size: 13px; max-width: 65ch; }
+.stage { background: var(--well); border: 1px solid var(--line); border-radius: 8px; padding: 10px; overflow: auto; max-height: 560px; text-align: center; }
+#pad { touch-action: none; cursor: crosshair; display: inline-block; vertical-align: top; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+.row label { color: var(--dim); font-size: 13px; display: inline-flex; gap: 6px; align-items: center; }
+.sw { width: 26px; height: 26px; padding: 0; border-radius: 5px; border: 2px solid var(--line); }
+.sw.on { border-color: var(--text); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); background-clip: padding-box; }
+#frames { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 8px; }
+#frames button { padding: 4px; background: var(--well); flex: none; display: grid; gap: 2px; justify-items: center; font: 10px var(--mono); color: var(--dim); }
+#frames button.on { border-color: var(--accent); color: var(--text); background: var(--well); }
+#frames button.has { box-shadow: inset 0 -3px 0 var(--done); }
+#save-note { color: var(--dim); font-size: 13px; margin: 10px 0 0; }
+#save-note.bad { color: var(--warn); }
+.filters { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; }
+.filters input, .filters select { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.card { text-align: left; padding: 8px; display: grid; gap: 6px; align-content: start; background: var(--panel); min-width: 0; }
+.card.on { border-color: var(--accent); background: #26263a; color: inherit; }
+.card .art { display: flex; gap: 8px; align-items: end; min-height: 40px; overflow: hidden; }
+.card .art span { display: grid; gap: 2px; justify-items: start; font: 9px var(--mono); color: var(--dim); }
+.card .nm { font-weight: 700; overflow-wrap: anywhere; line-height: 1.2; }
+.card .sz { color: var(--dim); font: 11px var(--mono); display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+
+/* ---- sources view */
+.tablewrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 700 11px var(--display); color: var(--dim); }
+td.num { font-variant-numeric: tabular-nums; text-align: right; }
+td small { color: var(--dim); font: 11px var(--mono); overflow-wrap: anywhere; }
+.srcrow { display: grid; grid-template-columns: 76px minmax(120px, 220px) minmax(0, 1fr); gap: 10px; padding: 6px 0; border-bottom: 1px solid #262636; align-items: center; }
+.srcrow .th { overflow: hidden; max-height: 68px; }
+.srcrow .nm b { display: block; overflow-wrap: anywhere; } .srcrow .nm small { color: var(--dim); font: 11px var(--mono); overflow-wrap: anywhere; }
+.srcrow .how { color: var(--dim); font-size: 13px; }
+.chip { display: inline-block; font: 11px var(--mono); padding: 1px 6px; border-radius: 4px; background: #2a2a40; color: var(--text); margin: 0 4px 2px 0; }
+@media (max-width: 560px) { .srcrow { grid-template-columns: 60px minmax(0, 1fr); } .srcrow .how { grid-column: 1 / -1; } }
+.bgs { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.bgs figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 8px; min-width: 0; }
+.bgs img { width: 100%; height: auto; display: block; background: #46005a; }
+.bgs figcaption { font-size: 13px; color: var(--dim); margin-top: 6px; } .bgs figcaption b { color: var(--text); display: block; }
+.note { color: var(--dim); max-width: 70ch; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>PlatformerEd art board</h1>
+    <p class="counts" id="counts">Loading the sprites…</p>
+  </div>
+  <nav aria-label="Views"><a href="#draw" id="tab-draw" class="on">To draw</a><a href="#sources" id="tab-sources">Sources</a></nav>
+</header>
+
+<main id="draw">
+  <section aria-label="Sprites to draw">
+    <div class="filters">
+      <button data-f="ALL" class="on">All</button><button data-f="PLACEHOLDER">Placeholders</button><button data-f="STAND-IN">Stand-ins</button><button data-f="DRAWN">Drawn</button><button data-f="LEFT">Not drawn yet</button>
+      <label for="q" hidden>Search</label><input id="q" type="search" placeholder="Search names" size="14">
+    </div>
+    <p class="note">A placeholder is a yellow labelled box. A stand-in is a pack tile of the wrong size or shape. Each card shows what the game has now and the shape suggested for it.</p>
+    <div id="list"></div>
+  </section>
+
+  <section id="editor" aria-label="Pixel editor">
+    <h2 id="ed-name" style="margin:0;color:var(--text)">Pick a sprite</h2>
+    <div id="ed-meta"></div>
+    <p id="ed-what"></p>
+    <p id="ed-how"></p>
+    <div class="stage"><canvas id="pad" width="320" height="320" aria-label="Drawing grid"></canvas></div>
+    <div id="frames" aria-label="Frames"></div>
+    <div class="row" id="tools">
+      <button data-tool="pen" aria-pressed="true" title="Pencil (B)">Pencil</button><button data-tool="erase" aria-pressed="false" title="Eraser (E)">Eraser</button><button data-tool="fill" aria-pressed="false" title="Fill (G)">Fill</button><button data-tool="pick" aria-pressed="false" title="Pick a colour from the drawing or the suggestion (I)">Pick</button>
+      <button id="undo" title="Undo (Ctrl+Z)">Undo</button>
+    </div>
+    <div class="row" id="swatches" aria-label="Colours"></div>
+    <div class="row">
+      <label for="galpha">Suggestion <input id="galpha" type="range" min="0" max="100" value="38"></label>
+      <label for="gflat"><input id="gflat" type="checkbox"> as a flat shadow</label>
+      <label for="shownow"><input id="shownow" type="checkbox"> show what the game has now</label>
+      <label for="onion"><input id="onion" type="checkbox"> previous frame</label>
+      <label for="grid"><input id="grid" type="checkbox" checked> grid</label>
+      <label for="box"><input id="box" type="checkbox" checked> fit box</label>
+    </div>
+    <div class="row">
+      <button id="useguide">Start from the suggestion</button><button id="useall">Suggestion into every empty frame</button><button id="copyprev">Copy the previous frame</button><button id="clear">Clear this frame</button><button id="play" aria-pressed="false">Play</button>
+    </div>
+    <div class="row">
+      <button id="dlzip" hidden>Download my drawings (.zip of PNGs)</button><button id="copyjson">Copy my drawings as text</button>
+    </div>
+    <p id="save-note">Drawings save as you go.</p>
+    <p class="note" style="font-size:13px">The dashed box is the area the game's own frame fills, so feet and edges land where the game expects. Colours: white and near-black first; maroon, blue and purple for variants; yellow as a highlight. Green is kept for Player 2.</p>
+  </section>
+</main>
+
+<main id="sources" hidden>
+  <h2>Where the finished art comes from</h2>
+  <p class="note">Every sprite and background that is not waiting to be drawn, with its source. Counts are sprites and backgrounds that use each source; one sprite can use two.</p>
+  <div class="tablewrap"><table id="packs"><thead><tr><th>Source</th><th>By</th><th>Licence</th><th>In the repo</th><th>Used by</th></tr></thead><tbody></tbody></table></div>
+  <div class="filters" style="margin-top:16px"><label for="srcpack">Show</label><select id="srcpack"><option value="">every source</option></select><label for="sq" hidden>Search</label><input id="sq" type="search" placeholder="Search names" size="14"></div>
+  <div id="srclist"></div>
+  <h2>Backgrounds and the tileset</h2>
+  <div class="bgs" id="bgs"></div>
+</main>
+
+<script>
+"use strict";
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k of kids) e.append(k); return e; };
+const LS = "pedboard:";
+let DATA, TODO = [], byName = {}, cur = null, frame = 0, tool = "pen", colour = [255, 255, 255, 255], filter = "ALL";
+const drawn = {};            // sprite -> {at, f: {frame: Uint8ClampedArray}}
+const undo = [];
+let db = null, dbReady = false, downloads = null, dirty = new Set(), saving = false, saveTimer = 0;
+
+// ---- pixels as text: colour list + base64 of (index, run) bytes
+function dec(pal, b64, w, h) {
+  const raw = atob(b64), out = new Uint8ClampedArray(w * h * 4), P = pal.map(c => [0, 2, 4, 6].map(k => parseInt(c.substr(k, 2), 16))); let p = 0;
+  for (let i = 0; i + 1 < raw.length && p < out.length; i += 2) { const c = P[raw.charCodeAt(i)] || [0, 0, 0, 0]; for (let n = raw.charCodeAt(i + 1); n > 0 && p < out.length; n--) { out[p++] = c[0]; out[p++] = c[1]; out[p++] = c[2]; out[p++] = c[3]; } }
+  return out;
+}
+function enc(frames) {
+  const pal = new Map(), f = {};
+  for (const [i, px] of Object.entries(frames)) {
+    const b = []; let last = -1, run = 0;
+    for (let p = 0; p < px.length; p += 4) {
+      const key = px[p + 3] ? [px[p], px[p + 1], px[p + 2], 255].map(v => v.toString(16).padStart(2, "0")).join("") : "00000000";
+      if (!pal.has(key) && pal.size < 256) pal.set(key, pal.size);
+      const k = pal.has(key) ? pal.get(key) : 0;
+      if (k === last && run < 255) run++; else { if (last >= 0) b.push(last, run); last = k; run = 1; }
+    }
+    b.push(last, run); f[i] = btoa(b.reduce((s, v) => s + String.fromCharCode(v), ""));
+  }
+  return { pal: [...pal.keys()], f };
+}
+const empty = px => { for (let p = 3; p < px.length; p += 4) if (px[p]) return false; return true; };
+const nowPx = (s, i) => (s._f ||= [])[i] ||= dec(s.pal, s.f[i], s.w, s.h);
+const guidePx = (s, i) => s.g ? ((s._g ||= [])[i] ||= dec(s.gpal, s.g[i], s.w, s.h)) : null;
+const mine = (s, i) => drawn[s.n] && drawn[s.n].f[i] && !empty(drawn[s.n].f[i]) ? drawn[s.n].f[i] : null;
+const drawnCount = s => { let n = 0; for (let i = 0; i < s.f.length; i++) if (mine(s, i)) n++; return n; };
+function cv(px, w, h, scale = 1) {
+  const c = el("canvas", { width: w, height: h }); c.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(px), w, h), 0, 0);
+  c.style.width = w * scale + "px"; c.style.height = h * scale + "px"; return c;
+}
+const thumbScale = (s, max) => Math.max(1, Math.min(3, Math.floor(max / Math.max(s.w, s.h))));
+function clipThumb(s, px, max) { const c = cv(px, s.w, s.h, thumbScale(s, max)); if (s.h > max) { c.style.height = s.h + "px"; c.style.width = s.w + "px"; c.style.maxHeight = max + "px"; c.style.objectFit = "cover"; c.style.objectPosition = "top"; } return c; }
+
+// ---- list of sprites to draw
+const label = s => s.id.replace(/_/g, " ");
+function statusPill(s) {
+  const n = drawnCount(s);
+  if (n >= s.f.length) return el("span", { className: "pill DRAWN", textContent: "Drawn" });
+  if (n) return el("span", { className: "pill PART", textContent: `Drawn ${n} of ${s.f.length}` });
+  return el("span", { className: "pill " + s.st, textContent: s.st === "PLACEHOLDER" ? "Placeholder" : "Stand-in" });
+}
+function card(s) {
+  const b = el("button", { className: "card" + (cur === s ? " on" : ""), type: "button" }); b.dataset.n = s.n;
+  const art = el("div", { className: "art" });
+  art.append(el("span", {}, clipThumb(s, nowPx(s, 0), 48), "now"));
+  const g = guidePx(s, 0); if (g) art.append(el("span", {}, clipThumb(s, g, 48), "suggested"));
+  const m = mine(s, 0) || (drawn[s.n] && Object.values(drawn[s.n].f).find(p => !empty(p))); if (m) art.append(el("span", {}, clipThumb(s, m, 48), "yours"));
+  b.append(art, el("div", { className: "nm", textContent: label(s) }), el("div", { className: "sz" }, `${s.w}×${s.h}` + (s.f.length > 1 ? ` · ${s.f.length} frames` : ""), statusPill(s)));
+  b.onclick = () => select(s, true); return b;
+}
+function showList() {
+  const q = $("#q").value.trim().toLowerCase(), list = $("#list"); list.textContent = ""; const cats = new Map();
+  for (const s of TODO) {
+    const n = drawnCount(s);
+    if (filter === "PLACEHOLDER" || filter === "STAND-IN") { if (s.st !== filter) continue; }
+    else if (filter === "DRAWN") { if (!n) continue; } else if (filter === "LEFT") { if (n >= s.f.length) continue; }
+    if (q && !(s.n + " " + s.id + " " + (s.what || "")).toLowerCase().includes(q)) continue;
+    (cats.get(s.cat) || cats.set(s.cat, []).get(s.cat)).push(s);
+  }
+  if (!cats.size) list.append(el("p", { className: "note", textContent: "Nothing matches. Clear the search or choose All." }));
+  for (const [cat, items] of cats) { const grid = el("div", { className: "cards" }); for (const s of items) grid.append(card(s)); list.append(el("h3", { textContent: `${cat} · ${items.length}` }), grid); }
+  counts();
+}
+function refreshCard(s) { const old = $(`.card[data-n="${s.n}"]`); if (old) old.replaceWith(card(s)); counts(); }
+function counts() {
+  const frames = TODO.reduce((a, s) => a + s.f.length, 0), done = TODO.reduce((a, s) => a + drawnCount(s), 0), fin = DATA.sprites.length - TODO.length;
+  const c = $("#counts"); c.textContent = "";
+  for (const [k, v] of [["To draw", `${TODO.length} sprites, ${frames} frames`], ["Placeholders", TODO.filter(s => s.st === "PLACEHOLDER").length], ["Stand-ins", TODO.filter(s => s.st === "STAND-IN").length], ["Drawn so far", `${done} of ${frames} frames`], ["Finished art", `${fin} sprites, ${DATA.bgs.length} backgrounds`]])
+    c.append(el("span", {}, k + " ", el("b", { textContent: v })));
+}
+
+// ---- editor
+const pad = $("#pad"), ctx = pad.getContext("2d");
+let zoom = 10, playing = 0;
+function layer(px) { return px ? cv(px, cur.w, cur.h) : null; }
+function flat(px) { const o = new Uint8ClampedArray(px); for (let p = 0; p < o.length; p += 4) if (o[p + 3]) { o[p] = 150; o[p + 1] = 170; o[p + 2] = 255; } return o; }
+function render() {
+  if (!cur) return; const s = cur, W = s.w * zoom, H = s.h * zoom;
+  if (pad.width !== W || pad.height !== H) { pad.width = W; pad.height = H; }
+  ctx.imageSmoothingEnabled = false; ctx.globalAlpha = 1; ctx.fillStyle = "#181826"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#1f1f30"; const ck = Math.max(zoom, 8) * (zoom >= 8 ? 1 : 2);
+  for (let y = 0; y * ck < H; y++) for (let x = y % 2; x * ck < W; x += 2) ctx.fillRect(x * ck, y * ck, ck, ck);
+  const put = (px, a) => { if (!px) return; ctx.globalAlpha = a; ctx.drawImage(layer(px), 0, 0, W, H); ctx.globalAlpha = 1; };
+  if ($("#shownow").checked) put(nowPx(s, frame), 0.45);
+  const g = guidePx(s, frame); if (g && !playing) put($("#gflat").checked ? flat(g) : g, $("#galpha").value / 100);
+  if ($("#onion").checked && frame > 0 && !playing) put(mine(s, frame - 1), 0.3);
+  put(mine(s, frame), 1);
+  if ($("#grid").checked && zoom >= 5 && !playing) {
+    ctx.fillStyle = "rgba(255,255,255,.07)"; for (let x = 1; x < s.w; x++) ctx.fillRect(x * zoom, 0, 1, H); for (let y = 1; y < s.h; y++) ctx.fillRect(0, y * zoom, W, 1);
+    ctx.fillStyle = "rgba(255,255,255,.2)"; for (let x = 8; x < s.w; x += 8) ctx.fillRect(x * zoom, 0, 1, H); for (let y = 8; y < s.h; y += 8) ctx.fillRect(0, y * zoom, W, 1);
+  }
+  if ($("#box").checked && s.box && !playing) { const [x0, y0, x1, y1] = s.box; ctx.strokeStyle = "#f2c94c"; ctx.setLineDash([4, 4]); ctx.lineWidth = 1; ctx.strokeRect(x0 * zoom + .5, y0 * zoom + .5, (x1 - x0) * zoom - 1, (y1 - y0) * zoom - 1); ctx.setLineDash([]); }
+}
+function frameStrip() {
+  const box = $("#frames"); box.textContent = ""; if (!cur) return; const s = cur, sc = thumbScale(s, 40);
+  for (let i = 0; i < s.f.length; i++) {
+    const m = mine(s, i), b = el("button", { type: "button", className: (i === frame ? "on " : "") + (m ? "has" : ""), title: m ? "Drawn" : "Not drawn yet" });
+    const c = clipThumb(s, m || guidePx(s, i) || nowPx(s, i), 40); if (!m) c.style.opacity = .4; b.append(c, String(i)); b.onclick = () => { frame = i; undo.length = 0; frameStrip(); render(); }; box.append(b);
+  }
+  const on = $("#frames .on"); if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+function select(s, scroll) {
+  cur = s; frame = 0; undo.length = 0; stopPlay();
+  zoom = Math.max(2, Math.min(22, Math.floor(Math.min(540 / s.w, 480 / s.h)))); if (s.h * zoom < 200 && s.w * zoom < 540) zoom = Math.max(zoom, Math.min(22, Math.floor(540 / s.w)));
+  $("#ed-name").textContent = label(s); const meta = $("#ed-meta"); meta.textContent = "";
+  for (const t of [s.n, `${s.w}×${s.h}`, s.f.length + (s.f.length > 1 ? " frames" : " frame")]) meta.append(el("span", { textContent: t }));
+  meta.append(el("span", { className: "pill " + s.st, textContent: s.st === "PLACEHOLDER" ? "Placeholder" : "Stand-in" }), el("span", { textContent: `saved as ${s.n}_0.png` + (s.f.length > 1 ? ` to _${s.f.length - 1}.png` : "") }));
+  $("#ed-what").textContent = "To draw: " + (s.what || label(s)) + ".";
+  $("#ed-how").textContent = "In the game now: " + s.how;
+  $("#useguide").disabled = $("#useall").disabled = !s.g;
+  $$(".card.on").forEach(c => c.classList.remove("on")); const c = $(`.card[data-n="${s.n}"]`); if (c) c.classList.add("on");
+  frameStrip(); render();
+  if (scroll && matchMedia("(max-width: 900px)").matches) $("#editor").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function target(make) {
+  const d = drawn[cur.n] ||= { at: 0, f: {} }; if (!d.f[frame] && make) d.f[frame] = new Uint8ClampedArray(cur.w * cur.h * 4); return d.f[frame];
+}
+function snapshot() { const px = target(true); undo.push(new Uint8ClampedArray(px)); if (undo.length > 60) undo.shift(); }
+function changed(s = cur) { drawn[s.n].at = Date.now(); frameStrip(); render(); refreshCard(s); queueSave(s.n); }
+function setPx(px, x, y, c) { if (x < 0 || y < 0 || x >= cur.w || y >= cur.h) return; const p = (y * cur.w + x) * 4; px[p] = c[0]; px[p + 1] = c[1]; px[p + 2] = c[2]; px[p + 3] = c[3]; }
+function getPx(px, x, y) { const p = (y * cur.w + x) * 4; return [px[p], px[p + 1], px[p + 2], px[p + 3]]; }
+function line(px, x0, y0, x1, y1, c) { let dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, e = dx + dy; for (;;) { setPx(px, x0, y0, c); if (x0 === x1 && y0 === y1) break; const e2 = 2 * e; if (e2 >= dy) { e += dy; x0 += sx; } if (e2 <= dx) { e += dx; y0 += sy; } } }
+function flood(px, x, y, c) {
+  const from = getPx(px, x, y), same = (a, b) => (a[3] === 0 && b[3] === 0) || (a[0] === b[0] && a[1] === b[1] && a[2] === b[2] && a[3] === b[3]); if (same(from, c)) return;
+  const st = [[x, y]]; while (st.length) { const [u, v] = st.pop(); if (u < 0 || v < 0 || u >= cur.w || v >= cur.h || !same(getPx(px, u, v), from)) continue; setPx(px, u, v, c); st.push([u + 1, v], [u - 1, v], [u, v + 1], [u, v - 1]); }
+}
+let last = null;
+const at = e => { const r = pad.getBoundingClientRect(); return [Math.floor((e.clientX - r.left) / r.width * cur.w), Math.floor((e.clientY - r.top) / r.height * cur.h)]; };
+pad.addEventListener("pointerdown", e => {
+  if (!cur || playing) return; e.preventDefault(); const [x, y] = at(e);
+  if (tool === "pick") { const src = mine(cur, frame) || guidePx(cur, frame); const c = src ? getPx(src, Math.max(0, Math.min(cur.w - 1, x)), Math.max(0, Math.min(cur.h - 1, y))) : null; if (c && c[3]) { setColour([c[0], c[1], c[2], 255]); setTool("pen"); } return; }
+  snapshot(); const px = target(true);
+  if (tool === "fill") { if (x >= 0 && y >= 0 && x < cur.w && y < cur.h) flood(px, x, y, colour); changed(); return; }
+  pad.setPointerCapture(e.pointerId); last = [x, y]; setPx(px, x, y, tool === "erase" ? [0, 0, 0, 0] : colour); render();
+});
+pad.addEventListener("pointermove", e => { if (!last) return; const [x, y] = at(e); if (x === last[0] && y === last[1]) return; line(target(true), last[0], last[1], x, y, tool === "erase" ? [0, 0, 0, 0] : colour); last = [x, y]; render(); });
+const lift = () => { if (last) { last = null; changed(); } };
+pad.addEventListener("pointerup", lift); pad.addEventListener("pointercancel", lift);
+
+function setTool(t) { tool = t; $$("#tools [data-tool]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tool === t)); }
+$$("#tools [data-tool]").forEach(b => b.onclick = () => setTool(b.dataset.tool));
+const SW = [["White", "#ffffff"], ["Ink", "#0e0e16"], ["Black", "#000000"], ["Grey", "#9696a5"], ["Slate", "#54586a"], ["Maroon", "#8a1c33"], ["Rose", "#ce4660"], ["Blue", "#3448a0"], ["Sky", "#6e8ce6"], ["Purple", "#683496"], ["Lilac", "#aa6edc"], ["Yellow", "#f2c94c"]];
+const hex = c => "#" + c.slice(0, 3).map(v => v.toString(16).padStart(2, "0")).join("");
+function setColour(c) { colour = c; const h = hex(c); $$("#swatches .sw").forEach(b => b.classList.toggle("on", b.dataset.c === h)); $("#custom").value = h; }
+for (const [name, h] of SW) { const b = el("button", { className: "sw", type: "button", title: name }); b.setAttribute("aria-label", name); b.dataset.c = h; b.style.background = h; b.onclick = () => { setColour([1, 3, 5].map(k => parseInt(h.substr(k, 2), 16)).concat(255)); if (tool !== "fill") setTool("pen"); }; $("#swatches").append(b); }
+$("#swatches").append(el("label", { htmlFor: "custom" }, "other ", el("input", { type: "color", id: "custom", value: "#ffffff" })));
+$("#custom").oninput = e => setColour([1, 3, 5].map(k => parseInt(e.target.value.substr(k, 2), 16)).concat(255));
+$("#undo").onclick = () => { if (!undo.length || !cur) return; drawn[cur.n].f[frame] = undo.pop(); changed(); };
+for (const id of ["galpha", "gflat", "shownow", "onion", "grid", "box"]) $("#" + id).addEventListener("input", render);
+$("#useguide").onclick = () => { const g = cur && guidePx(cur, frame); if (!g) return; snapshot(); drawn[cur.n].f[frame] = new Uint8ClampedArray(g); changed(); };
+$("#useall").onclick = () => { if (!cur || !cur.g) return; const d = drawn[cur.n] ||= { at: 0, f: {} }; for (let i = 0; i < cur.f.length; i++) if (!mine(cur, i)) d.f[i] = new Uint8ClampedArray(guidePx(cur, i)); undo.length = 0; changed(); };
+$("#copyprev").onclick = () => { if (!cur || frame === 0) return; const p = mine(cur, frame - 1); if (!p) return; snapshot(); drawn[cur.n].f[frame] = new Uint8ClampedArray(p); changed(); };
+$("#clear").onclick = () => { if (!cur || !mine(cur, frame)) return; snapshot(); drawn[cur.n].f[frame] = new Uint8ClampedArray(cur.w * cur.h * 4); changed(); };
+function stopPlay() { clearInterval(playing); playing = 0; $("#play").setAttribute("aria-pressed", "false"); $("#play").textContent = "Play"; }
+$("#play").onclick = () => { if (playing) { stopPlay(); frameStrip(); render(); return; } if (!cur || cur.f.length < 2) return; $("#play").setAttribute("aria-pressed", "true"); $("#play").textContent = "Stop"; playing = setInterval(() => { frame = (frame + 1) % cur.f.length; render(); }, 160); };
+addEventListener("keydown", e => {
+  if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); $("#undo").click(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey || !cur) return;
+  const k = e.key.toLowerCase(); if (k === "b") setTool("pen"); else if (k === "e") setTool("erase"); else if (k === "g") setTool("fill"); else if (k === "i") setTool("pick");
+  else if (k === "[" || k === "]") { frame = (frame + (k === "]" ? 1 : cur.f.length - 1)) % cur.f.length; undo.length = 0; frameStrip(); render(); }
+});
+$$(".filters [data-f]").forEach(b => b.onclick = () => { filter = b.dataset.f; $$(".filters [data-f]").forEach(x => x.classList.toggle("on", x === b)); showList(); });
+$("#q").oninput = showList;
+
+// ---- saving: this browser at once, the artifact's shared store when the page has one
+function pack(name) { const s = byName[name], d = drawn[name], frames = {}; for (const [i, px] of Object.entries(d.f)) if (!empty(px)) frames[i] = px; const e = enc(frames); return { w: s.w, h: s.h, pal: e.pal, f: e.f, at: d.at }; }
+function unpack(name, doc) {
+  const s = byName[name]; if (!s || !doc || doc.w !== s.w || doc.h !== s.h || !Array.isArray(doc.pal) || !doc.f) return null; const f = {};
+  for (const [i, b64] of Object.entries(doc.f)) if (+i < s.f.length && typeof b64 === "string") f[+i] = dec(doc.pal, b64, s.w, s.h);
+  return { at: +doc.at || 0, f };
+}
+function note(text, bad) { const n = $("#save-note"); n.textContent = text; n.classList.toggle("bad", !!bad); }
+function queueSave(name) {
+  try { localStorage.setItem(LS + name, JSON.stringify(pack(name))); } catch (e) {}
+  dirty.add(name); clearTimeout(saveTimer); saveTimer = setTimeout(flush, 900);
+  note(db ? "Saving…" : "Saved in this browser. Use the buttons above to take the drawings out.");
+}
+async function flush() {
+  if (!db || !dbReady || saving) return; saving = true;
+  try { while (dirty.size) { const name = dirty.values().next().value; dirty.delete(name); await db.doc("drawn/" + name).set(pack(name)); } note("Saved. Claude can read these drawings and put them in the game."); }
+  catch (e) { note("Saved in this browser only: the shared store refused the save. Use the buttons above to take the drawings out.", true); }
+  saving = false; if (dirty.size) flush();
+}
+function loadLocal() { try { for (let k = 0; k < localStorage.length; k++) { const key = localStorage.key(k); if (!key.startsWith(LS)) continue; const d = unpack(key.slice(LS.length), JSON.parse(localStorage.getItem(key))); if (d) drawn[key.slice(LS.length)] = d; } } catch (e) {} }
+async function connect() {
+  if (!window.claude || !claude.use) return;
+  claude.use("downloads").then(d => { downloads = d; $("#dlzip").hidden = !d; }).catch(() => {});
+  try { db = await claude.use("db"); } catch (e) { db = null; }
+  if (!db) return; const slow = setTimeout(() => note("Saved drawings from other devices can't be reached yet. Drawings still save in this browser."), 10000);
+  try {
+    const snap = await db.collection("drawn").get(); clearTimeout(slow);
+    for (const doc of snap.docs) { const d = unpack(doc.id, doc.data()); if (d && (!drawn[doc.id] || d.at > drawn[doc.id].at)) { drawn[doc.id] = d; dirty.delete(doc.id); } }
+    for (const name of Object.keys(drawn)) if (!snap.docs.some(d => d.id === name) && Object.values(drawn[name].f).some(p => !empty(p))) dirty.add(name);
+    dbReady = true; showList(); if (cur) { frameStrip(); render(); } if (dirty.size) flush(); else note("Drawings save as you go, and Claude can read them.");
+  } catch (e) { clearTimeout(slow); note("Saved drawings from other devices can't be reached. Drawings still save in this browser.", true); }
+}
+
+// ---- taking drawings out
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return b => { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = t[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }; })();
+function zip(files) {
+  const parts = [], dir = []; let off = 0; const u16 = v => [v & 255, v >> 8 & 255], u32 = v => [v & 255, v >> 8 & 255, v >> 16 & 255, v >>> 24];
+  for (const [name, bytes] of files) {
+    const nm = new TextEncoder().encode(name), crc = CRC(bytes), head = [...u16(20), 0, 0, 0, 0, 0, 0, 0x21, 0, ...u32(crc), ...u32(bytes.length), ...u32(bytes.length), ...u16(nm.length), 0, 0];
+    parts.push(new Uint8Array([0x50, 0x4b, 3, 4, ...head]), nm, bytes); dir.push(new Uint8Array([0x50, 0x4b, 1, 2, ...u16(20), ...head, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...u32(off)]), nm); off += 30 + nm.length + bytes.length;
+  }
+  const dl = dir.reduce((a, b) => a + b.length, 0); return new Blob([...parts, ...dir, new Uint8Array([0x50, 0x4b, 5, 6, 0, 0, 0, 0, ...u16(files.length), ...u16(files.length), ...u32(dl), ...u32(off), 0, 0])]);
+}
+const allMine = () => { const out = []; for (const s of TODO) for (let i = 0; i < s.f.length; i++) { const m = mine(s, i); if (m) out.push([s, i, m]); } return out; };
+$("#dlzip").onclick = async () => {
+  const mineAll = allMine(); if (!mineAll.length) { note("Nothing drawn yet."); return; } const files = [];
+  for (const [s, i, m] of mineAll) { const blob = await new Promise(r => cv(m, s.w, s.h).toBlob(r, "image/png")); files.push([`${s.n}_${i}.png`, new Uint8Array(await blob.arrayBuffer())]); }
+  try { await downloads.save({ filename: "platformered-drawn.zip", data: zip(files) }); note(`${files.length} frames saved as PNG files. Unzip them into reskin/art/drawn.`); } catch (e) { if (e && e.code !== "declined") note("The download did not go through. Copy the drawings as text instead.", true); }
+};
+$("#copyjson").onclick = async () => {
+  const out = {}; for (const name of Object.keys(drawn)) if (byName[name] && drawnCount(byName[name])) out[name] = pack(name);
+  if (!Object.keys(out).length) { note("Nothing drawn yet."); return; }
+  try { await navigator.clipboard.writeText(JSON.stringify(out)); note("Copied. Save the text as a .json file and run: python mod/reskin/drawboard.py --pull FILE.json"); } catch (e) { note("This browser would not copy. The drawings are still saved here.", true); }
+};
+
+// ---- sources view
+let srcBuilt = false;
+function sources() {
+  if (srcBuilt) return; srcBuilt = true; const tb = $("#packs tbody"), sel = $("#srcpack");
+  for (const [k, p] of Object.entries(DATA.packs)) {
+    if (!DATA.used[k]) continue;
+    const name = p.url && p.url.startsWith("https://") ? el("a", { href: p.url, textContent: p.name, rel: "noopener" }) : el("span", { textContent: p.name });
+    tb.append(el("tr", {}, el("td", {}, name), el("td", { textContent: p.by }), el("td", { textContent: p.lic }), el("td", {}, el("small", { textContent: p.file })), el("td", { className: "num", textContent: DATA.used[k] })));
+    sel.append(el("option", { value: k, textContent: p.name }));
+  }
+  sel.onchange = $("#sq").oninput = srcList; srcList();
+  for (const b of DATA.bgs) {
+    const fig = el("figure", {}, el("img", { src: "bg/" + b.n + ".png", alt: b.n + " as it is in the game", width: b.w, height: b.h, loading: "lazy" }));
+    fig.append(el("figcaption", {}, el("b", { textContent: `${b.n} · ${b.w}×${b.h}` }), b.how)); $("#bgs").append(fig);
+  }
+}
+function srcList() {
+  const want = $("#srcpack").value, q = $("#sq").value.trim().toLowerCase(), box = $("#srclist"); box.textContent = ""; const cats = new Map();
+  for (const s of DATA.sprites) { if (s.st === "PLACEHOLDER" || s.st === "STAND-IN") continue; if (want && !s.src.includes(want)) continue; if (q && !(s.n + " " + s.id).toLowerCase().includes(q)) continue; (cats.get(s.cat) || cats.set(s.cat, []).get(s.cat)).push(s); }
+  if (!cats.size) box.append(el("p", { className: "note", textContent: "No finished sprite matches." }));
+  for (const [cat, items] of cats) {
+    const d = el("details", { open: cats.size < 4 || items.length < 60 }); d.append(el("summary", {}, el("h3", { textContent: `${cat} · ${items.length} sprites`, style: "display:inline-block" })));
+    const fill = () => { if (d.dataset.done) return; d.dataset.done = 1; for (const s of items) {
+      const how = el("div", { className: "how" }); for (const k of s.src) how.append(el("span", { className: "chip", textContent: DATA.packs[k].name })); how.append(s.how);
+      d.append(el("div", { className: "srcrow" }, el("div", { className: "th" }, clipThumb(s, nowPx(s, 0), 64)), el("div", { className: "nm" }, el("b", { textContent: label(s) }), el("small", { textContent: `${s.n} · ${s.w}×${s.h}` + (s.f.length > 1 ? ` · ${s.f.length} frames` : "") })), how)); } };
+    if (d.open) fill(); d.addEventListener("toggle", () => d.open && fill()); box.append(d);
+  }
+}
+function route() { const v = location.hash === "#sources" ? "sources" : "draw"; $("#draw").hidden = v !== "draw"; $("#sources").hidden = v !== "sources"; $("#tab-draw").classList.toggle("on", v === "draw"); $("#tab-sources").classList.toggle("on", v === "sources"); if (v === "sources" && DATA) sources(); }
+addEventListener("hashchange", route);
+
+fetch("data.json").then(r => r.json()).then(d => {
+  DATA = d; for (const s of d.sprites) byName[s.n] = s; TODO = d.sprites.filter(s => s.st === "PLACEHOLDER" || s.st === "STAND-IN");
+  loadLocal(); setColour(colour); showList(); select(TODO[0]); route(); connect();
+}).catch(() => { $("#counts").textContent = "The sprite data did not load. Reload the page."; });
+</script>
+</body>
+</html>
