@@ -314,3 +314,27 @@ regions spread the comparisons more thinly. The generator, the patch and
 regions", which is the build the public page uses. The call-spanning generator
 is in the history (commit "regions span calls") for another try with a longer
 verification run.
+
+## Recorded again for page-played sound, on two levels (10 December, late)
+
+The stand-in DLLs changed again (sound requests to the page, the mixer
+parked), so the regions were recorded and verified again, this time on two
+kinds of play added together: the stress level, and a 100-second walk through
+the tutorial (right held, jumps of varying length, some running). The
+generator takes several recordings and several verification logs.
+
+5,477 blocks recorded; 10,946,979 compared paths matched over the two
+verification runs and 1 differed (the Wine routine that reads a changing
+value; its region is dropped); 5,371 blocks in 2,425 regions.
+
+Stress level, CPU per frame on the game thread, one run each: 16.1 ms at
+120-123 sprites, 14.9 at 116-119, 13.7 at 108-111, against 20.7, 18.7 and 16.4
+for the previous regions with the new DLLs (whose own hot code no longer
+matched). Tutorial walk: 7.9 ms mean, 8.9 ms in the worst second. The game's
+other two busy threads are gone since the page plays the sound.
+
+The recorder now counts every thread of the game's process, and the
+verification build can compare a chosen other thread (`pedVerifyThread`,
+`pedVerifyPick`, called from the page). That was built for the music decoder
+and the mixer and has not been needed since they stopped running; it is
+untested.

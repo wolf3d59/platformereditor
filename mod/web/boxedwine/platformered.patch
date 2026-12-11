@@ -109,10 +109,10 @@ index 229a9f3..395fc4b 100644
   *  Copyright (C) 2012-2025  The BoxedWine Team
   *
 diff --git a/source/emulation/cpu/common/cpu.h b/source/emulation/cpu/common/cpu.h
-index acace77..c9a3729 100644
+index acace77..68b941a 100644
 --- a/source/emulation/cpu/common/cpu.h
 +++ b/source/emulation/cpu/common/cpu.h
-@@ -299,6 +299,18 @@ public:
+@@ -299,6 +299,19 @@ public:
      U32 getEipAddress();
  
      DecodedOp* nextOp = nullptr;
@@ -125,6 +125,7 @@ index acace77..c9a3729 100644
 +    U32 pedTargetGeneration = 0xffffffff;
 +    DecodedOp* pedFindTarget();
 +    S32 pedChain = 0;
++    U32 pedEnters = 0;      // verification: how often this thread has entered a region (picks the busy threads)
 +    U32 pedBail = 0;        // a translated instruction took its fault path (see NEXT_DONE in pedblocks.cpp)
 +    U32 pedExitKind = 0;    // verification: the region left in a way the interpreter cannot be stopped at
 +    U32 pedEnd = 0;         // marks the end of these fields   // PlatformerEd: block hand-overs left before returning to the run loop
@@ -446,10 +447,10 @@ index 0000000..fc8bca1
 +
 diff --git a/source/emulation/cpu/normal/pedblocks.cpp b/source/emulation/cpu/normal/pedblocks.cpp
 new file mode 100644
-index 0000000..37f5976
+index 0000000..f782675
 --- /dev/null
 +++ b/source/emulation/cpu/normal/pedblocks.cpp
-@@ -0,0 +1,442 @@
+@@ -0,0 +1,466 @@
 +/*
 + * PlatformerEd: translated blocks.
 + *
@@ -541,14 +542,16 @@ index 0000000..37f5976
 +#ifdef PED_VERIFY
 +extern bool pedVerifyingNow, pedInterpNow;
 +static KThread* pedVThread;
++static KThread* pedVGame; static KProcess* pedVProcess; static int pedVRank;
 +static bool pedInVerify;
 +static U32* pedCoverage;
 +static bool pedWantVerify(CPU* cpu);
 +static void pedVerifyRegion(CPU* cpu, DecodedOp* op, OpCallback fn);
 +#define PED_RGN_ENTER(fn) \
++    cpu->pedEnters++; \
 +    if (pedInterpNow && cpu->thread == pedVThread) { [[clang::musttail]] return NormalCPU::getFunctionForOp(op)(cpu, op); } \
 +    if (!pedInVerify && cpu->thread == pedVThread && pedWantVerify(cpu)) { pedVerifyRegion(cpu, op, fn); return; }
-+#define PED_COV(i) if (pedVerifyingNow) pedCoverage[i]++;
++#define PED_COV(i) if (pedVerifyingNow && cpu->thread == pedVThread) pedCoverage[i]++;
 +// leaving the region while it is being compared: stop where the interpreter would
 +#define PED_X_CHAIN(n) do { if (pedVerifyingNow && cpu->thread == pedVThread) { cpu->pedChain--; cpu->nextOp = (n); return; } PED_CHAIN(n); } while (0)
 +#define PED_X_GO(n) do { DecodedOp* g_ = (n); if (pedVerifyingNow && cpu->thread == pedVThread) { cpu->pedExitKind = 1; cpu->nextOp = g_; return; } if (!g_) { cpu->nextOp = g_; return; } PED_GO(g_); } while (0)
@@ -686,14 +689,19 @@ index 0000000..37f5976
 +static KThread* pedThread;
 +static std::unordered_map<U32, U32>* pedCounts;
 +
++// Every thread of the game's process is counted, not only the one that draws: the music decoder and the sound mixer
++// run on threads of their own and are as busy as the game.  (Only the recording build pays for the lock.)
++static KMemory* pedRecMemory;
 +void pedHit(CPU* cpu) {
-+    if (cpu->thread == pedThread) (*pedCounts)[cpu->eip.u32]++;
++    if (cpu->memory != pedRecMemory) return;
++    std::lock_guard<std::mutex> guard(pedLock);
++    (*pedCounts)[cpu->eip.u32]++;
 +}
 +void pedRecordStart(CPU* cpu) {
 +    pedRecording = false;
 +    if (!pedCounts) pedCounts = new std::unordered_map<U32, U32>();
 +    pedCounts->clear();
-+    pedThread = cpu->thread;
++    pedThread = cpu->thread; pedRecMemory = cpu->memory;
 +    pedRecording = true;
 +}
 +
@@ -859,8 +867,25 @@ index 0000000..37f5976
 +U32 pedVerifyStart(CPU* cpu) {
 +    if (!pedStats) pedStats = new std::unordered_map<U32, PedStat>();
 +    if (!pedCoverage) pedCoverage = new U32[sizeof(pedBlocks) / sizeof(pedBlocks[0])]();
-+    pedVThread = cpu->thread;
++    pedVProcess = cpu->thread->process.get(); pedVGame = cpu->thread;
++    pedVThread = pedVRank ? nullptr : cpu->thread;      // another thread is picked later, once it has shown itself busy
 +    return 1;
++}
++// Which thread to compare.  0 (the default) is the thread that draws.  N > 0 is the Nth busiest other thread of the
++// game's process by regions entered; the page says so at start (pedVerifyThread) and, once the game has been running
++// for a while, asks for the pick (pedVerifyPick).  One thread per run: the comparison runs code twice.
++extern "C" {
++__attribute__((used, visibility("default"))) void pedVerifyThread(int rank) { pedVRank = rank; }
++__attribute__((used, visibility("default"))) int pedVerifyPick() {
++    if (!pedVProcess || !pedVRank || pedVThread) return 0;
++    std::vector<std::pair<U32, KThread*>> v;
++    pedVProcess->iterateThreads([&v](KThread* t) { if (t != pedVGame && t->cpu) v.push_back({ t->cpu->pedEnters, t }); return true; });
++    std::sort(v.begin(), v.end(), [](const std::pair<U32, KThread*>& a, const std::pair<U32, KThread*>& b) { return a.first > b.first; });
++    if ((int)v.size() < pedVRank) return 0;
++    klog_fmt("pedaot: comparing thread %d of %d others (%u region entries so far; the busiest has %u)", pedVRank, (int)v.size(), v[pedVRank - 1].first, v[0].first);
++    pedVThread = v[pedVRank - 1].second;
++    return 1;
++}
 +}
 +void pedVerifyReport(CPU* cpu) {
 +    if (!pedStats) return;
