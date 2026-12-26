@@ -338,6 +338,37 @@ void c_push_event(event_fn orig, void *self, void *other) {
     forget_if_destroyed(self);
 }
 
+/* Small heroes (one health left) can't break bricks: they only knock them.  A knocked block jumps up and its
+   alarm 0 brings it back down; a brick is such a block whose alarm 0 shatters it instead.  So a brick that a
+   small hero knocked gets the plain block's alarm 0.  Shells, bombs and the like still break it.
+   Which hero knocked it is asked per player (small_hero), though health and so size are shared today. */
+#define CELL_ALARM 0xae36b4
+#define KNOCKS 16
+#define BLOCK_ALARM0 0x629220                /* gml_Object_obj_blockparent_Alarm_0; build.py checks it */
+static int g_knocked[KNOCKS], g_knock_next;
+static int small_hero(int who) { (void)who; return *G_HEALTH <= 1.0; }
+static double alarm0(void *self) {
+    RValue r = {0, 0, 5};
+    r_get_self(self, VARID(CELL_ALARM), 0, &r);
+    return (r.kind & 0xffffff) == 0 ? r.val : -1.0;
+}
+void c_brick_event(event_fn orig, void *self, void *other) {
+    double before = alarm0(self);
+    RValue four = {4.0, 0, 0};
+    int who, id = INST_ID(self);
+    c_near_event(orig, self, other);
+    if (INST_MARKED(self) || before > 0.0 || alarm0(self) <= 0.0) return;
+    who = both_players_in(self, other) && !touching(self, 1, get_glob(self, CELL_X), get_glob(self, CELL_Y)) ? 2 : 1;
+    if (!small_hero(who)) return;
+    r_set_self(self, VARID(CELL_ALARM), 0, &four);
+    g_knocked[g_knock_next++ % KNOCKS] = id;
+}
+void c_brick_break(event_fn orig, void *self, void *other) {
+    int i, id = INST_ID(self);
+    for (i = 0; i < KNOCKS; i++) if (g_knocked[i] == id) { g_knocked[i] = 0; c_event((event_fn)BLOCK_ALARM0, self, other); return; }
+    c_event(orig, self, other);
+}
+
 /* Shared health means shared invincibility: after either player is hurt, the partner can't
    lose health for a moment (otherwise one goomba touching both costs 2 HP). */
 #define SHARED_INVULN_FRAMES 100

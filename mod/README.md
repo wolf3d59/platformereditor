@@ -8,6 +8,9 @@
 sprite is drawn squashed to 50% height, so he fits through 1-block gaps. At 2-3 health he is
 normal size; healing (checkpoint flag, mushroom, power-ups) restores full height.
 
+**Bricks.** A hero at 1 health only knocks a brick (it hops and settles); at 2-3 health he breaks it. Shells and
+bombs break bricks as before. Health, and so size, is shared by both players.
+
 **Two players.** Press **2** during a level and a green Mario appears where red Mario is.
 From then on both players respawn together. Press **1** to send Player 2 away (his Yoshi / shoe
 goes with him) and play on alone; **2** brings him back. In the menus, 1 switches two-player off.

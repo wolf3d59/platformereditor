@@ -256,7 +256,7 @@ def build(original_image, extra_patches=()):
     for name, size in [("tramp_create", 0x10), ("gen_event", 0x20), ("gen_lm", 0x20), ("gen_hurt", 0x20), ("gen_persist", 0x20),
                        ("gen_near", 0x20), ("gen_push", 0x20), ("persist", 0x10),
                        ("key_down", 0x20), ("key_pressed", 0x20), ("key_released", 0x20),
-                       ("create", 0x30), ("draw_ext", 0x50), ("draw_spr", 0x30), ("lm", 0x10)]:
+                       ("create", 0x30), ("draw_ext", 0x50), ("draw_spr", 0x30), ("lm", 0x10), ("gen_brick", 0x20), ("gen_break", 0x20)]:
         t[name] = a; a += size
     assert a <= A_NOTE
 
@@ -287,7 +287,7 @@ def build(original_image, extra_patches=()):
                                   t["tramp_create"])
     assert original_image[CREATE_FN - IMAGEBASE: CREATE_FN - IMAGEBASE + 8] == bytes.fromhex("d94424088b44240c")
     for gen, target in (("gen_event", "c_event"), ("gen_lm", "c_levelmanager_endstep"), ("gen_hurt", "c_hurt"),
-                        ("gen_persist", "c_persistent_step"), ("gen_near", "c_near_event"),
+                        ("gen_persist", "c_persistent_step"), ("gen_near", "c_near_event"), ("gen_brick", "c_brick_event"), ("gen_break", "c_brick_break"),
                         ("gen_push", "c_push_event")):
         code[t[gen]] = asm(f"""
             push dword ptr [esp + 8]
@@ -338,6 +338,9 @@ def build(original_image, extra_patches=()):
     for names, gen in ((NEAR_EVENTS, "gen_near"), (PUSH_EVENTS, "gen_push")):
         for n in names:
             special[table[n][0]] = t[gen]          # KeyError = event not in this exe
+    assert table["gml_Object_obj_blockparent_Alarm_0"][1] == 0x629220      # BLOCK_ALARM0 in twoplayer.c
+    special[table["gml_Object_obj_brick_Step_0"][0]] = t["gen_brick"]
+    special[table["gml_Object_obj_brick_Alarm_0"][0]] = t["gen_break"]
     ev = b""
     for i, slot in enumerate(event_slots):
         at = A_EVENTS + 10 * i
