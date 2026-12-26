@@ -283,8 +283,8 @@ RECIPES = [
   (r"bubble|bubble2", dict(gen="ring")), (r"rain", dict(gen="rain")), (r"snow|snifitball|superball|lotusball|lavalotusball|microgoomba|eggbits|shard\w*|skidsmoke", dict(gen="dot")),
   (r"pmeter", dict(gen="bar")),
   (r"(\d+)pts", dict(text=r"\1", font="4x6")), (r"(\d)uppts", dict(text=r"\1UP", font="4x6")),
-  (r"mariostart", dict(text="VANCE START!", font="5x7", cell=8, tint="yellow")), (r"gameover", dict(text="GAME OVER", font="5x7", cell=8, tint="maroon")),
-  (r"mariohud", dict(text="VNC", font="5x7", cell=8)), (r"coinhud", dict(text="$x", font="5x7", tint="yellow")),
+  (r"mariostart", dict(text="REAPER START!", font="5x7", cell=8, tint="yellow")), (r"gameover", dict(text="GAME OVER", font="5x7", cell=8, tint="maroon")),
+  (r"mariohud", dict(text="RPR", font="5x7", cell=8)), (r"coinhud", dict(text="$x", font="5x7", tint="yellow")),
   (r"pause|messagebox|dialogue_box|editor_messagebox|editor_tilemenu|editor_top|editor_option|box_level_\w+", dict(panel=0)),
   (r"editor_window(_top)?", dict(panel=0)), (r"button(_m|_l)?", dict(panel="frame")),
 ]
@@ -587,6 +587,9 @@ def main():
                 d = Image.open(dp).convert("RGBA")
                 if d.size == im.size: im = d; frames[i] = d; drawn += 1; status = "DRAWN"
                 else: print("ignored (wrong size, want %dx%d):" % im.size, fn)
+            elif os.path.exists(os.path.join(OUT, "art", "finish", fn)):          # finish.py's art for what the packs lack
+                d = Image.open(os.path.join(OUT, "art", "finish", fn)).convert("RGBA")
+                if d.size == im.size: im = d; frames[i] = d; status = "FINISHED"
             im.save(os.path.join(gdir, fn))
         result[s["name"]] = (frames, status); count[status] = count.get(status, 0) + 1
         sheets.setdefault(cats[s["name"]]["category"], []).append((s["name"], frames, status))

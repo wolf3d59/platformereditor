@@ -86,16 +86,23 @@ RULES = [(re.compile(r), z) for r, z in [
     (r"piranha\w*", [(.5, "maroon"), (1, "moss")]), (r"swooper\w*", [(1, "coat")]), (r"blargg_eye", [(1, "maroon")]), (r"nipper\w*", [(1, "moss")]), (r"montymole_dirt\w*", [(1, "wood")]), (r"dinotorch_sq", [(1, "moss")]),
     (r"drybones\w*", [(1, "coal")]), (r"magikoopa\w*", [(1, "blue")]), (r"bowserstatue_gold", [(1, "gold")]), (r"bobomb_parachute", [(.55, "maroon"), (1, "iron")]), (r"bulletbill\w*|\w*cannon\w*", [(1, "iron")]), (r"chain", [(1, "iron")]),
     (r"bossdoor|door\w*", None), (r"boomboom\w*", [(.36, "skin"), (.72, "maroon"), (1, "coal")]), (r"(larry|morton|wendy|iggy|roy|lemmy|ludwig)\w*", "ink"), (r"birdo\w*", [(1, "purple")]), (r"mouser\w*", [(1, "coat")]),
-    (r"bowser\w*", [(1, "purple")]), (r"(\w+_)?npc\w*|toad\w*|peach\w*|luigi\w*|yoshi\w*", [(.2, "slate"), (.4, "skin"), (.72, "coat"), (1, "coal")]), (r"house\w*|castle|incastle", [(1, "slate")]), (r"\w*cloud\w*", [(1, "slate")])]]
+    (r"bowser\w*", [(1, "purple")]), (r"\w*house\w*", [(.42, "maroon"), (1, "slate")]), (r"(\w+_)?npc\w*|toad\w*|peach\w*|luigi\w*|yoshi\w*", [(.2, "slate"), (.4, "skin"), (.72, "coat"), (1, "coal")]), (r"house\w*|castle|incastle", [(1, "slate")]), (r"\w*cloud\w*", [(1, "slate")])]]
 INKMAT = {WH: "slate", LIT["maroon"]: "maroon", LIT["blue"]: "blue", LIT["purple"]: "purple", COL["yellow"]: "gold", GR: "iron"}
 
 def finished(name, i, n, W, H):
     s = name[4:]
     for rx, f in HAND.items():
-        if re.fullmatch(rx, s): return f(s, i, n, W, H)
+        if re.fullmatch(rx, s):
+            im = f(s, i, n, W, H)
+            if im is not None: return im
     im = guides.guide(name, i, n, W, H)
     if im is None: return None
+    if s == "toadhouse":                                   # roof lines that ran past the roof
+        p = im.load(); [p.__setitem__((x, y), (0, 0, 0, 0)) for y in range(1, H - 1) for x in range(W) if p[x, y] == GR and not p[x, y - 1][3] and not p[x, y + 1][3]]
     z = next((z for r, z in RULES if r.fullmatch(s)), "ink")
+    if WHITEN.fullmatch(s):
+        if z == "ink": cols = sorted(((c, k) for c, k in (im.getcolors(4096) or []) if k in INKMAT), reverse=True, key=lambda t: t[0]); z = [(1, INKMAT[cols[0][1]] if cols else "slate")]
+        im = recolour(im, {k: WH for k in (LIT["maroon"], LIT["blue"], LIT["purple"], GR)}); im = recolour(im, {COL["yellow"]: WH}) if s.startswith(("ludwig",)) else im
     if z is None: return im
     if z == "ink":
         cols = sorted(((c, k) for c, k in (im.getcolors(4096) or []) if k in INKMAT), reverse=True, key=lambda t: t[0]); z = [(1, INKMAT[cols[0][1]] if cols else "slate")]
@@ -107,9 +114,11 @@ def main():
     os.makedirs(OUT, exist_ok=True); done = []; missing = []
     for f in os.listdir(OUT): os.remove(os.path.join(OUT, f))
     for r in rows:
-        if st[r["sprite"]] not in ("PLACEHOLDER", "STAND-IN", "FINISHED"): continue
+        if st[r["sprite"]] not in ("PLACEHOLDER", "STAND-IN", "FINISHED") and not REDRAW.fullmatch(r["sprite"][4:]): continue
         W, H, n = int(r["w"]), int(r["h"]), int(r["frames"]); fr = [finished(r["sprite"], i, n, W, H) for i in range(n)]
-        if fr[0] is None: missing.append(r["sprite"]); continue
+        if fr[0] is None:
+            if st[r["sprite"]] in ("PLACEHOLDER", "STAND-IN"): missing.append(r["sprite"])
+            continue
         for i, f in enumerate(fr): assert f.size == (W, H); f.save(os.path.join(OUT, f"{r['sprite']}_{i}.png"))
         done.append((r["sprite"], fr))
     Wd = 480; x = y = 2; rowh = 0; pos = []
