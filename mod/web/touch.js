@@ -52,7 +52,7 @@
   const root = document.createElement('div'); root.id = 'touch';
   root.innerHTML = '<div id="tstick"><div id="tring"><div id="tknob"></div></div></div>' +
     '<div id="tbtns"><div class="tb" id="trun">RUN</div><div class="tb" id="tjump">JUMP</div></div>' +
-    '<div id="tbar"><button data-b="start">PAUSE</button><button id="tfull">FULL</button><button id="thide">HIDE PAD</button></div>';
+    '<div id="tbar"><button data-b="start">START</button><button id="tselect">SELECT</button><button id="tfull">FULL</button><button id="thide">HIDE PAD</button></div>';
   document.body.appendChild(root);
   const $ = id => document.getElementById(id), stick = $('tstick'), ring = $('tring'), knob = $('tknob'), btns = $('tbtns');
 
@@ -104,7 +104,8 @@
 
   // ---------------------------------------------------------------- the small buttons
   const start = root.querySelector('[data-b="start"]');
-  start.addEventListener('pointerdown', ev => { T.on = true; barBits = START; out(); start.classList.add('on'); setTimeout(() => { barBits = 0; out(); start.classList.remove('on'); }, 120); ev.preventDefault(); });
+  start.addEventListener('pointerdown', ev => { T.on = true; barBits = START; out(); start.classList.add('on'); setTimeout(() => { barBits = 0; out(); start.classList.remove('on'); }, 140); ev.preventDefault(); });
+  $('tselect').addEventListener('click', () => { if (window.pedPlay) window.pedPlay.show(true); });      // the level picker (autoplay.js)
   $('thide').addEventListener('click', () => { const off = document.body.classList.toggle('padoff'); $('thide').textContent = off ? 'SHOW PAD' : 'HIDE PAD'; stickBits = btnBits = 0; fingers.clear(); out(); });
   const full = $('tfull'), de = document.documentElement;
   if (!de.requestFullscreen) full.style.display = 'none';

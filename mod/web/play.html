@@ -34,8 +34,9 @@
 <div id="dropzone"><div id="stage">
   <canvas id="canvas" oncontextmenu="event.preventDefault()" tabindex="0"></canvas>
 </div></div>
+<div id="quick"></div>
 <p id="help">Click the picture first. Player 1: arrow keys, <kbd>X</kbd> jump, <kbd>Z</kbd> run, <kbd>Enter</kbd> start.
-Player 2 joins with <kbd>2</kbd>: <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, <kbd>G</kbd> jump, <kbd>F</kbd> run.<br>
+Player 2 joins with <kbd>2</kbd> and leaves with <kbd>1</kbd> (the screen waits for both players, so press <kbd>1</kbd> if you are alone): <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, <kbd>G</kbd> jump, <kbd>F</kbd> run.<br>
 This is the Windows game running in an emulator in your browser, so it starts slowly and may run slower than the download.
 Emulator: <a href="https://github.com/danoon2/Boxedwine">Boxedwine</a> (GPL v2), with
 <a href="https://github.com/wolf3d59/platformereditor/tree/web-build/mod/web">our changes</a>.</p>
@@ -62,7 +63,9 @@ to play with that game's pictures, sounds and music. The file stays in your brow
 </div>
 <script>
   // what to run, unless the address already says
-  if (!location.search) history.replaceState(null, '', location.pathname + '?app=ped&p=ped.exe&resolution=384x256&sound=false');
+  // (the page's own words, ?play= and ?level=, are kept for autoplay.js; the shell reads the rest)
+  window.pedQuery = new URLSearchParams(location.search);
+  if (!pedQuery.has('app')) { const a = new URLSearchParams('app=ped&p=ped.exe&resolution=384x256&sound=false'); for (const [k, v] of pedQuery) a.append(k, v); history.replaceState(null, '', location.pathname + '?' + a + location.hash); }
   // fit the picture: the largest whole multiple of 384x216 that the window has room for
   function fit() {
     // (on a touch screen the picture takes the whole window, in whole screen pixels where that costs little size)
@@ -120,6 +123,7 @@ to play with that game's pictures, sounds and music. The file stays in your brow
 </script>
 <script src="levels.js"></script>
 <script src="touch.js"></script>
+<script src="autoplay.js"></script>
 <script>
   // Say what is happening while the picture is still black.  After the downloads the emulator starts Windows and the
   // game decodes all of its sounds before it draws anything, which takes about a minute; the emulator's own status
