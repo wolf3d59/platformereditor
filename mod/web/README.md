@@ -169,10 +169,22 @@ listed in the page and in the game's menu after the restart, exported
 byte-identical, zip accepted by `unzip -t`, removed, and brought back from the
 zip.
 
+## Direct links to a level (`play.html`, `autoplay.js`)
+
+- `?play=2`: MIDNIGHT ROUNDS with both players there from the start. `?play=1`: the same with one.
+- `?level=MOON_GARDEN` (any level in `Level/`, `_` for a space), with `&play=2` for two players.
+- On a touch screen a link always starts with one player.
+
+`play.html` turns these into the game's own arguments, `PlatformerEd.exe --level NAME --players N`
+(`want_level` in `mod/twoplayer.c`), which wait for the opening credits, then open the level through the menu's
+own code. "Choose a level" under the game and SELECT on the touch controls change the level in a running game by
+working its menus. Checked in headless Chromium, desktop and phone-sized: about 46 s from the click to the
+level, nearly all of it Windows and the game starting.
+
 ## Thumb controls on a touch screen (`touch.js`)
 
 On a phone or tablet the page shows a thumb stick (lower left), JUMP and RUN (lower right) and
-PAUSE / FULL / HIDE PAD. They are a gamepad as far as the game can tell: `touch.js` keeps
+START (Enter: title, pause) / SELECT (the level picker) / FULL / HIDE PAD. They are a gamepad as far as the game can tell: `touch.js` keeps
 `window.pedTouch = { on, bits }` and `pedgl.js` writes those XInput bits into gamepad 1 of the page
 `xinput1_3.dll` reads, beside a real pad if there is one. Nothing is typed at the emulator.
 
