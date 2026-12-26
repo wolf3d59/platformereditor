@@ -15,6 +15,7 @@ copy of *Mario Editor v1.4* (see below).
 |---|---|
 | `PlatformerEd.exe` | The game, with this project's art and sound only |
 | `nsfs.dll`, `D3DX9_43.dll`, `D3DCompiler_43.dll`, `Options.ini`, `Level/TUTORIAL.json` | What the game needs beside it, as the original distribution had them |
+| `Level/THE LONG NIGHT.json` | The adventure: 32 connected levels for one or two players |
 | `mod/` | The code changes (small hero at one health, two players, gamepads): `mod/README.md` |
 | `mod/reskin/` | The art and sound pipeline that builds `PlatformerEd.exe` |
 | `reskin/` | Generated art, music sources (`.mml`), rendered sound, inventories and previews |
