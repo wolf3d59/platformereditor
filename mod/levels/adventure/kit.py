@@ -80,7 +80,7 @@ class Section:
                     s.pipe(x, y)
                     if c == "v": s.obj[x, y - 1] = "PIRANHA PLANT"
                     if c == "U": s.mark[x, y] = "WARP TOP"; s.mark[x, s.gy] = "WARP MARKER"; s.mod[x, s.gy] = f"TEXT:{s.name}A,{s.name} ROOM"; s.subpipe = (x, y)
-                    if c == "R": s.mod[x - 1, s.gy] = f"DESTINATION:{s.name}B"; s.mark[x + 1, s.gy] = "UP"
+                    if c == "R": s.mod[x, s.gy] = f"DESTINATION:{s.name}B"; s.mark[x + 2, s.gy] = "UP"      # he comes up over the middle of the pipe; UP has to be two cells right of him
                 elif c in BLOCKS and c not in s.also: s.put(x, y, BLOCKS[c][0], BLOCKS[c][1])
                 else:
                     o = s.also.get(c) or THINGS.get(c); assert o, f"{s.name}: no meaning for '{c}'"
