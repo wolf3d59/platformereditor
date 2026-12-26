@@ -75,6 +75,7 @@ def build_skin_code(va, oep, iat, ranges, form_off, form_len, payload_off):
         f.write("SECTIONS { . = 0x%x; .text : { *(.text*) } .rodata : { *(.rodata*) } .data : { *(.data*) }"
                 " .bss : { *(.bss*) *(COMMON) } /DISCARD/ : { *(.comment) *(.note*) *(.eh_frame*) } }\n" % (va + 0x10))
     need = ["GetCommandLineW", "CreateFileW", "ReadFile", "WriteFile", "CloseHandle", "GetModuleFileNameW", "GetModuleHandleW", "GetProcAddress"]
+    assert iat["GetCommandLineW"] == 0x9dd22c      # CMDLINE_IAT in twoplayer.c
     defs = ["-DA_%s=0x%x" % (n, iat[n]) for n in need] + ["-DPAYLOAD_OFF=0x%x" % payload_off, "-DPAYLOAD_LEN=%d" % U.C_LEN,
             "-DIMAGE_LEN=%d" % U.U_LEN, "-DIMAGE_VA=0x%x" % (U.IMAGEBASE + 0x1000), "-DFORM_OFF=0x%x" % form_off, "-DFORM_LEN=%d" % (form_len - 8)]
     objs = []

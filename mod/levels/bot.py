@@ -11,10 +11,10 @@ D = ":77"; ENV = dict(os.environ, DISPLAY=D, WINEPREFIX=os.path.expanduser("~/.c
     WINEDLLOVERRIDES="d3d9,d3dx9_43,gdiplus,xinput1_3,dinput8=n;winemenubuilder.exe=d;mscoree=;mshtml=")
 def x(*a): subprocess.run(["xdotool", *map(str, a)], env=ENV, stderr=subprocess.DEVNULL)
 class Game:
-    def __init__(s, folder):
+    def __init__(s, folder, *args):
         if subprocess.run(["pgrep", "-f", "Xvfb " + D], stdout=subprocess.DEVNULL).returncode: subprocess.Popen(["Xvfb", D, "-screen", "0", "1200x720x24"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
         s.log = open(os.path.join(folder, "bot.log"), "w"); s.folder = folder; s.down = set()
-        s.p = subprocess.Popen(["wine", "ped.exe"], cwd=folder, env=ENV, stdout=s.log, stderr=s.log); s.pid = None
+        s.p = subprocess.Popen(["wine", "ped.exe", *args], cwd=folder, env=ENV, stdout=s.log, stderr=s.log); s.pid = None
     def wait(s):
         for _ in range(120):
             time.sleep(1)

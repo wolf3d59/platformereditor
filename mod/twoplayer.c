@@ -652,10 +652,79 @@ static void xpad_read(int dev, u8 *now) {
     now[B_START] = xpad_btn(dev, GP_START);
 }
 
+/* ------------------------------------------------------------------ straight to a level
+   PlatformerEd.exe --level "MIDNIGHT ROUNDS" [--players 2]      (also --level=MIDNIGHT_ROUNDS --players=2)
+   The menu has one object per level: slot 0xad holds its name, slot 0xb3 "PLAY" or "EDIT", and its user event
+   0 loads the level and changes to the right room.  So: from the title go to the menu's room, find the level's object
+   when it is drawn, and run that event as a click on "play" would.  A name the menu doesn't list just leaves
+   the menu open.  (Not from the opening credits: their timers belong to obj_persistent, go on in the level and
+   throw the hero a screen to the right when they run out.) */
+typedef const unsigned short *(__attribute__((stdcall)) *cmdline_fn)(void);
+#define CMDLINE_IAT    0x9dd22c              /* KERNEL32!GetCommandLineW; pack.py checks it */
+#define GET_COMMAND_LINE_W (*(cmdline_fn volatile *)CMDLINE_IAT)
+static RValue *(*const r_call)(void *, void *, RValue *, int, int, RValue **) = (void *)0x787870;
+#define CELL_ROOM_GOTO 0xae3e10
+#define OBJ_TITLESCREEN 504
+#define ROOM_MAINMENU  2
+#define MENU_NAME      0xad
+#define MENU_ACTION    0xb3
+#define MENU_LOAD      0x6f7d90                /* gml_Object_obj_mainmenu_level_Other_10; build.py checks it */
+static char g_want[32];
+static int g_want_state, g_want_players, g_want_wait;      /* state: 0 not looked yet, 1 wanted, 2 nothing (more) to do, 3 Player 2 is to join */
+static void *g_want_row;
+static int option(const unsigned short *c, const char *name, char *out, int n) {
+    for (; *c; c++) {
+        int k = 0, m = 0, quote = 0;
+        while (name[k] && c[k] == (unsigned char)name[k]) k++;
+        if (name[k] || (c[k] != ' ' && c[k] != '=')) continue;
+        for (c += k + 1; *c == ' '; c++) { }
+        if (*c == '"') { quote = 1; c++; }
+        for (; *c && *c != (quote ? '"' : ' ') && m < n - 1; c++) out[m++] = *c == '_' ? ' ' : *c >= 'a' && *c <= 'z' ? (char)(*c - 32) : (char)*c;
+        out[m] = 0;
+        return m;
+    }
+    return 0;
+}
+void c_menu_row_draw(event_fn orig, void *self, void *other) {
+    RValue *v;
+    const char *s;
+    int k = 0;
+    c_event(orig, self, other);
+    if (g_want_state != 1 || g_want_row || !(v = var_ref(self, MENU_NAME)) || (v->kind & 0xffffff) != 1) return;
+    s = **(const char ***)&v->val;
+    while (g_want[k] && s[k] == g_want[k]) k++;
+    if (!g_want[k] && !s[k]) g_want_row = self;
+}
+static void want_level(void *self, void *other, int in_level) {
+    static struct { const char *s; int refs, size; } play = {"PLAY", 1000000, 4};
+    if (g_want_state == 0) {
+        char p[4] = "";
+        const unsigned short *c = GET_COMMAND_LINE_W();
+        g_want_state = option(c, "--level", g_want, sizeof g_want) ? 1 : 2;
+        g_want_players = option(c, "--players", p, sizeof p) && p[0] == '2' ? 2 : 1;
+    }
+    if (g_want_state == 3 && in_level) { g_join_request = 1; g_want_state = 2; }      /* try_join waits for Player 1 */
+    if (g_want_state != 1) return;
+    if (in_level) { g_want_state = 2; return; }
+    if (g_want_row) {
+        void *row = g_want_row;
+        RValue *a = var_ref(row, MENU_ACTION);
+        g_want_state = g_want_players == 2 ? 3 : 2;
+        *(void **)&a->val = &play;
+        a->kind = 1;
+        c_event((event_fn)MENU_LOAD, row, row);
+    } else if (r_exists(0, 0, OBJ_TITLESCREEN) && g_want_wait-- <= 0) {
+        RValue ret = {0, 0, 5}, room = {ROOM_MAINMENU, 0, 0}, *arg = &room;
+        g_want_wait = 90;                                      /* (the room changes at the end of this step; don't ask twice) */
+        r_call(self, other, &ret, 1, VARID(CELL_ROOM_GOTO), &arg);
+    }
+}
+
 void c_persistent_step(event_fn orig, void *self, void *other) {
     RValue *gp = var_ref(self, VAR_GAMEPAD);
     int in_level = r_exists(0, 0, OBJ_LEVELMANAGER);
     u8 now[NB];
+    want_level(self, other, in_level);
     if (!alive(g_p1)) g_p1_ptr = 0;
     if (!alive(g_p2)) g_p2_ptr = 0;
     if (!in_level && KEY_PRESSED[KEY_1] && !KEY_DOWN[KEY_ALT]) g_twoplayer = 0;   /* menus: back to 1P */
@@ -747,7 +816,7 @@ static void p2_leave(void *self) {
         if (g_owned_id[k] >= 100000 && g_owned_by[k] == 2 && alive(g_owned_id[k])) destroy_id(self, g_owned_id[k]);
     if (alive(g_p2)) destroy_id(self, g_p2);
     for (k = 0; k < OWNED_MAX; k++) if (g_owned_by[k] == 2) g_owned_by[k] = 0;
-    g_twoplayer = 0;
+    g_twoplayer = 0; g_join_request = 0;
     g_p2 = -1; g_p2_ptr = 0; g_p2_live = 0; g_ghost = -1;
     reset_p2_globals();
     release_all(1);
@@ -755,10 +824,10 @@ static void p2_leave(void *self) {
 }
 static void try_join(void) {
     double x, y;
-    int req = g_join_request;
+    if (KEY_PRESSED[KEY_2] && !KEY_DOWN[KEY_ALT]) g_join_request = 1;
+    if (alive(g_p2)) g_join_request = 0;
+    if (!g_join_request || !alive(g_p1)) return;               /* (asked for while there is no Player 1: it waits) */
     g_join_request = 0;
-    if (!req && (!KEY_PRESSED[KEY_2] || KEY_DOWN[KEY_ALT])) return;
-    if (!alive(g_p1) || alive(g_p2)) return;
     x = get_inst(g_p1, CELL_X); y = get_inst(g_p1, CELL_Y);
     g_twoplayer = 1;
     g_p2 = spawn_p2((float)x, (float)y);
