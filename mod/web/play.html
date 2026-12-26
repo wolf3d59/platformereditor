@@ -22,6 +22,12 @@
   #levels .level { display: inline-block; margin: 0 8px 2px 0; white-space: nowrap; }
   #levels .del { color: #b0444f; text-decoration: none; }
   .hidden { display: none; }
+  #skinbox > div { box-sizing: border-box; max-width: 46em; margin: 14px auto; background: #14162a; border: 1px solid #44476a; border-radius: 14px; padding: 12px 18px; text-align: left; }
+  #skinbox h2 { font-size: 16px; margin: 0 0 6px; } #skinbox ol { margin: 6px 0; padding-left: 22px; } #skinbox li { margin: 8px 0; } #skinbox .x { display: none; float: right; }
+  #skinbox .pick { display: inline-block; font: bold 13px sans-serif; padding: 7px 12px; border-radius: 9px; border: 1px solid #55598a; background: #262a4c; color: #eceefc; cursor: pointer; }
+  /* opened from the button (and on a touch screen, where the picture takes the whole window) it is a sheet over the game */
+  body.touch #skinbox { display: none; } #skinbox.open, body.touch #skinbox.open { display: flex; position: fixed; inset: 0; z-index: 41; background: rgba(8,9,18,.86); align-items: center; justify-content: center; }
+  #skinbox.open > div { max-height: 92vh; overflow: auto; width: min(560px, 94vw); } #skinbox.open .x { display: inline-block; }
 </style>
 </head>
 <body>
@@ -40,10 +46,16 @@ Player 2 joins with <kbd>2</kbd> and leaves with <kbd>1</kbd> (the screen waits 
 This is the Windows game running in an emulator in your browser, so it starts slowly and may run slower than the download.
 Emulator: <a href="https://github.com/danoon2/Boxedwine">Boxedwine</a> (GPL v2), with
 <a href="https://github.com/wolf3d59/platformereditor/tree/web-build/mod/web">our changes</a>.</p>
-<p id="own">This page ships with its own art and sound only. If you have <i>Mario Editor v1.4</i>, drop its
-<code>Mario Editor.exe</code> on this page (or <label style="text-decoration: underline; cursor: pointer">choose it<input id="ownfile" type="file" accept=".exe" class="hidden"></label>)
-to play with that game's pictures, sounds and music. The file stays in your browser.
-<span id="ownstate"></span></p>
+<div id="skinbox"><div id="own">
+<button class="x" id="ownclose">Close</button>
+<h2>Original look and music</h2>
+<p>This page has its own art and sound. You can play with the pictures, sounds and music of <i>Mario Editor v1.4</i> instead, the free game this one grew out of:</p>
+<ol>
+<li>Download <b>v1.4</b> from <a href="https://hellofangaming.itch.io/mario-editor" target="_blank" rel="noopener">hellofangaming.itch.io/mario-editor</a>.</li>
+<li>Drop the downloaded <b>.zip</b> anywhere on this page, or <label class="pick">choose it here<input id="ownfile" type="file" accept=".zip,.exe,application/zip" class="hidden"></label>. No need to unpack it.</li>
+</ol>
+<p>The game then starts again with the new look. The file stays in your browser, and you can go back at any time.</p>
+<p id="ownstate"></p></div></div>
 <div id="levels"><b>Your levels</b> (kept in this browser only): <span id="levellist">...</span><br>
 <a href="#" id="levelsall">Export all as .zip</a> · <label style="text-decoration: underline; cursor: pointer">Import levels<input id="levelfiles" type="file" accept=".json,.zip" multiple class="hidden"></label>
 (.json files or a .zip of them; you can also drop them on the page; the game starts again). Click a level's name to download it.
@@ -70,7 +82,7 @@ to play with that game's pictures, sounds and music. The file stays in your brow
   // A phone gets one player whatever the link says: one touch screen has room for one pair of thumbs.
   window.pedLevel = (() => {
     const play = pedQuery.get('play'), name = (pedQuery.get('level') || '').toUpperCase().replace(/[_+]/g, ' ').replace(/[^A-Z0-9 .'-]/g, '').trim().slice(0, 31);
-    return play === '1' || play === '2' || name ? { name: name || 'MIDNIGHT ROUNDS', players: play === '2' && !matchMedia('(pointer: coarse)').matches ? 2 : 1 } : null;
+    return play === '1' || play === '2' || name ? { name: name || 'THE LONG NIGHT', players: play === '2' && !matchMedia('(pointer: coarse)').matches ? 2 : 1 } : null;
   })();
   // fit the picture: the largest whole multiple of 384x216 that the window has room for
   function fit() {
@@ -109,9 +121,16 @@ to play with that game's pictures, sounds and music. The file stays in your brow
       state.innerHTML = '<br>Using the look of your own copy. <a href="#" id="ownoff">Back to the built-in look</a>';
       document.getElementById('ownoff').onclick = e => { e.preventDefault(); localStorage.removeItem(FLAG); try { FS.unlink(Config.d_drive + '/' + NAME); } catch (x) {} window.pedOwn.clear().catch(() => {}).then(() => FS.syncfs(false, () => location.reload())); };
     }
-    async function take(file) {
-      if (!file || !/\.exe$/i.test(file.name)) return;
-      const bytes = new Uint8Array(await file.arrayBuffer());
+    const box = document.getElementById('skinbox'), open = on => box.classList.toggle('open', on);
+    window.pedSkin = open; document.getElementById('ownclose').onclick = () => open(false); box.addEventListener('click', e => { if (e.target === box) open(false); });
+    async function take(file) {                    // the exe, or the .zip it is downloaded in
+      if (!file || !/\.(exe|zip)$/i.test(file.name)) return;
+      let bytes = new Uint8Array(await file.arrayBuffer());
+      if (/\.zip$/i.test(file.name)) {
+        state.textContent = ' Unpacking...';
+        try { const all = (await window.pedLevels.unzip(bytes)).filter(x => /\.exe$/i.test(x.name)).sort((p, q) => q.data.length - p.data.length); if (!all.length) throw new Error('there is no .exe in it'); bytes = all[0].data; }
+        catch (x) { state.textContent = ' Could not use that zip: ' + x.message + '.'; return; }
+      }
       if (bytes[0] !== 0x4d || bytes[1] !== 0x5a || bytes.length < 5e6 || bytes.length > 4e7) { state.textContent = ' That does not look like the game\'s exe.'; return; }
       // its sounds are played by this page, so they are read out of the file now and kept beside it (ownsound.js)
       state.textContent = ' Reading its sounds...'; await new Promise(r => setTimeout(r, 30));
@@ -122,6 +141,7 @@ to play with that game's pictures, sounds and music. The file stays in your brow
       state.textContent = ' Saving...';
       FS.syncfs(false, err => { if (err) { state.textContent = ' Could not keep the file: ' + err; return; } localStorage.setItem(FLAG, '1'); location.reload(); });
     }
+    window.pedTakeOwn = f => { open(true); return take(f); };
     document.getElementById('ownfile').addEventListener('change', e => take(e.target.files[0]));
     addEventListener('dragover', e => e.preventDefault(), true);
     addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f && /\.exe$/i.test(f.name)) { e.preventDefault(); e.stopPropagation(); take(f); } }, true);

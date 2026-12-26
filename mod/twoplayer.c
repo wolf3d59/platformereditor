@@ -653,7 +653,7 @@ static void xpad_read(int dev, u8 *now) {
 }
 
 /* ------------------------------------------------------------------ straight to a level
-   PlatformerEd.exe --level "MIDNIGHT ROUNDS" [--players 2]      (also --level=MIDNIGHT_ROUNDS --players=2)
+   PlatformerEd.exe --level "THE LONG NIGHT" [--players 2]       (also --level=THE_LONG_NIGHT --players=2)
    The menu has one object per level: slot 0xad holds its name, slot 0xb3 "PLAY" or "EDIT", and its user event
    0 loads the level and changes to the right room.  So: from the title go to the menu's room, find the level's object
    when it is drawn, and run that event as a click on "play" would.  A name the menu doesn't list just leaves

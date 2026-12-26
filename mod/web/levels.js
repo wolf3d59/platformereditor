@@ -79,6 +79,7 @@
     let found = [];
     for (const f of files) {
       const b = new Uint8Array(await f.arrayBuffer());
+      if (/\.zip$/i.test(f.name) && window.pedTakeOwn) { try { if ((await unzip(b)).some(x => /\.exe$/i.test(x.name))) return window.pedTakeOwn(f); } catch (e) {} }      // the original game's download: its look (play.html)
       if (/\.zip$/i.test(f.name)) { try { found = found.concat((await unzip(b)).filter(x => /\.json$/i.test(x.name))); } catch (e) { say('Could not read ' + f.name + ': ' + e.message); return; } }
       else if (/\.json$/i.test(f.name)) found.push({ name: f.name, data: b });
     }

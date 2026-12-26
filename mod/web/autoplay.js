@@ -1,4 +1,4 @@
-// autoplay.js - the level picker: SELECT on the touch controls, "Choose a level" under the game.
+// autoplay.js - the level picker: SELECT on the touch controls, "Start again" under the game.
 //
 // The first level comes from the address (?play=1, ?play=2, ?level=NAME) and is given to the game as an argument
 // (play.html).  A change of level in a running game works the game's menus as a player would, because a restart
@@ -7,7 +7,7 @@
 // page to play (pedgl.js, "sounds"): the title's and the menu's tune, or a level's.
 (function () {
   'use strict';
-  const LEVELS = [['MIDNIGHT ROUNDS', 'Rooftops, and an evening shift'], ['TWO ROADS DOWN', 'A crypt with a high road and a low road'], ['MOON GARDEN', 'Rabbits. So many rabbits'], ['TUTORIAL', 'How the level editor works']];
+  const LEVELS = [['THE LONG NIGHT', 'From 1-1 to the last castle, one long road'], ['TUTORIAL', 'How the level editor works']];
   const touch = () => document.body.classList.contains('touch') || matchMedia('(pointer: coarse)').matches;
   const wait = ms => new Promise(r => setTimeout(r, ms)), canvas = () => document.getElementById('canvas'), status = document.getElementById('status');
   function key(type, code, name, num) { const e = new KeyboardEvent(type, { code, key: name, bubbles: true, cancelable: true }); for (const k of ['keyCode', 'which']) Object.defineProperty(e, k, { get: () => num }); canvas().dispatchEvent(e); }
@@ -64,10 +64,11 @@
   #quick { margin: 10px auto; } #quick button { margin: 0 4px 4px 0; } body.touch #quick { display: none; }`;
   document.head.appendChild(css);
   const box = document.createElement('div'); box.id = 'picker'; box.hidden = true;
-  box.innerHTML = '<div><div class="top"><h2>Choose a level</h2><button class="x">Close</button></div>' + LEVELS.map(([n, d], i) => `<div class="lv"><span><b>${n}</b><small>${d}</small></span><button data-i="${i}" data-p="1">1 player</button><button data-i="${i}" data-p="2">2 players</button></div>`).join('') + '</div>';
+  box.innerHTML = '<div><div class="top"><h2>Play</h2><button class="x">Close</button></div>' + LEVELS.map(([n, d], i) => `<div class="lv"><span><b>${n}</b><small>${d}</small></span><button data-i="${i}" data-p="1">1 player</button><button data-i="${i}" data-p="2">2 players</button></div>`).join('') + '<div class="lv"><span><b>Original look and music</b><small>Use the pictures and sounds of Mario Editor v1.4</small></span><button id="toskin">How</button></div></div>';
   document.body.appendChild(box);
   const show = on => { box.hidden = !on; if (on) for (const b of box.querySelectorAll('[data-p]')) { if (touch()) { b.style.display = b.dataset.p === '2' ? 'none' : ''; b.textContent = 'Play'; } } };
   box.addEventListener('click', e => { if (e.target === box || e.target.classList.contains('x')) return show(false); const b = e.target.closest('[data-p]'); if (b && !busy) { show(false); go(LEVELS[b.dataset.i][0], +b.dataset.p); canvas().focus(); } });
-  const quick = document.getElementById('quick'); if (quick) { quick.innerHTML = '<button id="pick">Choose a level</button>'; quick.querySelector('#pick').onclick = () => show(true); }
+  box.querySelector('#toskin').onclick = () => { show(false); window.pedSkin(true); };
+  const quick = document.getElementById('quick'); if (quick) { quick.innerHTML = '<button id="pick">Start again</button> <button id="skin">Original look and music</button>'; quick.querySelector('#skin').onclick = () => window.pedSkin(true); quick.querySelector('#pick').onclick = () => show(true); }
   window.pedPlay = { go, tune, show, levels: LEVELS.map(l => l[0]) };
 })();

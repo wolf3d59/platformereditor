@@ -23,7 +23,7 @@ def put(name, data):        # fixed dates: the same input gives the same zip, so
     z.writestr(zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0)), data, zipfile.ZIP_DEFLATED, 9)
 put("ped.exe", open(os.path.join(root, "PlatformerEd.exe"), "rb").read())
 for f in ("d3d9.dll", "d3dx9_43.dll", "gdiplus.dll", "xinput1_3.dll", "dinput8.dll", "dsound.dll", "nsfs.dll", "Options.ini"): put(f, open(os.path.join(app, f), "rb").read())
-for lv in ("TUTORIAL", "MIDNIGHT ROUNDS", "TWO ROADS DOWN", "MOON GARDEN"): put("Level/%s.json" % lv, open(os.path.join(root, "Level", lv + ".json"), "rb").read())
+for lv in ("TUTORIAL", "THE LONG NIGHT"): put("Level/%s.json" % lv, open(os.path.join(root, "Level", lv + ".json"), "rb").read())
 put("pedtest.txt", b"0\n"); put("pedweb.txt", b"a web page draws for this copy\n")
 z.close(); print(dst, os.path.getsize(dst), "bytes")
 P

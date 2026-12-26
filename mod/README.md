@@ -115,4 +115,5 @@ python mod/build.py "Mario Editor.orig.exe" PlatformerEd.exe --audio reskin/audi
   mask checks, the HQ2X shader source) and then starts the game.
 - `twoplayer.c` is the runtime logic (compiled freestanding with clang, linked at a fixed address).
 - `swap_ps.hlsl` / `swap_vs.hlsl` are the HLSL9 sources written into the HQ2X shader slot.
+- `levels/adventure/` builds THE LONG NIGHT, the level the web page opens; `levels/bot.py` drives the game for tests.
 - `test_levels/` are the levels used for testing; copy them into `Level/` to play them.

@@ -7,13 +7,13 @@ from the game's memory and the level map ahead of him.  Tells whether a level ca
 import ctypes, json, os, re, struct, subprocess, sys, time
 import numpy as np
 LIBC = ctypes.CDLL(None, use_errno=True); LIBC.prctl(36, 1, 0, 0, 0)       # keep Wine's processes our descendants, so their memory may be read
-D = ":77"; ENV = dict(os.environ, DISPLAY=D, WINEPREFIX=os.path.expanduser("~/.cache/pedtest-wine"), WINEDEBUG="-all",
+D = os.environ.get("PED_DISPLAY", ":77"); ENV = dict(os.environ, DISPLAY=D, WINEPREFIX=os.path.expanduser("~/.cache/pedtest-wine" + (D[1:] if D != ":77" else "")), WINEDEBUG="-all",
     WINEDLLOVERRIDES="d3d9,d3dx9_43,gdiplus,xinput1_3,dinput8=n;winemenubuilder.exe=d;mscoree=;mshtml=")
 def x(*a): subprocess.run(["xdotool", *map(str, a)], env=ENV, stderr=subprocess.DEVNULL)
 class Game:
     def __init__(s, folder, *args):
         if subprocess.run(["pgrep", "-f", "Xvfb " + D], stdout=subprocess.DEVNULL).returncode: subprocess.Popen(["Xvfb", D, "-screen", "0", "1200x720x24"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
-        s.log = open(os.path.join(folder, "bot.log"), "w"); s.folder = folder; s.down = set()
+        s.logname = "bot%s.log" % D[1:]; s.log = open(os.path.join(folder, s.logname), "w"); s.folder = folder; s.down = set()
         s.p = subprocess.Popen(["wine", "ped.exe", *args], cwd=folder, env=ENV, stdout=s.log, stderr=s.log); s.pid = None
     def wait(s):
         for _ in range(120):
@@ -22,8 +22,8 @@ class Game:
                 if p.isdigit():
                     try: c = open(f"/proc/{p}/cmdline", "rb").read()
                     except OSError: continue
-                    if c.split(b"\0")[0].lower().endswith(b"ped.exe") and b"wine" not in c.split(b"\0")[0].lower(): s.pid = int(p)
-            if s.pid and "fps" in open(os.path.join(s.folder, "bot.log"), errors="replace").read():
+                    if c.split(b"\0")[0].lower().endswith(b"ped.exe") and ("DISPLAY=" + D).encode() + b"\0" in open(f"/proc/{p}/environ", "rb").read() and b"wine" not in c.split(b"\0")[0].lower(): s.pid = int(p)
+            if s.pid and "fps" in open(os.path.join(s.folder, s.logname), errors="replace").read():
                 s.mem = open(f"/proc/{s.pid}/mem", "rb", 0); return
         raise SystemExit("the game did not start")
     def read(s, a, n): s.mem.seek(a); return s.mem.read(n)
@@ -72,8 +72,10 @@ def refind(g):
 def play(g, lv, shots, limit=240, two=False):
     W, H = int(lv["WIDTH"]), int(lv["HEIGHT"]); solid = {tuple(map(int, p.split(","))) for p in lv["TILES"]}; O = {tuple(map(int, p.split(","))): o for p, o in lv["OBJECTS"].items()}
     for p, o in O.items():
-        if o in ("BRICK", "QUESTION BLOCK", "NOTE BLOCK", "DONUT", "SPRING"): solid.add(p)
-    goal = next(p for p, o in O.items() if o == "FLAGPOLE")[0]; t0 = time.time(); best = 0; deaths = 0; px = None; stuck = time.time(); t_shot = 0; log = []; jump_until = 0; back = 0; moved = time.time(); starts = [p for p, o in O.items() if o == "MARIO"] + [(x, y - 1) for (x, y), o in sorted(O.items(), reverse=True) if o == "CHECKPOINT"]
+        if o in ("BRICK", "QUESTION BLOCK", "NOTE BLOCK", "DONUT", "SPRING", "BUMP BLOCK", "COLLAPSING BRIDGE"): solid.add(p)
+    # the way out: a flagpole, or the door or pipe that leads to the next section
+    ends = [p[0] for p, o in O.items() if o == "FLAGPOLE"] + [int(p.split(",")[0]) for p, m in lv["MODIFIERS"].items() if m.startswith("TEXT:TO")]
+    goal = min(ends); t0 = time.time(); best = 0; deaths = 0; px = None; stuck = time.time(); t_shot = 0; log = []; jump_until = 0; back = 0; moved = time.time(); starts = [p for p, o in O.items() if o == "MARIO"] + [(x, y + 1) for (x, y), o in sorted(O.items(), reverse=True) if o == "CHECKPOINT"]
     if two:
         g.tap("2"); time.sleep(.5); key0 = g.key; twin = {"Right": "d", "Left": "a", "x": "g", "z": "f"}
         def key(k, down): key0(k, down); (key0(twin[k], down) if k in twin else None)
@@ -108,9 +110,9 @@ def play(g, lv, shots, limit=240, two=False):
         time.sleep(.015)
     g.free(); g.shot(shots + "_last.png"); return False, best, deaths, time.time() - t0, log
 if __name__ == "__main__":
-    folder, name = os.path.expanduser(sys.argv[1]), sys.argv[2]; g = Game(folder); shots = sys.argv[3] if len(sys.argv) > 3 else "/tmp/bot"
+    folder, name = os.path.expanduser(sys.argv[1]), sys.argv[2]; g = Game(folder, "--level", name); shots = sys.argv[3] if len(sys.argv) > 3 else "/tmp/bot"
     try:
-        g.wait(); time.sleep(8); g.open_level(name); lv = json.load(open(os.path.join(folder, "Level", name + ".json")))["MAIN"]
+        g.wait(); x("mousemove", 200, 100); time.sleep(6.8); lv = json.load(open(os.path.join(folder, "Level", name + ".json")))["MAIN"]
         cx, cy = map(int, next(p for p, o in lv["OBJECTS"].items() if o == "MARIO").split(",")); c = g.find(cx * 16 + 8, cy * 16)
         c = [a for a in c if a > 0x1000000] or c; g.cands = c[::-1]
         if not c: g.shot(shots + "_nofind.png"); raise SystemExit("could not find the hero")

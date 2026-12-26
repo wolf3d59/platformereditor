@@ -28,9 +28,15 @@ that you supply. Drop that file onto `PlatformerEd.exe` (or pass its path as the
 first argument). The path is remembered in `skin.txt` next to the exe; delete
 that file to return to the built-in look. Nothing is copied or changed on disk.
 
-The web page does the same: drop your `Mario Editor.exe` on it (or use the
-"choose it" link). The file is kept in your browser's storage only and is never
+The web page does the same ("Original look and music" under the game): download v1.4 from
+[hellofangaming.itch.io/mario-editor](https://hellofangaming.itch.io/mario-editor) and drop the `.zip` on the page, or
+the `Mario Editor.exe` in it. The file is kept in your browser's storage only and is never
 uploaded; "Back to the built-in look" removes it.
+
+## The adventure
+
+`Level/THE LONG NIGHT.json` is one level of 32 sections, 1-1 to 8-4, joined by doors and pipes, with coin rooms under
+the pipes. It is built from `mod/levels/adventure/`: see the README there.
 
 ## Building
 

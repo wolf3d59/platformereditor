@@ -163,6 +163,13 @@ def build(orig):
         out.paste(Image.new("RGBA", (16, 16), (0, 0, 0, 0)), (c * 16, r * 16)); out.alpha_composite(t, (c * 16, r * 16))
     for (c, r), ref in SPECIAL.items():
         out.paste(Image.new("RGBA", (16, 16), (0, 0, 0, 0)), (c * 16, r * 16)); out.alpha_composite(wilted(ref), (c * 16, r * 16))
+    # Pieces whose colour was taken from the wrong material: the right end of each one-tile-high platform and the
+    # single block of the six terrains, and two corners.  Each has a mirror image that is right.
+    flip = lambda c, r: out.crop((c * 16, r * 16, c * 16 + 16, r * 16 + 16)).transpose(Image.FLIP_LEFT_RIGHT)
+    for c, r in ((0, 4), (10, 4), (20, 4), (0, 12), (10, 12), (20, 12)):
+        right = flip(c + 6, r + 2); out.paste(right, ((c + 8) * 16, (r + 2) * 16))
+        one = out.crop(((c + 6) * 16, (r + 2) * 16, (c + 7) * 16, (r + 3) * 16)); one.paste(right.crop((8, 0, 16, 16)), (8, 0)); out.paste(one, (c * 16, (r + 3) * 16))
+    for c in (42, 45): out.paste(flip(c + 2, 3), (c * 16, 3 * 16))
     ddir = os.path.join(art.OUT, "art", "drawn"); used = 0
     if os.path.isdir(ddir):
         for f in os.listdir(ddir):
