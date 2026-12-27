@@ -61,6 +61,10 @@ stderr, which Boxedwine shows in its console box.
   the busiest moment). The game slows down rather than skipping frames.
 - Without the bridge (drawing inside the emulator): 3-11 frames a second in
   that level, and 80 ms a frame just to show a 768x432 window.
+- Frame pacing: the page shows one finished frame per screen refresh and holds the game back until then (`pedgl.js`,
+  "one game frame per screen refresh"); on screens far from 60 Hz a clock hands out 60 a second. Before this, frames
+  were shown as they came: 23% of refreshes got none or two, now 1-2% (first level, two players). A machine that cannot
+  finish a frame in 1/60 s still runs the game slower: the last levels ran at 53 frames a second here.
 - Sound: Boxedwine's own sound stays off (`sound=false`; it crashed once). The
   game's sound goes through `dsound.dll` here instead: no gaps in the test runs,
   50-60 ms kept in hand. The emulator's Wine prefers its built-in `dsound`, so

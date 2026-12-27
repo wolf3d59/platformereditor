@@ -420,6 +420,22 @@
     return null;
   }
 
+  // ---------------------------------------------------------------- one game frame per screen refresh
+  // A finished frame is shown only when the screen asks for one (requestAnimationFrame), and the ring's read position
+  // stays in front of it until then.  The game waits for that position (stream.h, s_frame), so the screen sets the
+  // game's pace: it stays at most a frame ahead, and after a hiccup it cannot rush through the frames it missed, which
+  // made jumps come out different each time.  Screens near 60 Hz get exactly one frame per refresh; on others a clock
+  // hands out 60 a second.  With no refreshes (hidden tab, embedded page scrolled away) frames pass as they come;
+  // held for long, the ring would fill and the game would stop drawing for the page.
+  const STEP = 1000 / 60; let credit = 0, clock = 0, lastTick = 0, period = STEP;
+  function tick(now) {
+    const dt = now - lastTick; lastTick = now;
+    if (dt > 2 && dt < 40) period += (Math.min(dt, 25) - period) * .05;            // the screen's own refresh time, smoothed
+    if (Math.abs(period - STEP) < 1.2) { credit = dt < 4 * STEP ? Math.max(1, Math.min(3, Math.round(dt / period))) : 1; clock = now; }      // a refresh the browser dropped is made up at once, so a jump lasts as long as ever
+    else if (now - clock > 4 * STEP) { credit = 1; clock = now; }                    // after a pause: carry on from here, no catching up
+    else { let n = 0; while (now + 1 >= clock + STEP) { clock += STEP; n++; } if (n) credit = Math.min(2, n); }
+  }
+
   // ---------------------------------------------------------------- read the ring
   function pump() {
     if (busy || !pageAt) return;
@@ -437,13 +453,14 @@
         if (avail < 8) break;
         const h = new Uint8Array(8); take(h, 0, 8);
         const hv = new DataView(h.buffer);
-        cur = { op: hv.getUint32(0, true), buf: new Uint8Array(hv.getUint32(4, true)), got: 0 };
+        cur = { op: hv.getUint32(0, true), buf: new Uint8Array(hv.getUint32(4, true)), got: 0, at: (rd - 8) >>> 0 };
       } else if (cur.got < cur.buf.length) {
         if (!avail) break;
         const n = Math.min(avail, cur.buf.length - cur.got); take(cur.buf, cur.got, n); cur.got += n;
         u32[ctl + 5] = rd;                               // let the game keep writing a long command
       }
       if (cur && cur.got === cur.buf.length) {
+        if (cur.op === OP.PRESENT && !document.hidden && performance.now() - lastTick < 250) { if (!credit) { u32[ctl + 5] = cur.at; return; } credit--; }      // hold it for the next refresh
         const c = cur; cur = null;
         const wait = exec(c);
         if (DEBUG && debugLeft > 0) { const e = gl.getError(); if (e) { debugLeft--; console.log('ped: WebGL error ' + e + ' after command ' + c.op + ', target ' + [...objs].find(o => o[1] === target)?.[0] + ', state ' + (st || []).join(',')); } }
@@ -465,5 +482,5 @@
     if (heap() && ++tries < 600) findRing();
   }, 700);
   setInterval(pump, 2);
-  (function loop() { pump(); requestAnimationFrame(loop); })();
+  (function loop(now) { if (now) tick(now); pump(); requestAnimationFrame(loop); })();
 })();
